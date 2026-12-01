@@ -8,6 +8,10 @@ Formato **MAIOR.MENOR.CORREÇÃO** (o mesmo do GeoEstudos):
 
 A versão do app e a do robô aparecem no rodapé do GeoNotas. O robô (Google Apps Script) tem numeração própria (v1, v2…): sempre que ele muda, é preciso colar o código novo e fazer uma nova versão da implantação.
 
+## 1.12.1 · 01/12/2026 · chamada não desmarca mais sozinha
+- Corrigido: ao marcar um aluno enquanto a marcação anterior ainda estava sendo gravada, a resposta do servidor apagava a marcação nova e o aluno aparecia desmarcado segundos depois.
+- Agora as gravações vão uma de cada vez e nenhuma marcação pendente é descartada. Robô não muda.
+
 ## Robô v12 · 09/11/2026
 
 - Fixação do GeoEstudos com **questão escrita**: a nota só é importada depois que o professor corrigir. Enquanto isso, o aluno não recebe zero, e um envio posterior pelo formulário não conta (o primeiro envio continua valendo).

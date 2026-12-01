@@ -585,28 +585,40 @@ function bindCh(){
 }
 /* guarda a mudança e salva o dia inteiro na planilha 1,2 s depois do último toque */
 function chEditar(dia,mud){
-  const k=S.turma+'|'+dia.br,e=CH.edit[k]||(CH.edit[k]={st:{},dia,turma:S.turma});
+  const k=S.turma+'|'+dia.br,e=CH.edit[k]||(CH.edit[k]={st:{},dia,turma:S.turma,ver:0});
   if(mud.st)Object.assign(e.st,mud.st);
   if('na' in mud)e.na=mud.na;
+  e.ver++;                       // cada toque gera uma nova versão desta chamada
   setSync('salvando…','busy');
   clearTimeout(CH.timer);CH.timer=setTimeout(chSalvarTudo,1200);
 }
+/* Grava uma chamada por vez. Se o professor marcar outro aluno enquanto a gravação
+   anterior ainda está a caminho, essa marcação continua pendente (não é apagada pela
+   resposta do servidor) e é enviada logo em seguida. */
 async function chSalvarTudo(){
-  const ks=Object.keys(CH.edit);
-  for(const k of ks){
-    const e=CH.edit[k],d=S.data[e.turma]&&S.data[e.turma].chamada;if(!d)continue;
-    const r=chDia(d,e.dia.br,e.turma);
-    const na=r.na&&r.na.aulas>0?r.na:null,aulas=Math.max(0,e.dia.tempos-(na?na.aulas:0));
-    const itens=aulas?d.alunos.filter(n=>r.st[n]).map(n=>({aluno:n,reg:r.st[n]})):[];
-    try{
-      S.pend=(S.pend||0)+1;
-      const nd=(await api('chamadaSalvar',{turma:e.turma,data:e.dia.br,itens,na,aulas})).chamada;
-      if(CH.edit[k]===e)delete CH.edit[k];
-      S.data[e.turma].chamada=Object.assign(nd,{fetchedAt:new Date().toISOString()});
-      setSync('salvo ✓');
-      if(S.kind==='chamada'&&S.turma===e.turma&&!Object.keys(CH.edit).length){const y=scrollY;render();scrollTo(0,y)}
-    }catch(err){setSync('erro','err');toast('Chamada não salva: '+err.message)}
-    finally{S.pend--}
+  if(CH.salvando){CH.denovo=true;return}
+  CH.salvando=true;
+  try{
+    for(const k of Object.keys(CH.edit)){
+      const e=CH.edit[k],d=S.data[e.turma]&&S.data[e.turma].chamada;if(!d)continue;
+      const ver=e.ver,r=chDia(d,e.dia.br,e.turma);
+      const na=r.na&&r.na.aulas>0?r.na:null,aulas=Math.max(0,e.dia.tempos-(na?na.aulas:0));
+      const itens=aulas?d.alunos.filter(n=>r.st[n]).map(n=>({aluno:n,reg:r.st[n]})):[];
+      try{
+        S.pend=(S.pend||0)+1;
+        const nd=(await api('chamadaSalvar',{turma:e.turma,data:e.dia.br,itens,na,aulas})).chamada;
+        S.data[e.turma].chamada=Object.assign(nd,{fetchedAt:new Date().toISOString()});
+        if(CH.edit[k]===e&&e.ver===ver)delete CH.edit[k];   // só limpa se nada mudou durante o envio
+        else CH.denovo=true;
+      }catch(err){setSync('erro','err');toast('Chamada não salva: '+err.message);CH.erro=true}
+      finally{S.pend--}
+    }
+  }finally{CH.salvando=false}
+  if(CH.denovo&&!CH.erro){CH.denovo=false;return chSalvarTudo()}
+  CH.denovo=false;CH.erro=false;
+  if(!Object.keys(CH.edit).length){
+    setSync('salvo ✓');
+    if(S.kind==='chamada'){const y=scrollY;render();scrollTo(0,y)}
   }
 }
 
@@ -831,7 +843,7 @@ function setPriv(on){
 /* ===== Importação das notas dos Google Formulários =====
    Vale só o PRIMEIRO envio de cada aluno; nota = pontos ÷ total × 10. */
 const IMP={};
-const APP_VERSAO='1.12.0',APP_DATA='2026-11-08';
+const APP_VERSAO='1.12.1',APP_DATA='2026-12-01';
 function impFechar(){$('#imp').classList.remove('open')}
 async function abrirImport(){
   $('#imp').classList.add('open');$('#impTit').textContent='Importar dos formulários';$('#impSub').textContent='Turma '+S.turma+' · escolha a atividade';
