@@ -805,7 +805,7 @@ function bindGab(){
   document.querySelectorAll('[data-omr]').forEach(b=>b.addEventListener('click',()=>abrirCorrecao(+b.dataset.omr)));
 }
 
-const OMRUI={editGab:false,stream:null,loop:null,fila:[],row:null,marc:null,duv:null,hist:[],torch:false};
+const OMRUI={editGab:false,stream:null,loop:null,fila:0,erros:[],row:null,marc:null,duv:null,hist:[],torch:false};
 function omrEl(){return $('#omr')}
 function proximoSemNota(d,col,depoisDe){
   const rows=d.rows,i0=depoisDe==null?0:rows.findIndex(r=>r.r===depoisDe)+1;
@@ -927,15 +927,31 @@ function desenhaConf(){
   $('#ocR').addEventListener('click',()=>camera(row));
   $('#ocS').addEventListener('click',salvarProva);
 }
-async function salvarProva(){
-  const row=OMRUI.row,col=OMRUI.col,n=nota(),b=$('#ocS');b.disabled=true;b.textContent='Salvando…';
-  const antes=S.pending;await save(row,col,n,null);
-  const d=cur(),fresh=d.rows.find(r=>r.r===row.r);
-  if(!fresh||num(fresh.cells[col.c].v)!==n){b.disabled=false;b.textContent='Tentar de novo';return}
-  toast(row.nome.split(' ')[0]+': '+String(n.toFixed(1)).replace('.',',')+' na prova ✓');
+/* Salvar não espera o robô: a nota aparece na hora, a gravação segue por trás e o próximo aluno já abre.
+   Cada prova é uma célula própria (linha do aluno × coluna PROVA), então uma gravação nunca apaga outra. */
+function salvarProva(){
+  const row=OMRUI.row,col=OMRUI.col,n=nota(),turma=S.turma,kind=S.kind;
+  const dd=S.data[turma][kind],cel=row.cells[col.c],antes=cel.v;
+  cel.v=String(n);                                     // mostra já (otimista)
+  OMRUI.fila=(OMRUI.fila||0)+1;S.pending++;setSync('salvando '+OMRUI.fila+'…','busy');
+  api('salvar',{turma,kind,row:row.r,col:col.c,value:n,nome:row.nome}).then(res=>{
+    const fresh=res.linha,i=dd.rows.findIndex(x=>x.r===row.r);
+    if(i>=0)Object.keys(dd.rows[i].cells).forEach(k=>{if(fresh.cells[k])dd.rows[i].cells[k]=fresh.cells[k]});
+    if(S.data[turma])delete S.data[turma].final;
+    if(!omrEl().classList.contains('open'))patchRow(dd.rows[i]);
+  }).catch(e=>{
+    cel.v=antes;OMRUI.erros=(OMRUI.erros||[]).concat(row.nome);
+    toast('⚠️ A prova de '+row.nome.split(' ')[0]+' NÃO foi salva ('+(e.message||e)+'). Corrija de novo pelo 📷 dele.');
+    if(!omrEl().classList.contains('open'))render();
+  }).finally(()=>{
+    OMRUI.fila--;S.pending--;
+    setSync(OMRUI.fila?'salvando '+OMRUI.fila+'…':(OMRUI.erros&&OMRUI.erros.length?'erro':'salvo ✓'),OMRUI.fila?'busy':(OMRUI.erros&&OMRUI.erros.length?'err':''));
+    if(!OMRUI.fila)OMRUI.erros=[];
+  });
+  toast(row.nome.split(' ')[0]+': '+String(n.toFixed(1)).replace('.',',')+' na prova');
   if(!OMRUI.seq){fecharCorrecao();return}
-  const prox=proximoSemNota(d,col,row.r);
-  if(!prox){toast('Pronto: todos os alunos da '+S.turma+' têm nota de prova.');fecharCorrecao();return}
+  const prox=proximoSemNota(dd,col,row.r);
+  if(!prox){toast('Pronto: todos os alunos da '+turma+' têm nota de prova.');fecharCorrecao();return}
   camera(prox,true);
 }
 
@@ -1163,7 +1179,7 @@ function setPriv(on){
 /* ===== Importação das notas dos Google Formulários =====
    Vale só o PRIMEIRO envio de cada aluno; nota = pontos ÷ total × 10. */
 const IMP={};
-const APP_VERSAO='1.13.0',APP_DATA='2026-12-02';
+const APP_VERSAO='1.13.1',APP_DATA='2026-12-02';
 function impFechar(){$('#imp').classList.remove('open')}
 async function abrirImport(){
   $('#imp').classList.add('open');$('#impTit').textContent='Importar dos formulários';$('#impSub').textContent='Turma '+S.turma+' · escolha a atividade';

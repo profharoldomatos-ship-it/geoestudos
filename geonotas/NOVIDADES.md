@@ -8,6 +8,10 @@ Formato **MAIOR.MENOR.CORREÇÃO** (o mesmo do GeoEstudos):
 
 A versão do app e a do robô aparecem no rodapé do GeoNotas. O robô (Google Apps Script) tem numeração própria (v1, v2…): sempre que ele muda, é preciso colar o código novo e fazer uma nova versão da implantação.
 
+## 1.13.1 · 02/12/2026 · correção de provas mais ágil
+- "Salvar e próximo" não espera mais o robô: a nota aparece na hora e o próximo aluno já abre; a gravação segue por trás (o topo mostra "salvando 2…").
+- Cada prova grava numa célula própria, então uma gravação não apaga a outra. Se alguma falhar, aparece um aviso com o nome do aluno.
+
 ## 1.13.0 · 02/12/2026 · correção de provas pelo gabarito
 - Em Notas → Lançar → Nota 3: botão "Corrigir provas pelo gabarito" e 📷 em cada aluno.
 - A câmera lê o gabarito ao vivo, guiada pelos 4 quadrados pretos (como um leitor de QR Code). Nenhuma imagem é salva nem enviada.
