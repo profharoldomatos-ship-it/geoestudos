@@ -1135,6 +1135,7 @@ body.m-escuro .ev{--evs:var(--surface-2)} body.m-escuro .ev-caderno{--evc:color-
 .pt-ic{width:38px;height:38px;border-radius:10px;display:grid;place-items:center;background:var(--tc2);color:var(--tc)}
 body.m-escuro .pt-ic{background:color-mix(in srgb,var(--tc) 28%,var(--surface));color:#fff}
 .pt-tl b{font-size:.95rem;line-height:1.2}.pt-tl .meta{font-size:.76rem;line-height:1.25}
+.pc-l{display:flex;flex-direction:column;gap:8px}.pc-i{display:flex;align-items:center;gap:10px;text-align:left;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:12px 14px;font:inherit;color:inherit;cursor:pointer}.pc-i.tem{border-color:#E7B79B;background:#FFF6F0;color:#26303F}.pc-i.tem .pc-tt{color:#4A5260}.pc-tx{display:flex;flex-direction:column;gap:2px;flex:1;min-width:0}.pc-tt{font-size:.88rem;color:var(--muted)}.pc-pend{color:#A3471B;font-weight:700;font-size:.9rem;margin-top:4px}.pc-ok{color:#2F7A4A;font-weight:600;font-size:.88rem;margin-top:4px}.pc-go{font-size:1.4rem;color:var(--muted)}
 .pt-bd{position:absolute;top:10px;right:10px;background:#B42B2B;color:#fff;font-size:.72rem;font-weight:700;border-radius:999px;padding:2px 8px}
 .pp-l{display:flex;flex-direction:column;gap:8px}
 .pp-i{border:1.5px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--surface);display:flex;flex-direction:column;gap:3px}
@@ -2725,7 +2726,7 @@ function vGuia(){
 /* Conteúdo Geográfico do Dia: postado pelo professor na planilha de Configurações (aba Conteúdo do Dia) */
 const DIA_IC='<svg viewBox="0 0 100 100" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round"><g transform="rotate(-20 50 50)"><circle cx="50" cy="50" r="34"/><ellipse cx="50" cy="50" rx="14" ry="34"/><path d="M50 16v68M16 50h68"/></g></svg>';
 /* Versão do app: MAIOR.MENOR.CORREÇÃO. Atualize junto com o histórico em NOVIDADES.md */
-const APP_VERSAO='1.30.0',APP_DATA='2026-12-01';
+const APP_VERSAO='1.31.0',APP_DATA='2026-12-01';
 const versaoTexto=()=>'GeoEstudos · Versão '+APP_VERSAO+' · atualizado em '+APP_DATA.split('-').reverse().join('/');
 const diaLista=()=>(DATA&&DATA.dia)||[];
 const DIA_DECO='<svg class="dia-deco" viewBox="0 0 100 100" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><g transform="rotate(-20 50 50)"><circle cx="50" cy="50" r="38"/><ellipse cx="50" cy="50" rx="15" ry="38"/><ellipse cx="50" cy="50" rx="29" ry="38"/><path d="M50 12v76M12 50h76M17.5 31h65M17.5 69h65"/></g></svg>';
@@ -3534,7 +3535,7 @@ function pdvResponder(d){
   });
 }
 /* ---------- Painel do professor (v22): botões por grupo e as telas de cada função ---------- */
-const PTIC={aviso:'<path d="M3 11v2a1 1 0 0 0 1 1h2l5 4V6L6 10H4a1 1 0 0 0-1 1z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/>',duv:'<path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .8-1 1.5v.2M12 16.5h.01"/>',cal:'<rect x="3.5" y="5" width="17" height="15" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4"/>',prazo:'<circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 2h6"/>',notas:'<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',doc:'<path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M8 13h8M8 17h5"/>',aj:'<path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/>'};
+const PTIC={aviso:'<path d="M3 11v2a1 1 0 0 0 1 1h2l5 4V6L6 10H4a1 1 0 0 0-1 1z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/>',duv:'<path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .8-1 1.5v.2M12 16.5h.01"/>',cal:'<rect x="3.5" y="5" width="17" height="15" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4"/>',prazo:'<circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 2h6"/>',notas:'<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',doc:'<path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M8 13h8M8 17h5"/>',cor:'<path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/>',aj:'<path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/>'};
 let RASC={lista:null,em:0,carregando:false};
 function ppChamar(o){
   const t=store.get('profTok',null);
@@ -3549,17 +3550,50 @@ function painelTiles(){
   if(Date.now()-PAV.em>60e3&&!PAV.carregando)setTimeout(pavCarregar,80);
   if(Date.now()-PDV.em>60e3&&!PDV.carregando)setTimeout(pdvCarregar,120);
   if(Date.now()-RASC.em>5*60e3&&!RASC.carregando)setTimeout(rascCarregar,160);
+  if(Date.now()-PCOR.em>60e3&&!PCOR.carregando)setTimeout(pcorCarregar,200);
   return `<div id="ptiles">${ptilesHtml()}</div>`;
 }
 function ptilesHtml(){
   const t=(k,ic,cor,cor2,tit,sub,bd)=>`<button class="pt-tl" data-pt="${k}" style="--tc:${cor};--tc2:${cor2}">${bd?`<span class="pt-bd">${bd}</span>`:''}<span class="pt-ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${PTIC[ic]}</svg></span><b>${tit}</b><span class="meta">${sub}</span></button>`;
   const nd=pdvNovas().length,nr=Array.isArray(RASC.lista)?RASC.lista.length:0;
   return `<p class="pt-gt">Comunicar</p><div class="pt-gr">${t('avisos','aviso','#B42B2B','#FBE4E1','Avisos','Enviar, editar e tirar do ar')}${t('duvidas','duv','#0E6E9C','#DCEFF8','Dúvidas','Ler e responder',nd||'')}</div>
-    <p class="pt-gt">Turmas</p><div class="pt-gr pt-gr3">${t('agenda','cal','#1D3F8F','#E3E9F7','Agenda','Marcar datas')}${t('prazos','prazo','#8A5A00','#FFF0C2','Prazos','Atividades da unidade')}${t('notas','notas','#2F7A4A','#DDF0E3','Notas','Atividades avaliativas')}</div>
+    <p class="pt-gt">Turmas</p><div class="pt-gr">${t('agenda','cal','#1D3F8F','#E3E9F7','Agenda','Marcar datas')}${t('prazos','prazo','#8A5A00','#FFF0C2','Prazos','Atividades da unidade')}${t('notas','notas','#2F7A4A','#DDF0E3','Notas','Atividades avaliativas')}${t('correcoes','cor','#A3471B','#FBE6DA','Correções','Questões escritas',pcorPend()||'')}</div>
     <p class="pt-gt">Conteúdo e app</p><div class="pt-gr">${t('rascunhos','doc','#5B3FA0','#ECE6F8','Rascunhos','Publicar no app',nr||'')}${t('ajustes','aj','#4A5260','#ECEAE4','Ajustes','Mensagem, dúvidas, lembretes')}</div>`;
 }
 function ptAtualizar(){const el=document.getElementById('ptiles');if(el)el.innerHTML=ptilesHtml()}
-function ptAbrir(k){({avisos:pavLista,duvidas:pdvLista,agenda:()=>agLista(),prazos:()=>przLista(),notas:()=>notasLista(),rascunhos:rascLista,ajustes:ajustesForm})[k]()}
+function ptAbrir(k){({avisos:pavLista,duvidas:pdvLista,agenda:()=>agLista(),prazos:()=>przLista(),notas:()=>notasLista(),rascunhos:rascLista,ajustes:ajustesForm,correcoes:pcorLista})[k]()}
+
+/* v1.31: Correções — todas as fixações com questão escrita, de todos os anos, com o número de respostas por corrigir */
+let PCOR={em:0,carregando:false,res:{}};
+function escAtvs(){const r=[];['7','8','9'].forEach(a=>{const y=YEARS[a];if(!y)return;(y.list||[]).forEach(u=>(u.caps||[]).forEach(c=>{const f=c.fix;if(f&&!f.teste&&(f.qs||[]).some(q=>q.esc))r.push({ano:a,n:c.n,u:u.n,titulo:c.titulo,doc:f.doc,prazo:f.prazo||''})}))});return r.sort((x,y)=>y.ano-x.ano||y.n-x.n)}
+const pcorPend=()=>Object.values(PCOR.res).reduce((s,r)=>s+(r&&r.pend||0),0);
+async function pcorCarregar(){
+  const L=escAtvs();if(!L.length){PCOR.em=Date.now();return}
+  PCOR.carregando=true;
+  await Promise.all(L.map(a=>ppChamar({acao:'esc.listar',doc:a.doc}).then(j=>{
+    if(!j.ok){PCOR.res[a.doc]={erro:j.erro||'Não foi possível carregar.'};return}
+    const al=j.alunos||[],pt={};al.forEach(x=>{if(!corFeito(x))pt[x.turma]=(pt[x.turma]||0)+1});
+    PCOR.res[a.doc]={total:al.length,pend:al.filter(x=>!corFeito(x)).length,pt};
+  }).catch(()=>{PCOR.res[a.doc]={erro:'Sem conexão.'}})));
+  PCOR.carregando=false;PCOR.em=Date.now();ptAtualizar();document.dispatchEvent(new Event('pcor'));
+}
+function pcorLista(){
+  sheet('',(o,close)=>{
+    const desenha=()=>{
+      const L=escAtvs();
+      const item=a=>{const r=PCOR.res[a.doc];
+        const st=!r?'<span class="meta">Carregando…</span>':r.erro?`<span class="meta">${esc(r.erro)}</span>`:!r.total?'<span class="meta">Ninguém enviou ainda</span>':r.pend?`<span class="pc-pend">${r.pend} ${r.pend===1?'resposta para corrigir':'respostas para corrigir'}</span><span class="meta">${Object.keys(r.pt).sort().map(t=>'Turma '+esc(t)+': '+r.pt[t]).join(' · ')}</span>`:`<span class="pc-ok">${CHECK} Tudo corrigido · ${r.total} ${r.total===1?'envio':'envios'}</span>`;
+        return `<button class="pc-i${r&&r.pend?' tem':''}" data-pcor="${esc(a.ano)}|${esc(String(a.n))}"><span class="pc-tx"><b>${esc(a.ano)}º ano · Fixação ${esc(String(a.n))}</b><span class="pc-tt">${esc(a.titulo||'')}</span>${st}</span><span class="pc-go" aria-hidden="true">›</span></button>`};
+      o.querySelector('.sheet').innerHTML=`<h2>Correções</h2><p class="meta" style="margin:0">Atividades de fixação com questão escrita. A nota do aluno só vai para o GeoNotas depois da correção.</p>
+        ${L.length?`<div class="pc-l">${L.map(item).join('')}</div>`:'<p class="meta" style="margin:0">Nenhuma atividade publicada tem questão escrita. Para criar uma, escreva "Escrita: 5 pontos" abaixo do enunciado no Doc da fixação.</p>'}
+        <div class="pav-bts"><button class="btn btn-ghost" data-close style="flex:1">Fechar</button><button class="btn btn-ghost" id="pcAtual">Atualizar</button></div>`;
+      o.querySelector('#pcAtual').onclick=()=>{PCOR.em=0;PCOR.res={};desenha();pcorCarregar()};
+      o.querySelectorAll('[data-pcor]').forEach(b=>b.onclick=()=>{const [a,n]=b.dataset.pcor.split('|');close();corAbrir(+n,a)});
+    };
+    document.addEventListener('pcor',desenha);desenha();
+    if(Date.now()-PCOR.em>30e3&&!PCOR.carregando)pcorCarregar();
+  });
+}
 
 /* Avisos: lista com Editar e Tirar do ar */
 function pavLista(){
@@ -3985,8 +4019,8 @@ function fixMeuAtualizar(a){
 const PENIC='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-3px"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg>';
 let CRG=null;
 const corFeito=x=>Object.keys(x.esc||{}).every(h=>x.esc[h].p!=null);
-async function corAbrir(n){
-  const c=capOf(n);if(!c||!c.fix)return;
+async function corAbrir(n,ano){
+  const c=capOf(n,ano?YEARS[ano]:undefined);if(!c||!c.fix)return;
   CRG={n,c,doc:c.fix.doc,carregando:true,erro:'',d:null,turma:'',aberto:null,sel:{},busy:false};
   let o=document.querySelector('.cor-o');
   if(!o){o=document.createElement('div');o.className='qz-o cor-o overlay';o.setAttribute('role','dialog');o.setAttribute('aria-modal','true');o.setAttribute('aria-label','Corrigir questões escritas');document.body.appendChild(o);o.addEventListener('click',corClique)}
@@ -4040,7 +4074,7 @@ function corClique(e){
   if(!CRG)return;const t=e.target;
   const b=t.closest('[data-cor]'),tb=t.closest('[data-cor-t]'),al=t.closest('[data-cor-al]'),pb=t.closest('[data-cor-p]'),mb=t.closest('[data-cor-m]');
   const ler=()=>{document.querySelectorAll('.cor-o [data-cor-c]').forEach(x=>{const s=CRG.sel[CRG.aberto];if(s&&s[x.dataset.corC])s[x.dataset.corC].c=x.value})};
-  if(b&&b.dataset.cor==='sair'){document.querySelector('.cor-o')?.remove();document.body.style.overflow='';CRG=null;return}
+  if(b&&b.dataset.cor==='sair'){document.querySelector('.cor-o')?.remove();document.body.style.overflow='';CRG=null;PCOR.em=0;if(S.tab==='prof')pcorCarregar();return}
   if(tb){ler();CRG.turma=tb.dataset.corT;CRG.erroS='';corProximo();return corRender()}
   if(al){ler();const x=CRG.d.alunos.find(z=>z.linha===+al.dataset.corAl);if(!x)return;CRG.aberto=x.linha;CRG.erroS='';corSelIni(x);corRender();document.getElementById('corAb')?.scrollIntoView({block:'start',behavior:'smooth'});return}
   if(pb||mb){ler();const s=CRG.sel[CRG.aberto],h=(pb||mb).dataset[pb?'corH':'corM'],q=CRG.d.qs.find(z=>z.h===h);if(!s||!q)return;

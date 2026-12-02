@@ -8,6 +8,10 @@ Formato **MAIOR.MENOR.CORREÇÃO** (versionamento semântico):
 
 A versão aparece no fim da página do app e no painel do professor. O robô tem numeração própria (v15, v16…), mostrada no painel e na página de situação.
 
+## 1.31.0 · 01/12/2026
+
+- Painel do professor › Turmas ganhou o botão **Correções**: lista todas as atividades de fixação com questão escrita, de todos os anos, com o número de respostas por corrigir em cada turma. O número também aparece no botão. Tocar numa atividade abre a tela de correção. O botão do fim do resumo continua funcionando.
+
 ## 1.30.0 · 01/12/2026 (com o robô v36)
 
 - **O professor testa as atividades (fixação e avaliativa) sem nome de aluno.** No modo professor, a identificação mostra "Modo professor: teste": basta escolher a turma e começar. Dá para repetir, inclusive depois do prazo, e o envio vai para a aba "(teste)" da planilha, sem contar nas notas nem no GeoNotas.
