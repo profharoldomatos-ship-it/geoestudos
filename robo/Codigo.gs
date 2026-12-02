@@ -23,7 +23,7 @@
  * Não é preciso mexer no código. Tudo o que muda no dia a dia fica nas planilhas, nos Docs e nas agendas.
  */
 
-const VERSAO_ROBO = '2026-11-25 · professor vê o texto inteiro com a marca dos tópicos v35';
+const VERSAO_ROBO = '2026-12-01 · professor testa as atividades sem nome de aluno v36';
 
 const GEO = {
   PASTA_APP: '1518J7jjnHF7idCCQp0FY9-uzzJCMHDSq',              // pasta "App Geografia"
@@ -1856,9 +1856,11 @@ function fixSalvar_(b) {
 /** Depois do prazo, o app pode mostrar a resposta certa e o comentário de cada questão (antes disso, nada sai do robô). */
 function gabaritoDepoisDoPrazo_(b) {
   try {
-    const info = avaliacaoPublicada_(String(b.doc || ''));
+    let info = avaliacaoPublicada_(String(b.doc || ''));
     if (!info) return { ok: false, erro: 'Esta atividade não está mais disponível.' };
-    if (!info.aval.teste && !encerrada_(info.aval.prazo)) return { ok: false, erro: 'O gabarito aparece depois do prazo.' };
+    const prof = !!(b.profTok && tokenValido_(String(b.profTok)));
+    if (!info.aval.teste && !prof && !encerrada_(info.aval.prazo)) return { ok: false, erro: 'O gabarito aparece depois do prazo.' };
+    if (prof) info = Object.assign({}, info, { aval: Object.assign({}, info.aval, { teste: true }) });   // a correção do teste do professor está na aba "(teste)"
     const lido = lerAvaliacao_(DocumentApp.openById(info.aval.doc).getBody().getText(), !!info.fix);
     const r = { ok: true, qs: lido.perguntas.map(p => p.esc ? { h: hashTexto_(p.q), esc: p.esc, e: p.e || '' } : { h: hashTexto_(p.q), c: hashTexto_(p.a[p.c]), e: p.e || '' }) };
     // v30: nota corrigida da questão escrita (só do próprio aluno: o app manda a chave secreta que recebeu ao enviar)
@@ -2423,6 +2425,11 @@ function jaEnviou_(sh, chave) {
 }
 function validarIdent_(b, info) {
   const turma = String(b.turma || ''), nome = textoSeguro_(b.nome, 70);
+  // v36: professor (modo professor no app): faz como teste, sem nome de aluno, quantas vezes quiser; vai para a aba "(teste)", nunca para as notas
+  if (b.profTok && tokenValido_(String(b.profTok))) {
+    const t = info.turmas.indexOf(turma) >= 0 ? turma : (info.turmas[0] || '');
+    return { turma: t, nome: 'Professor (teste)', oficial: '(teste do professor)', chave: 'professor|' + t + '|' + Date.now() + '|' + Math.floor(Math.random() * 1e6), prof: true };
+  }
   if (info.turmas.indexOf(turma) < 0) return { erro: 'Escolha a sua turma.' };
   if (chaveNome_(nome).split(' ').filter(x => x.length > 1).length < 2) return { erro: 'Escreva o seu nome completo (nome e sobrenome).' };
   if (info.aval.teste) return { turma: turma, nome: nome, oficial: '(teste do professor)', chave: chaveNome_(nome) + '|' + turma + '|' + Date.now() };
@@ -2479,7 +2486,8 @@ function conferirAvaliacao_(b) {
   try {
     const info = avaliacaoPublicada_(String(b.doc || ''));
     if (!info) return { ok: false, erro: 'Esta atividade não está mais disponível.' };
-    if (encerrada_(info.aval.prazo)) return { ok: false, encerrada: true, erro: 'O prazo desta atividade terminou.' };
+    const prof = !!(b.profTok && tokenValido_(String(b.profTok)));
+    if (!prof && encerrada_(info.aval.prazo)) return { ok: false, encerrada: true, erro: 'O prazo desta atividade terminou.' };
     const v = validarIdent_(b, info);
     if (v.erro) return { ok: false, erro: v.erro };
     const sh = abaNotas_(info);
@@ -2490,10 +2498,11 @@ function conferirAvaliacao_(b) {
 /** Recebe as respostas, corrige com o gabarito do Doc e grava a nota. Devolve só a nota. */
 function receberAvaliacao_(b) {
   try {
-    const info = avaliacaoPublicada_(String(b.doc || ''));
+    let info = avaliacaoPublicada_(String(b.doc || ''));
     if (!info) return { ok: false, erro: 'Esta atividade não está mais disponível.' };
     const v = validarIdent_(b, info);
     if (v.erro) return { ok: false, erro: v.erro };
+    if (v.prof) info = Object.assign({}, info, { aval: Object.assign({}, info.aval, { teste: true, prazo: '' }) });   // teste do professor: aba "(teste)", sem prazo
     // tolerância: respostas guardadas sem internet até o prazo podem chegar no dia seguinte
     let enviadoEm = b.em ? new Date(b.em) : new Date();
     if (isNaN(enviadoEm) || new Date() - enviadoEm > 3 * 864e5) enviadoEm = new Date();   // no máximo 3 dias guardada no celular

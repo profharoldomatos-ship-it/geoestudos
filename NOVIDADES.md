@@ -8,6 +8,10 @@ Formato **MAIOR.MENOR.CORREÇÃO** (versionamento semântico):
 
 A versão aparece no fim da página do app e no painel do professor. O robô tem numeração própria (v15, v16…), mostrada no painel e na página de situação.
 
+## 1.30.0 · 01/12/2026 (com o robô v36)
+
+- **O professor testa as atividades (fixação e avaliativa) sem nome de aluno.** No modo professor, a identificação mostra "Modo professor: teste": basta escolher a turma e começar. Dá para repetir, inclusive depois do prazo, e o envio vai para a aba "(teste)" da planilha, sem contar nas notas nem no GeoNotas.
+
 ## 1.29.0 · 25/11/2026 (com o robô v35)
 
 - Texto liberado por tópicos: **no modo professor, o texto aparece inteiro**, com uma faixa amarela "Os alunos veem até aqui" antes do primeiro tópico guardado; o que vem depois fica com uma borda tracejada. Os alunos continuam vendo só o trecho liberado.

@@ -2725,7 +2725,7 @@ function vGuia(){
 /* Conteúdo Geográfico do Dia: postado pelo professor na planilha de Configurações (aba Conteúdo do Dia) */
 const DIA_IC='<svg viewBox="0 0 100 100" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round"><g transform="rotate(-20 50 50)"><circle cx="50" cy="50" r="34"/><ellipse cx="50" cy="50" rx="14" ry="34"/><path d="M50 16v68M16 50h68"/></g></svg>';
 /* Versão do app: MAIOR.MENOR.CORREÇÃO. Atualize junto com o histórico em NOVIDADES.md */
-const APP_VERSAO='1.29.0',APP_DATA='2026-11-25';
+const APP_VERSAO='1.30.0',APP_DATA='2026-12-01';
 const versaoTexto=()=>'GeoEstudos · Versão '+APP_VERSAO+' · atualizado em '+APP_DATA.split('-').reverse().join('/');
 const diaLista=()=>(DATA&&DATA.dia)||[];
 const DIA_DECO='<svg class="dia-deco" viewBox="0 0 100 100" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><g transform="rotate(-20 50 50)"><circle cx="50" cy="50" r="38"/><ellipse cx="50" cy="50" rx="15" ry="38"/><ellipse cx="50" cy="50" rx="29" ry="38"/><path d="M50 12v76M12 50h76M17.5 31h65M17.5 69h65"/></g></svg>';
@@ -3896,7 +3896,7 @@ let AV=null;
 function avCard(c,n){
   const a=c.aval;if(!a||!a.qs||!a.qs.length)return '';
   if(a.teste&&!PROF())return '';
-  const feita=!a.teste&&!COMP&&avFeitas()[a.doc],pend=avPend()[a.doc],and=avAnd()[a.doc],fech=avFechada(a);
+  const feita=!a.teste&&!COMP&&!PROF()&&avFeitas()[a.doc],pend=avPend()[a.doc],and=avAnd()[a.doc],fech=avFechada(a);
   let est,btn='';
   if(pend){est=`<p class="avl-st avl-pend"><b>Envio pendente.</b> Suas respostas estão guardadas neste celular e serão enviadas quando houver internet.</p>`;btn=`<button class="avl-go" data-av="reenviar" data-doc="${esc(a.doc)}">Tentar enviar agora</button>`}
   else if(feita){est=`<p class="avl-st avl-ok">${CHECK}<span><b>Atividade enviada${feita.nota!=null?` · Nota ${String(feita.nota).replace('.',',')}`:''}</b><span class="meta">Cada estudante faz uma única vez.</span></span></p>`;if(!fech)btn=`<button class="meta link avl-outro" data-av="abrir" data-avcap="${esc(String(n))}">Outro estudante usa este celular? Toque aqui</button>`;else btn=`<button class="avl-go" data-av="gab" data-avcap="${esc(String(n))}" data-avk="aval">Ver gabarito comentado</button>`}
@@ -3911,14 +3911,14 @@ const diaSeguinte=p=>{const d=new Date(p+'T12:00:00');d.setDate(d.getDate()+1);r
 /* Atividade de Fixação no app (vale a Nota 2): cartão no resumo do capítulo */
 function fixCard(c,n){
   const a=c.fix;if(!fixVisivel(c))return '';
-  const feita=!a.teste&&!COMP&&avFeitas()[a.doc],pend=avPend()[a.doc],and=avAnd()[a.doc],fech=avFechada(a),ne=a.qs.filter(q=>q.esc).length;
+  const feita=!a.teste&&!COMP&&!PROF()&&avFeitas()[a.doc],pend=avPend()[a.doc],and=avAnd()[a.doc],fech=avFechada(a),ne=a.qs.filter(q=>q.esc).length;
   const N=esc(String(n));let tit,txt,acts='';
   if(feita&&feita.escPend&&fech)fixMeuAtualizar(a);
   // v1.24: convite discreto no fim do resumo (a atividade abre direto pelos botões e pela aba Atividades)
   if(pend){tit='Atividade de fixação guardada';txt='Suas respostas estão neste celular e vão sozinhas quando houver internet.';acts=`<button class="btn fxc-go" data-av="reenviar">Tentar enviar agora</button>`}
   else if(fech){tit='Atividade de fixação · prazo encerrado';
     txt=feita?(feita.nota!=null?`Você enviou. Sua nota: <b>${notaTx(feita.nota)}</b>.`:feita.escPend?'Você enviou. A nota sai depois da correção da questão escrita.':'Você enviou esta atividade.'):`O prazo terminou em ${dm(a.prazo)}.`;
-    acts=`<button class="btn fxc-go" data-av="gab" data-avcap="${N}" data-avk="fix">Ver gabarito</button><button class="btn btn-ghost fxc-2" data-av="pratica" data-avcap="${N}" data-avk="fix">Praticar</button>`}
+    acts=`<button class="btn fxc-go" data-av="gab" data-avcap="${N}" data-avk="fix">Ver gabarito</button><button class="btn btn-ghost fxc-2" data-av="pratica" data-avcap="${N}" data-avk="fix">Praticar</button>${PROF()?`<button class="btn btn-ghost fxc-2" data-av="abrir" data-avcap="${N}" data-avk="fix">Fazer (teste)</button>`:''}`}
   else if(feita){tit=`${CHECK} Atividade de fixação enviada`;
     txt=feita.nota!=null?`Sua nota: <b>${notaTx(feita.nota)}</b> de 10. O gabarito aparece a partir de ${a.prazo?diaSeguinte(a.prazo):'o fim do prazo'}.`:feita.escPend?`Objetivas: <b>${notaTx(feita.obj)}</b> de ${notaTx(feita.objMax)}. A questão escrita está com o professor.`:'Recebida.';
     acts=`<button class="link fxc-outro" data-av="abrir" data-avcap="${N}" data-avk="fix">Outro estudante usa este celular?</button>`}
@@ -3928,7 +3928,7 @@ function fixCard(c,n){
   else{tit='Quer fazer a atividade de fixação?';
     txt=`Este capítulo tem uma atividade que vale para a Nota 2. Se quiser, faça agora. Ou depois, quando for melhor, pela aba <b>Atividades</b>, aqui embaixo.`;
     acts=`<button class="btn fxc-go" data-av="abrir" data-avcap="${N}" data-avk="fix">Fazer agora</button><span class="fxc-meta">${a.qs.length} questões${a.prazo?` · até ${dm(a.prazo)}`:''}</span>`}
-  if(a.teste)acts+=`<button class="btn btn-ghost fxc-2" data-av="gab" data-avcap="${N}" data-avk="fix">Gabarito (prévia)</button>`;
+  if((a.teste||PROF())&&!fech)acts+=`<button class="btn btn-ghost fxc-2" data-av="gab" data-avcap="${N}" data-avk="fix">Gabarito (prévia)</button>`;
   const errs=PROF()&&(c.fixErros||[]).length?`<div class="avl-teste"><b>Revise o Doc "${esc(String(n))} Fixação":</b><ul style="margin:4px 0 0;padding-left:18px">${c.fixErros.slice(0,8).map(e=>`<li>${esc(e)}</li>`).join('')}</ul></div>`:'';
   const corBtn=PROF()&&ne?`<button class="btn btn-ghost fxc-2" data-av="corrigir" data-avcap="${N}">${PENIC} Corrigir questões escritas</button>`:'';
   return `<div class="card fxc" id="actBox">
@@ -3958,7 +3958,7 @@ function avAbrir(n,k,etapa){
 }
 /* Gabarito comentado e prática: só depois do prazo (o robô não entrega antes) */
 async function avGabarito(){
-  const a=AV.a,gs=store.get('gabs',{})||{},fe=avMinha(a),precisaMeu=!!(fe&&fe.tok&&(fe.escPend||a.teste));
+  const a=AV.a,gs=store.get('gabs',{})||{},fe=avMinha(a),precisaMeu=!!(fe&&fe.tok&&(fe.escPend||a.teste||PROF()));
   if(!gs[a.doc]||(precisaMeu&&AV.etapa==='gab')){
     AV.carregando=true;avRender();
     try{const j=await avChamar('gabarito',{doc:a.doc,tok:fe&&fe.tok||''});
@@ -3975,7 +3975,7 @@ async function avGabarito(){
 function fixMeuAplicar(doc,meu){
   [['avFeitas',avFeitas()],['avTestes',store.get('avTestes',{})||{}]].forEach(([k,f])=>{const x=f[doc];if(!x)return;x.cor=meu.esc||{};if(meu.nota!=null){x.nota=meu.nota;x.escPend=false}store.set(k,f)});
 }
-const avMinha=a=>avFeitas()[a.doc]||(a.teste?(store.get('avTestes',{})||{})[a.doc]:null);
+const avMinha=a=>(PROF()||a.teste)?((store.get('avTestes',{})||{})[a.doc]||null):avFeitas()[a.doc];
 const fixMeuBusca={};
 function fixMeuAtualizar(a){
   const fe=avFeitas()[a.doc];if(!fe||!fe.tok||!fe.escPend||fixMeuBusca[a.doc]||!navigator.onLine)return;fixMeuBusca[a.doc]=1;
@@ -4081,15 +4081,15 @@ function avRender(){
     const ts=y.turmas||[],tur=ts.includes(S.turma)?S.turma:ts.includes(MINHA)?MINHA:'';
     const nm=COMP||avFeitas()[a.doc]?'':store.get('avNome','')||store.get('duvNome','');
     corpo=`<p class="qz-n">Identificação</p>
-      <p style="margin:0">${a.teste?'<b>Teste do professor:</b> qualquer turma e qualquer nome com sobrenome servem, e dá para repetir.':'Antes de começar, informe a sua turma e o seu <b>nome completo, como está na chamada</b>. Ele precisa estar na lista da turma.'}</p>
+      ${PROF()?`<div class="avl-teste"><b>Modo professor: teste.</b> Não precisa de nome de aluno. Dá para repetir quantas vezes quiser, inclusive depois do prazo, e o envio vai para a aba "(teste)" da planilha, sem contar nas notas.</div>`:`<p style="margin:0">${a.teste?'<b>Teste do professor:</b> qualquer turma e qualquer nome com sobrenome servem, e dá para repetir.':'Antes de começar, informe a sua turma e o seu <b>nome completo, como está na chamada</b>. Ele precisa estar na lista da turma.'}</p>`}
       <label class="fld"><span>Ano</span><input value="${esc(y.label)}" disabled></label>
-      <label class="fld"><span>Sua turma *</span><select id="avTurma"><option value="">Escolha</option>${ts.map(t=>`<option${t===tur?' selected':''}>${t}</option>`).join('')}</select></label>
-      <label class="fld"><span>Seu nome completo *</span><input id="avNome" maxlength="70" autocomplete="name" value="${esc(nm)}"></label>
+      <label class="fld"><span>${PROF()?'Turma do teste':'Sua turma *'}</span><select id="avTurma"><option value="">Escolha</option>${ts.map(t=>`<option${t===tur?' selected':''}>${t}</option>`).join('')}</select></label>
+      ${PROF()?'':`<label class="fld"><span>Seu nome completo *</span><input id="avNome" maxlength="70" autocomplete="name" value="${esc(nm)}"></label>`}
       ${nm?`<p class="meta" style="margin:-4px 0 0">Nome lembrado neste celular. <button class="link" data-av="naosoueu">Não é você? Apagar o nome</button></p>`:''}
-      <div class="duv-regra"><b>Atenção</b><span>Você só pode fazer esta atividade <b>uma vez</b>. ${fx?`Ela tem ${a.qtd} questões e vale de 0 a 10 na sua Nota 2. A correção aparece depois do prazo.`:`Ela tem ${a.qtd} questões, e cada uma vale 1 ponto.`} Faça a atividade com o seu próprio nome: usar o nome de um colega é uma falta grave.</span></div>
-      <p class="meta" style="margin:0">Durante a atividade, o texto das questões não pode ser copiado, e o app registra para o professor quantas vezes você sai dele.</p>
+      ${PROF()?'':`      <div class="duv-regra"><b>Atenção</b><span>Você só pode fazer esta atividade <b>uma vez</b>. ${fx?`Ela tem ${a.qtd} questões e vale de 0 a 10 na sua Nota 2. A correção aparece depois do prazo.`:`Ela tem ${a.qtd} questões, e cada uma vale 1 ponto.`} Faça a atividade com o seu próprio nome: usar o nome de um colega é uma falta grave.</span></div>
+      <p class="meta" style="margin:0">Durante a atividade, o texto das questões não pode ser copiado, e o app registra para o professor quantas vezes você sai dele.</p>`}
       ${AV.erro?`<p class="avl-err" role="alert">${esc(AV.erro)}</p>`:''}
-      <div class="qz-btns"><button class="btn btn-primary" data-av="comecar"${AV.busy?' disabled':''}>${AV.busy?'Conferindo…':'Começar'}</button><button class="btn btn-ghost" data-av="sair">Agora não</button></div>`;
+      <div class="qz-btns"><button class="btn btn-primary" data-av="comecar"${AV.busy?' disabled':''}>${AV.busy?'Conferindo…':PROF()?'Começar o teste':'Começar'}</button><button class="btn btn-ghost" data-av="sair">Agora não</button></div>`;
   }else if(AV.etapa==='q'||AV.etapa==='rev'){
     dots=`<div class="qz-dots avl-dots">${st.ids.map((h,k)=>`<button class="${st.resp[h]?'feito':''}${AV.etapa==='q'&&k===AV.i?' cur':''}" data-av-ir="${k}" aria-label="Questão ${k+1}${st.resp[h]?' respondida':' em branco'}"></button>`).join('')}</div>`;
     if(AV.etapa==='q'){
@@ -4153,6 +4153,7 @@ function avRender(){
 async function avChamar(param,obj){
   let ap=store.get('aparelho','');if(!ap){ap=Math.random().toString(36).slice(2)+Date.now().toString(36);store.set('aparelho',ap)}
   obj.aparelho=ap;
+  {const pt=store.get('profTok',null);if(pt&&pt.token&&pt.exp>Date.now())obj.profTok=pt.token}   // v1.30: o robô reconhece o professor (teste sem nome de aluno)
   const url=CFG.DATA_URL+(CFG.DATA_URL.includes('?')?'&':'?')+param+'='+encodeURIComponent(JSON.stringify(obj))+'&t='+Date.now();
   // respostas escritas longas: o endereço ficaria grande demais, então vão pelo corpo do pedido
   if(url.length>7000&&param==='avaliacao'){const r=await fetch(CFG.DATA_URL,{method:'POST',body:JSON.stringify(Object.assign({acao:'avaliacao'},obj)),cache:'no-store'});return r.json()}
@@ -4185,9 +4186,9 @@ async function avClique(e){
   if(a==='naoenv'){AV.conf=false;return avRender()}
   if(a==='naosoueu'){store.set('avNome','');store.set('duvNome','');AV.erro='';avRender();const i=document.querySelector('#avNome');if(i)i.focus();return}
   if(a==='comecar'){
-    const o=document.querySelector('.avl-o'),turma=o.querySelector('#avTurma').value,nome=o.querySelector('#avNome').value.replace(/\s+/g,' ').trim();
+    const o=document.querySelector('.avl-o'),turma=o.querySelector('#avTurma').value,P=PROF(),nome=P?'Professor (teste)':o.querySelector('#avNome').value.replace(/\s+/g,' ').trim();
     if(!turma){AV.erro='Escolha a sua turma.';return avRender()}
-    if(nomeChave(nome).split(' ').filter(x=>x.length>1).length<2){AV.erro='Escreva o seu nome completo (nome e sobrenome).';return avRender()}
+    if(!P&&nomeChave(nome).split(' ').filter(x=>x.length>1).length<2){AV.erro='Escreva o seu nome completo (nome e sobrenome).';return avRender()}
     AV.busy=true;AV.erro='';avRender();
     try{
       const j=await avChamar('avalcheck',{doc:AV.a.doc,turma,nome});
@@ -4196,13 +4197,13 @@ async function avClique(e){
         if(j.ja&&!COMP&&!AV.a.teste){const f=avFeitas();f[AV.a.doc]=f[AV.a.doc]||{nota:null};store.set('avFeitas',f)}
         return avRender()}
       const sorteio=avSortear(AV.a);if(!sorteio){AV.erro='Esta atividade ainda não tem questões.';return avRender()}
-      if(!COMP)store.set('avNome',nome);
+      if(!COMP&&!P)store.set('avNome',nome);
       AV.st={turma,nome,ids:sorteio.ids,ord:sorteio.ord,resp:{},ini:Date.now(),i:0};AV.i=0;AV.etapa='q';avGuardar();avRender();
     }catch(err){AV.busy=false;AV.erro='Sem conexão. Para começar a atividade, o celular precisa estar com internet.';avRender()}
     return;
   }
   if(a==='enviar'){
-    const pl={teste:!!AV.a.teste,doc:AV.a.doc,turma:st.turma,nome:st.nome,resp:st.ids.map(h=>{const q=AV.a.qs.find(x=>x.h===h);return q&&q.esc?{h,t:(st.resp[h]||'').trim()}:{h,r:st.resp[h]||''}}),tempo:Math.round((Date.now()-st.ini)/1000),em:new Date().toISOString(),saidas:st.saidas||0,fora:st.fora||0};
+    const pl={teste:!!AV.a.teste||PROF(),doc:AV.a.doc,turma:st.turma,nome:st.nome,resp:st.ids.map(h=>{const q=AV.a.qs.find(x=>x.h===h);return q&&q.esc?{h,t:(st.resp[h]||'').trim()}:{h,r:st.resp[h]||''}}),tempo:Math.round((Date.now()-st.ini)/1000),em:new Date().toISOString(),saidas:st.saidas||0,fora:st.fora||0};
     AV.busy=true;avRender();
     const r=await avEnviar(pl);
     AV.busy=false;AV.etapa='fim';AV.res=r;avRender();
@@ -4448,7 +4449,8 @@ function compartilhar(title,text,url,cab){
    Só vão para o cartão do resumo quando a atividade já foi enviada (para ver a nota) ou o envio está pendente. */
 function fixAbrirDireto(id){
   const c=capOf(id);if(!c||c.tema||!fixVisivel(c))return false;
-  const a=c.fix,f=!a.teste&&!COMP&&avFeitas()[a.doc];
+  const a=c.fix,f=!a.teste&&!COMP&&!PROF()&&avFeitas()[a.doc];
+  if(PROF()){avAbrir(id,'fix');return true}   // professor: sempre abre o teste
   if(avPend()[a.doc])return false;
   if(avFechada(a)){avAbrir(id,'fix','gab');return true}
   if(f)return false;
