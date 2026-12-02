@@ -8,6 +8,9 @@ Formato **MAIOR.MENOR.CORREÇÃO** (o mesmo do GeoEstudos):
 
 A versão do app e a do robô aparecem no rodapé do GeoNotas. O robô (Google Apps Script) tem numeração própria (v1, v2…): sempre que ele muda, é preciso colar o código novo e fazer uma nova versão da implantação.
 
+## 1.13.3 · 02/12/2026 · gabarito oficial na conferência
+- Na tela de conferência da correção de provas, o gabarito oficial do ano aparece logo abaixo da grade lida, para conferir de relance.
+
 ## 1.13.2 · 02/12/2026 · botão Voltar na correção de provas
 - O botão Voltar do celular fecha a câmera/conferência e volta à lista de alunos (antes saía para o Painel do professor).
 

@@ -259,6 +259,11 @@ html,body{overflow-x:clip}
 .ob.ok{background:var(--ok);border-color:var(--ok)}.ob.err{background:var(--low);border-color:var(--low)}.ob.dup{background:var(--mid);border-color:var(--mid)}
 .ob.cert{border:2.5px dashed var(--ok)}.ob.duv{box-shadow:0 0 0 3px var(--mid-bg);border-color:var(--mid)}
 .oal{margin:0 14px;background:var(--mid-bg);color:var(--ink);border-radius:12px;padding:10px 12px;font-size:14px;line-height:1.45;max-width:436px}.oal.ok{background:var(--card);color:var(--muted)}
+.ogab{margin:0 14px 10px;max-width:436px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px 10px}
+.ogab-t{display:block;font-size:12px;color:var(--muted);margin-bottom:4px}
+.ogab-l{display:grid;grid-template-columns:repeat(10,1fr);gap:2px;text-align:center}
+.ogab-l span{font-family:ui-monospace,monospace;font-weight:700;font-size:16px;line-height:1.15}.ogab-l small{display:block;font-family:var(--body);font-weight:400;font-size:10.5px;color:var(--muted)}
+@media(min-width:500px){.ogab{margin-left:auto;margin-right:auto}}
 .onota{display:flex;justify-content:space-between;align-items:center;margin:12px 14px;max-width:436px}
 .onota b{font-family:var(--display);font-size:32px}.onota .g7{color:var(--ok)}.onota .g0{color:var(--low)}
 .omr-conf .obt{margin:0 14px;max-width:436px}.oleg{margin:10px 14px;font-size:12px;color:var(--muted);line-height:1.5;max-width:436px}
@@ -921,10 +926,11 @@ function desenhaConf(){
   el.innerHTML='<div class="omr-conf"><div class="hd"><button class="iconbtn" id="ocX" aria-label="Fechar">✕</button><div class="nome">'+esc(row.nome)+
     '<small>Turma '+esc(S.turma)+' · nº '+esc(nn(row.n))+' · Prova do '+S.cfg.periodo+'º período'+(OMRUI.manual?' · marcação à mão':'')+'</small></div></div>'+
     '<div class="omr-body" style="--nc:'+L.length+'"><div class="og h"><span></span>'+[...L].map(l=>'<span>'+l+'</span>').join('')+'<span></span></div>'+linhas.join('')+'</div>'+
+    '<div class="ogab"><span class="ogab-t">Gabarito do '+anoTurma()+'º ano</span><div class="ogab-l">'+[...g].map((l,q)=>'<span><small>'+(q+1)+'</small>'+l+'</span>').join('')+'</div></div>'+
     (alertas.length?'<div class="oal">⚠️ '+alertas.join('<br>⚠️ ')+'<br><small>Toque numa bolinha para corrigir a leitura.</small></div>':'<div class="oal ok">Toque numa bolinha se precisar corrigir a leitura.</div>')+
     '<div class="onota"><span>'+n+' acerto'+(n===1?'':'s')+' de '+NQ+'</span><b class="'+(n>=7?'g7':'g0')+'">'+String(n.toFixed(1)).replace('.',',')+'</b></div>'+
     '<div class="obt"><button class="btn2" id="ocR">'+(OMRUI.manual?'Usar câmera':'Refazer leitura')+'</button><button class="btn2 p" id="ocS">Salvar '+String(n.toFixed(1)).replace('.',',')+(OMRUI.seq?' e próximo ›':'')+'</button></div>'+
-    '<div class="oleg">Verde: marcou a certa · vermelho: marcou errada (o contorno tracejado mostra a certa) · amarelo: duas marcações, anulada. A imagem da câmera não é salva.</div></div>';
+    '<div class="oleg">Verde: marcou a certa · vermelho: marcou errada (o contorno tracejado mostra a certa) · amarelo: duas marcações, anulada. A imagem da câmera não é salva.</div>'+'</div>';
   el.querySelectorAll('.ob').forEach(b=>b.addEventListener('click',()=>{const q=+b.dataset.q,o=+b.dataset.o,m=OMRUI.marc[q];
     const i=m.indexOf(o);if(i>=0)m.splice(i,1);else m.push(o);m.sort();OMRUI.duv[q]=[];desenhaConf()}));
   $('#ocX').addEventListener('click',fecharCorrecao);
@@ -1183,7 +1189,7 @@ function setPriv(on){
 /* ===== Importação das notas dos Google Formulários =====
    Vale só o PRIMEIRO envio de cada aluno; nota = pontos ÷ total × 10. */
 const IMP={};
-const APP_VERSAO='1.13.2',APP_DATA='2026-12-02';
+const APP_VERSAO='1.13.3',APP_DATA='2026-12-02';
 function impFechar(){$('#imp').classList.remove('open')}
 async function abrirImport(){
   $('#imp').classList.add('open');$('#impTit').textContent='Importar dos formulários';$('#impSub').textContent='Turma '+S.turma+' · escolha a atividade';
