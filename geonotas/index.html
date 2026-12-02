@@ -225,6 +225,44 @@ html,body{overflow-x:clip}
 .foot button{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:5px 12px;margin:0 3px;cursor:pointer}
 .foot .sair{color:var(--low);border-color:var(--line)}
 .foot button.on{background:var(--brand);color:var(--brand-ink);border-color:var(--brand)}
+.omr-cta{display:flex;align-items:center;gap:12px;width:100%;border:0;border-radius:14px;background:var(--year,var(--brand));color:#fff;padding:13px 14px;font:inherit;font-weight:700;font-size:16px;text-align:left;cursor:pointer;margin-bottom:8px}
+.omr-cta small{display:block;font-weight:400;font-size:12.5px;opacity:.92}.omr-ic{font-size:24px}
+.gab-card{display:flex;justify-content:space-between;align-items:center;gap:10px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-bottom:10px}
+.gab-t{display:block;font-size:12.5px;color:var(--muted)}.gab-l{font-family:ui-monospace,monospace;font-size:15px;letter-spacing:.04em}
+.lnk{border:0;background:none;color:var(--brand);font:inherit;font-weight:700;cursor:pointer;min-height:44px;padding:0 6px}
+.gab-card.ed{display:block}.gab-ed{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin:8px 0}
+.gab-ed label{display:flex;flex-direction:column;align-items:center;font-size:12px;color:var(--muted)}.gab-ed select{width:100%;min-height:40px;margin:2px 0 0}
+.gab-bt,.obt{display:grid;grid-template-columns:1fr 1.5fr;gap:10px}
+.btn2{min-height:48px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-weight:700;cursor:pointer}
+.btn2.p{background:var(--brand);border-color:var(--brand);color:#fff}.btn2:disabled{opacity:.6}
+.omr-row{flex:none;width:44px;height:44px;margin-left:6px;border-radius:10px;border:1px solid var(--line);background:var(--bg);font-size:18px;cursor:pointer}
+.omr{position:fixed;inset:0;z-index:45;display:none;background:#111}.omr.open{display:block}
+.omr-cam{position:absolute;inset:0;overflow:hidden}
+.omr-cam video,.omr-cam canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.omr-top{position:absolute;top:0;left:0;right:0;display:flex;align-items:center;gap:10px;padding:calc(10px + env(safe-area-inset-top,0px)) 12px 10px;background:linear-gradient(#000a,#0000);color:#fff}
+.omr-nm{flex:1;font-weight:700;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.omr-x{flex:none;width:44px;height:44px;border-radius:12px;border:1px solid #fff5;background:#0005;color:#fff;font-size:18px;cursor:pointer}.omr-x.on{background:#f5c84288}
+.omr-pula{position:absolute;top:calc(64px + env(safe-area-inset-top,0px));right:12px;border:1px solid #fff6;background:#0006;color:#fff;border-radius:999px;padding:8px 14px;font:inherit;font-weight:700;cursor:pointer}
+.omr-frame{position:absolute;left:5%;right:5%;top:50%;aspect-ratio:2.35;transform:translateY(-62%);border:3px solid #fff;border-radius:14px;box-shadow:0 0 0 2000px #0006;pointer-events:none;transition:border-color .2s}
+.omr-frame.ok{border-color:#36c46b}
+.omr-hint{position:absolute;left:16px;right:16px;top:calc(50% + 21vw);color:#fff;text-align:center;font-size:15px;line-height:1.45;text-shadow:0 1px 3px #000}
+.omr-shot{position:absolute;bottom:calc(64px + env(safe-area-inset-bottom,0px));left:50%;transform:translateX(-50%);width:72px;height:72px;border-radius:50%;background:#fff;border:6px solid #fff6;cursor:pointer}
+.omr-man{position:absolute;bottom:calc(18px + env(safe-area-inset-bottom,0px));left:0;right:0;margin:auto;width:max-content;border:0;background:none;color:#fff;text-decoration:underline;font:inherit;font-size:15px;min-height:40px;cursor:pointer}
+.omr-conf{position:absolute;inset:0;overflow-y:auto;background:var(--bg);color:var(--ink);padding-bottom:calc(20px + env(safe-area-inset-bottom,0px))}
+.omr-conf .hd{display:flex;align-items:center;gap:10px;padding:calc(12px + env(safe-area-inset-top,0px)) 14px 12px;border-bottom:1px solid var(--line);position:sticky;top:0;background:var(--bg);z-index:1}
+.omr-conf .nome{font-family:var(--display);font-size:17px;line-height:1.2;min-width:0}.omr-conf .nome small{display:block;font-family:var(--body);font-size:12.5px;color:var(--muted)}
+.omr-body{margin:12px 14px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:6px 10px;max-width:460px}
+.og{display:grid;grid-template-columns:26px repeat(var(--nc,5),1fr) 30px;gap:4px;align-items:center;min-height:44px}
+.og.h{min-height:28px;font-size:12px;font-weight:700;color:var(--muted);text-align:center}
+.oq{font-weight:700}.or{text-align:center}
+.ob{width:36px;height:36px;margin:auto;border-radius:50%;border:1.5px solid var(--line);background:var(--bg);color:#fff;font-weight:700;cursor:pointer;padding:0}
+.ob.ok{background:var(--ok);border-color:var(--ok)}.ob.err{background:var(--low);border-color:var(--low)}.ob.dup{background:var(--mid);border-color:var(--mid)}
+.ob.cert{border:2.5px dashed var(--ok)}.ob.duv{box-shadow:0 0 0 3px var(--mid-bg);border-color:var(--mid)}
+.oal{margin:0 14px;background:var(--mid-bg);color:var(--ink);border-radius:12px;padding:10px 12px;font-size:14px;line-height:1.45;max-width:436px}.oal.ok{background:var(--card);color:var(--muted)}
+.onota{display:flex;justify-content:space-between;align-items:center;margin:12px 14px;max-width:436px}
+.onota b{font-family:var(--display);font-size:32px}.onota .g7{color:var(--ok)}.onota .g0{color:var(--low)}
+.omr-conf .obt{margin:0 14px;max-width:436px}.oleg{margin:10px 14px;font-size:12px;color:var(--muted);line-height:1.5;max-width:436px}
+@media(min-width:500px){.omr-body,.oal,.onota,.omr-conf .obt,.oleg{margin-left:auto;margin-right:auto}}
 .toast{position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 14px;border-radius:10px;font-size:14px;z-index:50;max-width:90vw;display:none}
 .toast.show{display:block}
 .login{position:fixed;inset:0;z-index:40;background:var(--bg);display:none;align-items:center;justify-content:center;padding:24px}
@@ -279,6 +317,7 @@ html,body{overflow-x:clip}
   </header>
   <div class="body" id="impBody"></div>
 </div>
+<div class="omr" id="omr" role="dialog" aria-label="Correção pelo gabarito"></div>
 <div class="toast" id="toast"></div>
 <div class="login" id="login">
   <form id="loginForm" autocomplete="on">
@@ -622,6 +661,284 @@ async function chSalvarTudo(){
   }
 }
 
+/* ===== OMR: leitura do gabarito pela câmera (tudo no celular, nada é salvo) =====
+   Medidas em pontos (pt) do PDF das provas de 2026: 4 marcas pretas nos cantos da grade. */
+const OMR={
+  MARCAS:[[294.8,51.6],[566.9,51.6],[566.9,150.8],[294.8,150.8]],   // TL, TR, BR, BL (centros)
+  MARCA:9,
+  ICONE:[290.4,179.0],                                            // centro do círculo preto do "!"
+  YS:[66.0,85.9,105.7,125.5,145.4],
+  TPL:{
+    4:{cols:4,r:6.1,xs:[341.6,367.1,392.6,418.1,469.1,494.6,520.2,545.7]},
+    5:{cols:5,r:7.6,xs:[327.5,349.9,372.3,394.7,417.1,457.6,480.0,502.4,524.8,547.2]}
+  }
+};
+OMR.tplDoAno=ano=>OMR.TPL[ano==='7'?4:5];
+OMR.pos=(tpl,q,j)=>{const h=q<5?0:1;return [tpl.xs[h*tpl.cols+j],OMR.YS[q%5]]};
+
+/* cinza a partir de RGBA */
+OMR.gray=(rgba,w,h)=>{const g=new Uint8Array(w*h);for(let i=0,p=0;i<g.length;i++,p+=4)g[i]=(rgba[p]*77+rgba[p+1]*150+rgba[p+2]*29)>>8;return g};
+
+/* homografia que leva 4 pontos src em 4 pontos dst */
+OMR.homog=(src,dst)=>{
+  const A=[],b=[];
+  for(let i=0;i<4;i++){const[x,y]=src[i],[u,v]=dst[i];
+    A.push([x,y,1,0,0,0,-u*x,-u*y]);b.push(u);A.push([0,0,0,x,y,1,-v*x,-v*y]);b.push(v)}
+  const n=8;for(let c=0;c<n;c++){let p=c;for(let r=c+1;r<n;r++)if(Math.abs(A[r][c])>Math.abs(A[p][c]))p=r;
+    [A[c],A[p]]=[A[p],A[c]];[b[c],b[p]]=[b[p],b[c]];const d=A[c][c];if(Math.abs(d)<1e-12)return null;
+    for(let r=0;r<n;r++){if(r===c)continue;const f=A[r][c]/d;if(!f)continue;for(let k=c;k<n;k++)A[r][k]-=f*A[c][k];b[r]-=f*b[c]}}
+  const h=b.map((v,i)=>v/A[i][i]);h.push(1);
+  return (x,y)=>{const z=h[6]*x+h[7]*y+1;return [(h[0]*x+h[1]*y+h[2])/z,(h[3]*x+h[4]*y+h[5])/z]};
+};
+
+/* procura as 4 marcas pretas num quadro reduzido (g = cinza w×h). Devolve os 4 centros em ordem de giro ou null */
+OMR.detectar=(g,w,h)=>{
+  // limiar adaptativo com imagem integral
+  const W1=w+1,I=new Float64Array(W1*(h+1));
+  for(let y=0;y<h;y++){let s=0;for(let x=0;x<w;x++){s+=g[y*w+x];I[(y+1)*W1+x+1]=I[y*W1+x+1]+s}}
+  const R=Math.max(8,Math.round(Math.max(w,h)/28)),esc=new Uint8Array(w*h);
+  for(let y=0;y<h;y++){const y0=Math.max(0,y-R),y1=Math.min(h,y+R+1);
+    for(let x=0;x<w;x++){const x0=Math.max(0,x-R),x1=Math.min(w,x+R+1);
+      const m=(I[y1*W1+x1]-I[y0*W1+x1]-I[y1*W1+x0]+I[y0*W1+x0])/((x1-x0)*(y1-y0));
+      const v=g[y*w+x];esc[y*w+x]=(v<m*0.72&&v<150)?1:0}}
+  // componentes conexas
+  const lab=new Int32Array(w*h),st=new Int32Array(w*h),comps=[];let n=0;
+  const maxA=w*h*0.006;
+  for(let i=0;i<w*h;i++){if(!esc[i]||lab[i])continue;n++;let sp=0;st[sp++]=i;lab[i]=n;
+    let a=0,sx=0,sy=0,x0=w,x1=0,y0=h,y1=0;
+    while(sp){const p=st[--sp],x=p%w,y=(p/w)|0;a++;sx+=x;sy+=y;if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y;
+      if(a>maxA*3)continue;
+      const nb=[p-1,p+1,p-w,p+w];for(let k=0;k<4;k++){const q=nb[k];if(q<0||q>=w*h)continue;if((k===0&&x===0)||(k===1&&x===w-1))continue;if(esc[q]&&!lab[q]){lab[q]=n;st[sp++]=q}}}
+    const bw=x1-x0+1,bh=y1-y0+1;
+    if(a<10||a>maxA||bw<3||bh<3)continue;
+    const asp=bw/bh,fill=a/(bw*bh);
+    if(asp<0.45||asp>2.2||fill<0.55)continue;
+    comps.push({x:sx/a,y:sy/a,a,fill})}
+  if(comps.length<4)return null;
+  comps.sort((p,q)=>q.fill-p.fill);const C=comps.slice(0,28);
+  const RAZ=(OMR.MARCAS[1][0]-OMR.MARCAS[0][0])/(OMR.MARCAS[3][1]-OMR.MARCAS[0][1]);
+  const d=(p,q)=>Math.hypot(p.x-q.x,p.y-q.y);
+  const top=[];
+  for(let a=0;a<C.length;a++)for(let b=a+1;b<C.length;b++)for(let c=b+1;c<C.length;c++)for(let e=c+1;e<C.length;e++){
+    const P=[C[a],C[b],C[c],C[e]];
+    const as=P.map(p=>p.a),amax=Math.max(...as),amin=Math.min(...as);if(amax>amin*2.6)continue;
+    const cx=(P[0].x+P[1].x+P[2].x+P[3].x)/4,cy=(P[0].y+P[1].y+P[2].y+P[3].y)/4;
+    P.sort((p,q)=>Math.atan2(p.y-cy,p.x-cx)-Math.atan2(q.y-cy,q.x-cx));
+    let conv=true;for(let i=0;i<4;i++){const p=P[i],q=P[(i+1)%4],r=P[(i+2)%4];if((q.x-p.x)*(r.y-q.y)-(q.y-p.y)*(r.x-q.x)<=0){conv=false;break}}
+    if(!conv)continue;
+    const e0=d(P[0],P[1]),e1=d(P[1],P[2]),e2=d(P[2],P[3]),e3=d(P[3],P[0]);
+    const lg=(e0+e2)>(e1+e3),L1=lg?e0:e1,L2=lg?e2:e3,S1=lg?e1:e0,S2=lg?e3:e2;
+    if(L1/L2>1.35||L2/L1>1.35||S1/S2>1.35||S2/S1>1.35)continue;
+    const raz=(L1+L2)/(S1+S2);if(raz<RAZ*0.72||raz>RAZ*1.3)continue;
+    const lado=Math.sqrt((amax+amin)/2),esp=(L1+L2)/2*OMR.MARCA/(OMR.MARCAS[1][0]-OMR.MARCAS[0][0]);
+    if(lado<esp*0.5||lado>esp*1.9)continue;
+    const sc=Math.abs(Math.log(raz/RAZ))*2+Math.abs(Math.log(L1/L2))+Math.abs(Math.log(S1/S2))+Math.abs(Math.log(lado/esp))+(amax/amin-1)*0.3+(4-P.reduce((s,p)=>s+p.fill,0))*0.8;
+    const ord=lg?[0,1,2,3]:[1,2,3,0];top.push({sc,q:ord.map(i=>[P[i].x,P[i].y])})}
+  if(!top.length)return null;
+  top.sort((a,b)=>a.sc-b.sc);
+  return top.slice(0,15).map(t=>t.q);   // candidatos, do mais provável ao menos provável
+};
+
+/* lê as bolinhas num quadro em resolução cheia. quad = 4 centros (em px do quadro) */
+OMR.ler=(g,w,h,quads,tpl,nq)=>{
+  if(typeof quads[0][0]==='number')quads=[quads];
+  const px=(x,y)=>{x=Math.round(x);y=Math.round(y);return (x<0||y<0||x>=w||y>=h)?255:g[y*w+x]};
+  const tenta=(quad,rot)=>{
+    const dst=[0,1,2,3].map(i=>quad[(i+rot)%4]);
+    const H=OMR.homog(OMR.MARCAS,dst);if(!H)return null;
+    const r=tpl.r,dentro=[],aneis=[];
+    const pts=[];for(let i=-4;i<=4;i++)for(let j=-4;j<=4;j++){const u=i/4*0.55,v=j/4*0.55;if(u*u+v*v<=0.55*0.55)pts.push([u,v])}
+    for(let q=0;q<nq;q++){const L=[],A=[];
+      for(let o=0;o<tpl.cols;o++){const[cx,cy]=OMR.pos(tpl,q,o);
+        // branco do papel ao redor desta bolinha (luz pode variar ao longo da folha)
+        const vz=[];for(let k=0;k<8;k++){const an=Math.PI/8+k*Math.PI/4;vz.push(px(...H(cx+Math.cos(an)*r*1.45,cy+Math.sin(an)*r*1.45)))}
+        vz.sort((x,y)=>x-y);const pl=vz[5];
+        L.push(pts.map(([u,v])=>px(...H(cx+u*r,cy+v*r))/pl));
+        let s=0;for(let k=0;k<16;k++){const an=k*Math.PI/8;let mn=255;for(let t=0.8;t<=1.25;t+=0.09){const v=px(...H(cx+Math.cos(an)*r*t,cy+Math.sin(an)*r*t));if(v<mn)mn=v}s+=mn}
+        A.push(1-s/16/pl)}
+      dentro.push(L);aneis.push(A)}
+    // papel: brilho típico do miolo das bolinhas (a maioria está em branco)
+    // nitidez: o contorno impresso das bolinhas aparece onde devia? (confirma posição e sentido da folha)
+    const anel=aneis.flat().reduce((a,b)=>a+b,0)/aneis.flat().length;
+    const fr=dentro.map(Q=>Q.map(L=>L.filter(v=>v<0.62).length/L.length));
+    const fr2=dentro.map(Q=>Q.map(L=>L.filter(v=>v<0.84).length/L.length));   // marcas claras (lápis, caneta fraca)
+    return {nitidez:anel,fr,fr2};
+  };
+  // sentido da folha: o círculo preto do "!" fica fora da grade, à esquerda e abaixo
+  const icone=(quad,rot)=>{const H=OMR.homog(OMR.MARCAS,[0,1,2,3].map(i=>quad[(i+rot)%4]));if(!H)return 0;
+    let s=0,n=0;for(let k=0;k<12;k++){const an=k*Math.PI/6;for(const rr of [5.5,7]){s+=px(...H(OMR.ICONE[0]+Math.cos(an)*rr,OMR.ICONE[1]+Math.sin(an)*rr));n++}}
+    const ref=[];for(let k=0;k<8;k++){const an=k*Math.PI/4;ref.push(px(...H(OMR.ICONE[0]+Math.cos(an)*14,OMR.ICONE[1]+Math.sin(an)*14)))}
+    ref.sort((a,b)=>a-b);return 1-(s/n)/Math.max(1,ref[5])};
+  let R=null;
+  for(const qd of quads){const t0=tenta(qd,0);if(!t0)continue;
+    let t=t0;if(icone(qd,2)-icone(qd,0)>0.3){const t2=tenta(qd,2);if(t2)t=t2}
+    // a ordem da detecção é a mais confiável: só passa ao próximo candidato se as bolinhas não aparecerem
+    if(!R||t.nitidez>R.nitidez+0.1)R=t}
+  if(!R)return null;
+  const resp=R.fr.map((f,q)=>{const marc=[],duv=[];f.forEach((v,o)=>{if(v>=0.18)marc.push(o);else if(v>=0.08||R.fr2[q][o]>=0.45)duv.push(o)});return {marc,duv,fr:f}});
+  return {ok:R.nitidez>0.18,nitidez:R.nitidez,resp};
+};
+
+
+/* ===== Correção de provas pelo gabarito (Lançar → Nota 3) =====
+   A câmera é lida ao vivo, como um leitor de QR Code: nenhuma foto é salva nem enviada. */
+const GAB_PADRAO={'7':'DAAADCBABB','8':'CAEBDACEBD','9':'ADCEACAEBD'};   // provas do 4º período de 2026
+const NQ=10;
+function anoTurma(){return String(S.turma).charAt(0)}
+function gabarito(){const a=anoTurma(),g=store.get('gab.'+S.cfg.ano+'.'+S.cfg.periodo+'.'+a);return (g&&g.length===NQ)?g:GAB_PADRAO[a]||''}
+function letras(){return 'ABCDE'.slice(0,OMR.tplDoAno(anoTurma()).cols)}
+function colProva(d){const b=blocos(d).find(x=>x.id==='n3');if(!b)return null;const ins=b.cols.filter(c=>!c.calc&&!c.check);return ins.find(c=>/PROVA/i.test(c.leaf))||ins[0]||null}
+function gabCard(){
+  const g=gabarito(),L=letras();
+  if(OMRUI.editGab)return '<div class="gab-card ed"><div class="gab-t">Gabarito do '+anoTurma()+'º ano</div><div class="gab-ed">'+
+    [...Array(NQ)].map((_,i)=>'<label><span>'+(i+1)+'</span><select data-gq="'+i+'">'+[...L].map(l=>'<option'+(g[i]===l?' selected':'')+'>'+l+'</option>').join('')+'</select></label>').join('')+
+    '</div><div class="gab-bt"><button class="btn2" id="gabCanc">Cancelar</button><button class="btn2 p" id="gabOk">Salvar gabarito</button></div></div>';
+  return '<div class="gab-card"><span><span class="gab-t">Gabarito do '+anoTurma()+'º ano</span><b class="gab-l">'+(g?[...g].join(' '):'—')+'</b></span><button class="lnk" id="gabEd">Editar</button></div>';
+}
+function bindGab(){
+  const e=$('#gabEd');if(e)e.addEventListener('click',()=>{OMRUI.editGab=true;render()});
+  const c=$('#gabCanc');if(c)c.addEventListener('click',()=>{OMRUI.editGab=false;render()});
+  const o=$('#gabOk');if(o)o.addEventListener('click',()=>{
+    const g=[...document.querySelectorAll('[data-gq]')].map(s=>s.value).join('');
+    store.set('gab.'+S.cfg.ano+'.'+S.cfg.periodo+'.'+anoTurma(),g);OMRUI.editGab=false;toast('Gabarito do '+anoTurma()+'º ano salvo neste aparelho.');render()});
+  const st=$('#omrStart');if(st)st.addEventListener('click',()=>abrirCorrecao(null));
+  document.querySelectorAll('[data-omr]').forEach(b=>b.addEventListener('click',()=>abrirCorrecao(+b.dataset.omr)));
+}
+
+const OMRUI={editGab:false,stream:null,loop:null,fila:[],row:null,marc:null,duv:null,hist:[],torch:false};
+function omrEl(){return $('#omr')}
+function proximoSemNota(d,col,depoisDe){
+  const rows=d.rows,i0=depoisDe==null?0:rows.findIndex(r=>r.r===depoisDe)+1;
+  for(let i=i0;i<rows.length;i++){const v=rows[i].cells[col.c];if(v&&v.ed&&(v.v===''||v.v==null))return rows[i]}
+  return null;
+}
+async function abrirCorrecao(rowR){
+  const d=cur(),col=colProva(d);
+  if(!col){toast('Não encontrei a coluna PROVA na Nota 3.');return}
+  if(gabarito().length!==NQ){toast('Defina o gabarito antes.');return}
+  OMRUI.seq=rowR==null;OMRUI.col=col;
+  const row=rowR==null?proximoSemNota(d,col,null):d.rows.find(r=>r.r===rowR);
+  if(!row){toast('Todos os alunos já têm nota de prova.');return}
+  omrEl().classList.add('open');document.body.style.overflow='hidden';
+  await camera(row);
+}
+function fecharCorrecao(){
+  pararCamera();omrEl().classList.remove('open');document.body.style.overflow='';render();
+}
+function pararCamera(){
+  clearTimeout(OMRUI.loop);OMRUI.loop=null;
+  if(OMRUI.stream){OMRUI.stream.getTracks().forEach(t=>t.stop());OMRUI.stream=null}
+}
+async function camera(row,trocar){
+  OMRUI.row=row;OMRUI.hist=[];OMRUI.armado=!trocar;
+  const el=omrEl();
+  el.innerHTML='<div class="omr-cam"><video id="omrV" playsinline muted autoplay></video><canvas id="omrO"></canvas>'+
+    '<div class="omr-top"><button class="omr-x" id="omrX" aria-label="Fechar">✕</button><span class="omr-nm">'+esc(nn(row.n))+' · '+esc(row.nome)+'</span><button class="omr-x" id="omrL" aria-label="Lanterna" hidden>💡</button></div>'+
+    (OMRUI.seq?'<button class="omr-pula" id="omrP">Pular aluno ›</button>':'')+
+    '<div class="omr-frame" id="omrF"></div>'+
+    '<div class="omr-hint" id="omrH">'+(trocar?'<b>Troque a prova</b> e enquadre o gabarito de '+esc(row.nome.split(' ')[0])+'.':'Enquadre o gabarito com os <b>4 quadrados pretos</b> dentro da moldura.<br>A leitura acontece sozinha.')+'</div>'+
+    '<button class="omr-shot" id="omrS" aria-label="Ler agora"></button><button class="omr-man" id="omrM">Sem câmera: marcar à mão</button></div>';
+  $('#omrX').addEventListener('click',fecharCorrecao);
+  $('#omrM').addEventListener('click',()=>{pararCamera();conferir(row,null)});
+  $('#omrS').addEventListener('click',()=>quadro(true));
+  const pl=$('#omrP');if(pl)pl.addEventListener('click',()=>{const p=proximoSemNota(cur(),OMRUI.col,row.r);if(p)camera(p,true);else{toast('Não há mais alunos sem nota depois deste.');fecharCorrecao()}});
+  try{
+    if(!OMRUI.stream)OMRUI.stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'},width:{ideal:1920},height:{ideal:1080}},audio:false});
+  }catch(e){$('#omrH').innerHTML='Não consegui abrir a câmera ('+esc(e.name||e.message||'')+').<br>Permita o uso da câmera para o GeoNotas, ou marque à mão.';return}
+  const v=$('#omrV');v.srcObject=OMRUI.stream;try{await v.play()}catch(e){}
+  const tr=OMRUI.stream.getVideoTracks()[0],cap=tr.getCapabilities?tr.getCapabilities():{};
+  if(cap.torch){const L=$('#omrL');L.hidden=false;L.classList.toggle('on',OMRUI.torch);
+    if(OMRUI.torch)tr.applyConstraints({advanced:[{torch:true}]}).catch(()=>{});
+    L.addEventListener('click',()=>{OMRUI.torch=!OMRUI.torch;L.classList.toggle('on',OMRUI.torch);tr.applyConstraints({advanced:[{torch:OMRUI.torch}]}).catch(()=>{})})}
+  OMRUI.loop=setTimeout(()=>quadro(false),300);
+}
+/* analisa um quadro do vídeo; com 3 quadros estáveis seguidos, lê as bolinhas */
+function quadro(agora){
+  clearTimeout(OMRUI.loop);
+  const v=$('#omrV');if(!v||!OMRUI.stream)return;
+  const vw=v.videoWidth,vh=v.videoHeight;
+  if(!vw){OMRUI.loop=setTimeout(()=>quadro(agora),200);return}
+  const k=640/Math.max(vw,vh),w=Math.round(vw*k),h=Math.round(vh*k);
+  const cv=OMRUI.cvP||(OMRUI.cvP=document.createElement('canvas'));cv.width=w;cv.height=h;
+  const cx=cv.getContext('2d',{willReadFrequently:true});cx.drawImage(v,0,0,w,h);
+  const g=OMR.gray(cx.getImageData(0,0,w,h).data,w,h);
+  const qs=OMR.detectar(g,w,h);
+  desenhaCantos(qs&&qs[0],w,h);
+  if(qs&&!OMRUI.armado&&!agora){
+    // ainda é a prova anterior? espera ela sair da câmera (ou mudar bem de lugar)
+    const a=OMRUI.ultimo,q=qs[0],lado=Math.hypot(q[1][0]-q[0][0],q[1][1]-q[0][1]);
+    if(!a||q.some((p,i)=>Math.hypot(p[0]-a[i][0],p[1]-a[i][1])>lado*0.12))OMRUI.armado=true;
+  }
+  if(!qs)OMRUI.armado=true;
+  if(qs&&(OMRUI.armado||agora)){
+    const q=qs[0],H=OMRUI.hist;H.push(q);if(H.length>3)H.shift();
+    const lado=Math.hypot(q[1][0]-q[0][0],q[1][1]-q[0][1]);
+    const estavel=H.length===3&&H.every(o=>o.every((p,i)=>Math.hypot(p[0]-q[i][0],p[1]-q[i][1])<lado*0.02));
+    if(estavel||agora){
+      const cF=OMRUI.cvF||(OMRUI.cvF=document.createElement('canvas'));cF.width=vw;cF.height=vh;
+      const fx=cF.getContext('2d',{willReadFrequently:true});fx.drawImage(v,0,0);
+      const G=OMR.gray(fx.getImageData(0,0,vw,vh).data,vw,vh);
+      const r=OMR.ler(G,vw,vh,qs.map(Q=>Q.map(([x,y])=>[x/k,y/k])),OMR.tplDoAno(anoTurma()),NQ);
+      if(r&&r.nitidez>=0.12){if(navigator.vibrate)navigator.vibrate(60);OMRUI.ultimo=q;conferir(OMRUI.row,r);return}
+      $('#omrH').innerHTML='Achei os quadrados, mas as bolinhas não ficaram nítidas.<br>Aproxime um pouco e segure firme.';OMRUI.hist=[];
+    }
+  }else{OMRUI.hist=[];if(agora)toast('Não encontrei os 4 quadrados pretos.')}
+  OMRUI.loop=setTimeout(()=>quadro(false),150);
+}
+function desenhaCantos(q,w,h){
+  const o=$('#omrO'),v=$('#omrV');if(!o||!v)return;
+  const W=v.clientWidth,Hh=v.clientHeight;o.width=W;o.height=Hh;const c=o.getContext('2d');c.clearRect(0,0,W,Hh);
+  $('#omrF').classList.toggle('ok',!!q);
+  if(!q)return;
+  const s=Math.max(W/w,Hh/h),ox=(W-w*s)/2,oy=(Hh-h*s)/2;
+  c.fillStyle='#36c46b';q.forEach(([x,y])=>{c.beginPath();c.arc(ox+x*s,oy+y*s,11,0,7);c.fill()});
+}
+/* tela de conferência: r = leitura (ou null para marcar à mão) */
+function conferir(row,r){
+  clearTimeout(OMRUI.loop);
+  OMRUI.row=row;OMRUI.marc=[...Array(NQ)].map((_,q)=>r?r.resp[q].marc.slice():[]);
+  OMRUI.duv=[...Array(NQ)].map((_,q)=>r?r.resp[q].duv.slice():[]);OMRUI.manual=!r;
+  desenhaConf();
+}
+function nota(){const g=gabarito(),L=letras();return OMRUI.marc.reduce((s,m,q)=>s+(m.length===1&&L[m[0]]===g[q]?1:0),0)}
+function desenhaConf(){
+  const row=OMRUI.row,g=gabarito(),L=letras(),el=omrEl();
+  const alertas=[];
+  const linhas=OMRUI.marc.map((m,q)=>{
+    const certa=L.indexOf(g[q]),dup=m.length>1,vazio=!m.length,acertou=m.length===1&&m[0]===certa;
+    if(dup)alertas.push('Questão '+(q+1)+' com duas marcações: <b>anulada</b>.');
+    else if(vazio&&!OMRUI.manual)alertas.push('Questão '+(q+1)+' sem marcação lida: confira.');
+    else if(OMRUI.duv[q].length)alertas.push('Questão '+(q+1)+': marca fraca, confira.');
+    const bol=[...L].map((l,o)=>{const on=m.includes(o);
+      const cls=on?(dup?'dup':o===certa?'ok':'err'):(o===certa&&!acertou?'cert':'')+(OMRUI.duv[q].includes(o)?' duv':'');
+      return '<button class="ob '+cls+'" data-q="'+q+'" data-o="'+o+'" aria-label="Questão '+(q+1)+' '+l+'">'+(on?(dup?'!':o===certa?'✓':'✕'):'')+'</button>'}).join('');
+    return '<div class="og"><span class="oq">'+(q+1)+'</span>'+bol+'<span class="or">'+(dup?'⚠️':acertou?'✅':vazio?'·':'❌')+'</span></div>'});
+  const n=nota();
+  el.innerHTML='<div class="omr-conf"><div class="hd"><button class="iconbtn" id="ocX" aria-label="Fechar">✕</button><div class="nome">'+esc(row.nome)+
+    '<small>Turma '+esc(S.turma)+' · nº '+esc(nn(row.n))+' · Prova do '+S.cfg.periodo+'º período'+(OMRUI.manual?' · marcação à mão':'')+'</small></div></div>'+
+    '<div class="omr-body" style="--nc:'+L.length+'"><div class="og h"><span></span>'+[...L].map(l=>'<span>'+l+'</span>').join('')+'<span></span></div>'+linhas.join('')+'</div>'+
+    (alertas.length?'<div class="oal">⚠️ '+alertas.join('<br>⚠️ ')+'<br><small>Toque numa bolinha para corrigir a leitura.</small></div>':'<div class="oal ok">Toque numa bolinha se precisar corrigir a leitura.</div>')+
+    '<div class="onota"><span>'+n+' acerto'+(n===1?'':'s')+' de '+NQ+'</span><b class="'+(n>=7?'g7':'g0')+'">'+String(n.toFixed(1)).replace('.',',')+'</b></div>'+
+    '<div class="obt"><button class="btn2" id="ocR">'+(OMRUI.manual?'Usar câmera':'Refazer leitura')+'</button><button class="btn2 p" id="ocS">Salvar '+String(n.toFixed(1)).replace('.',',')+(OMRUI.seq?' e próximo ›':'')+'</button></div>'+
+    '<div class="oleg">Verde: marcou a certa · vermelho: marcou errada (o contorno tracejado mostra a certa) · amarelo: duas marcações, anulada. A imagem da câmera não é salva.</div></div>';
+  el.querySelectorAll('.ob').forEach(b=>b.addEventListener('click',()=>{const q=+b.dataset.q,o=+b.dataset.o,m=OMRUI.marc[q];
+    const i=m.indexOf(o);if(i>=0)m.splice(i,1);else m.push(o);m.sort();OMRUI.duv[q]=[];desenhaConf()}));
+  $('#ocX').addEventListener('click',fecharCorrecao);
+  $('#ocR').addEventListener('click',()=>camera(row));
+  $('#ocS').addEventListener('click',salvarProva);
+}
+async function salvarProva(){
+  const row=OMRUI.row,col=OMRUI.col,n=nota(),b=$('#ocS');b.disabled=true;b.textContent='Salvando…';
+  const antes=S.pending;await save(row,col,n,null);
+  const d=cur(),fresh=d.rows.find(r=>r.r===row.r);
+  if(!fresh||num(fresh.cells[col.c].v)!==n){b.disabled=false;b.textContent='Tentar de novo';return}
+  toast(row.nome.split(' ')[0]+': '+String(n.toFixed(1)).replace('.',',')+' na prova ✓');
+  if(!OMRUI.seq){fecharCorrecao();return}
+  const prox=proximoSemNota(d,col,row.r);
+  if(!prox){toast('Pronto: todos os alunos da '+S.turma+' têm nota de prova.');fecharCorrecao();return}
+  camera(prox,true);
+}
+
 /* ===== Blocos de notas (aba Notas) =====
    Nota 1 (desempenho + caderno) · Nota 2 (atividades) · Nota 3 (prova) → Média regular;
    Recuperação paralela (aulas de aprofundamento) → Final. Reconhecidos pelos cabeçalhos da planilha. */
@@ -743,14 +1060,17 @@ function renderNotas(d){
     main.innerHTML=seg+
       '<div class="chips2" style="grid-template-columns:repeat('+comIns.length+',1fr)">'+comIns.map(x=>'<button class="chip'+(x===b?' on':'')+'" data-b="'+x.id+'">'+esc(x.nome.replace('Recuperação paralela','Recup.'))+'</button>').join('')+'</div>'+
       (b.id==='n2'?'<button class="impbtn" id="impOpen">⤓ Importar dos formulários do '+S.cfg.periodo+'º período</button>':'')+
+      (b.id==='n3'&&colProva(d)?'<button class="omr-cta" id="omrStart"><span class="omr-ic">📷</span><span>Corrigir provas pelo gabarito<small>Aponte a câmera para o gabarito de cada aluno</small></span></button>'+gabCard():'')+
       (us.length>1?'<select id="unSel" aria-label="Atividade">'+us.map((x,i)=>'<option value="'+i+'"'+(i===ui?' selected':'')+'>'+esc(rotulo(x.nome))+'</option>').join('')+'</select>':'<div class="hint">'+esc(rotulo(u.nome))+'</div>')+
       '<div class="list" id="lst">'+d.rows.map(r=>'<div class="row"><span class="num">'+esc(nn(r.n))+'</span><span class="name">'+esc(r.nome)+'</span>'+
         (b.res&&!u.cols.includes(b.res)?'<span class="ctx '+grade(r.cells[b.res.c].v)+'" data-r="'+r.r+'" data-c="'+b.res.c+'">'+esc(shown(r.cells[b.res.c].v))+'</span>':'')+
-        '<span class="ctl'+(u.cols.length>1?' par':'')+'">'+u.cols.map(c=>control(r,c)).join('')+'</span></div>').join('')+'</div>'+
+        '<span class="ctl'+(u.cols.length>1?' par':'')+'">'+u.cols.map(c=>control(r,c)).join('')+'</span>'+
+        (b.id==='n3'&&u.cols.includes(colProva(d))?'<button class="omr-row" data-omr="'+r.r+'" aria-label="Corrigir a prova de '+esc(r.nome)+' pelo gabarito">📷</button>':'')+'</div>').join('')+'</div>'+
       (b.res&&!u.cols.includes(b.res)?'<div class="hint" style="margin-top:8px">À direita do nome: '+esc(b.nome)+' atual, calculada pela planilha.</div>':'');
     main.querySelectorAll('[data-b]').forEach(x=>x.addEventListener('click',()=>{S.colSel[k]=x.dataset.b;render()}));
     const us2=$('#unSel');if(us2)us2.addEventListener('change',e=>{S.colSel[ku]=+e.target.value;render()});
     bindControls($('#lst'),byRow(d),byCol(d));
+    if(b.id==='n3')bindGab();
   }else{
     main.innerHTML=seg+'<div class="hint">Toque num aluno para ver e lançar tudo do '+S.cfg.periodo+'º período. Para importar formulários: Lançar → Nota 2.</div><div class="list">'+
       d.rows.map(r=>{const k=keyVal(d,r);return '<div class="row tap" data-open="'+r.r+'"><span class="num">'+esc(nn(r.n))+'</span><span class="name">'+esc(r.nome)+'</span><span class="calc '+(k?grade(k.v):'g-none')+'" data-r="'+r.r+'" data-c="key">'+(k?esc(shown(k.v)):'—')+'</span></div>'}).join('')+'</div>';
@@ -843,7 +1163,7 @@ function setPriv(on){
 /* ===== Importação das notas dos Google Formulários =====
    Vale só o PRIMEIRO envio de cada aluno; nota = pontos ÷ total × 10. */
 const IMP={};
-const APP_VERSAO='1.12.1',APP_DATA='2026-12-01';
+const APP_VERSAO='1.13.0',APP_DATA='2026-12-02';
 function impFechar(){$('#imp').classList.remove('open')}
 async function abrirImport(){
   $('#imp').classList.add('open');$('#impTit').textContent='Importar dos formulários';$('#impSub').textContent='Turma '+S.turma+' · escolha a atividade';

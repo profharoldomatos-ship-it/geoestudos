@@ -8,6 +8,14 @@ Formato **MAIOR.MENOR.CORREÇÃO** (o mesmo do GeoEstudos):
 
 A versão do app e a do robô aparecem no rodapé do GeoNotas. O robô (Google Apps Script) tem numeração própria (v1, v2…): sempre que ele muda, é preciso colar o código novo e fazer uma nova versão da implantação.
 
+## 1.13.0 · 02/12/2026 · correção de provas pelo gabarito
+- Em Notas → Lançar → Nota 3: botão "Corrigir provas pelo gabarito" e 📷 em cada aluno.
+- A câmera lê o gabarito ao vivo, guiada pelos 4 quadrados pretos (como um leitor de QR Code). Nenhuma imagem é salva nem enviada.
+- Tela de conferência: verde = certa, vermelho = errada (contorno tracejado mostra a certa), amarelo = duas marcações (anulada). Marcas fracas e questões sem marcação pedem conferência; um toque corrige a leitura.
+- 1 ponto por questão; a nota vai para a coluna PROVA. Em sequência, só lê a próxima prova depois que a anterior sai da frente da câmera. "Pular aluno" e "marcar à mão" disponíveis.
+- Gabaritos das provas do 4º período de 2026 já incluídos (7º A–D; 8º e 9º A–E), editáveis em "Editar".
+- Robô não muda.
+
 ## 1.12.1 · 01/12/2026 · chamada não desmarca mais sozinha
 - Corrigido: ao marcar um aluno enquanto a marcação anterior ainda estava sendo gravada, a resposta do servidor apagava a marcação nova e o aluno aparecia desmarcado segundos depois.
 - Agora as gravações vão uma de cada vez e nenhuma marcação pendente é descartada. Robô não muda.
