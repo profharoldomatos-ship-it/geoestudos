@@ -6,7 +6,7 @@
  * o app só grava em células de lançamento (sem fórmula) e lê os resultados.
  */
 
-const VERSAO_ROBO = 'v12'; // numeração própria do robô do GeoNotas (veja geonotas/NOVIDADES.md)
+const VERSAO_ROBO = 'v13'; // numeração própria do robô do GeoNotas (veja geonotas/NOVIDADES.md)
 
 const CONFIG = {
   ANO: 2026,
@@ -262,6 +262,8 @@ function lerRespostas_(form, turma) {
   const itNome = itens.find(i => /nome/i.test(i.getTitle())), itTurma = itens.find(i => /turma/i.test(i.getTitle()));
   if (!itNome) throw new Error('O formulário não tem uma pergunta de NOME.');
   const total = itens.reduce((s, i) => s + pontosItem_(i), 0);
+  // v13: questões de parágrafo com pontos são corrigidas à mão no Forms (valem 0 até a correção)
+  const escIds = {}; itens.forEach(i => { if (i.getType() === FormApp.ItemType.PARAGRAPH_TEXT && pontosItem_(i) > 0) escIds[i.getId()] = 1; });
   // só respostas deste período: os formulários são reaproveitados de um ano para o outro
   // e ainda guardam as respostas das turmas antigas (aceita até 30 dias antes do início)
   const desde = new Date(CONFIG.INICIO + 'T00:00:00'); desde.setDate(desde.getDate() - 30);
@@ -270,11 +272,13 @@ function lerRespostas_(form, turma) {
     const ir = rp.getItemResponses();
     const val = it => { const x = it && ir.find(y => y.getItem().getId() === it.getId()); return x ? String(x.getResponse()).trim() : ''; };
     const nome = val(itNome), tur = val(itTurma), digTur = (tur.match(/\d/g) || []).join('');
-    let pts = 0; rp.getGradableItemResponses().forEach(g => pts += Number(g.getScore()) || 0);
+    let pts = 0, ptsEsc = 0;
+    rp.getGradableItemResponses().forEach(g => { const v = Number(g.getScore()) || 0; pts += v; if (escIds[g.getItem().getId()]) ptsEsc += v; });
     return { id: rp.getId(), nome, turma: tur, mesmaTurma: digTur === String(turma) ? true : (digTur.length >= 2 ? false : null),
-      quando: rp.getTimestamp().toISOString(), nota: total ? Math.round(pts / total * 100) / 10 : null, pontos: pts };
+      quando: rp.getTimestamp().toISOString(), nota: total ? Math.round(pts / total * 100) / 10 : null, pontos: pts,
+      notaObj: total ? Math.round((pts - ptsEsc) / total * 100) / 10 : null };   // v13: nota sem a questão escrita
   }).filter(x => x.mesmaTurma !== false);
-  return { total, resp };
+  return { total, resp, temEsc: Object.keys(escIds).length > 0 };
 }
 
 /** Prévia da importação. Por padrão traz só as respostas ainda não processadas (todas=true traz tudo). */
@@ -357,9 +361,53 @@ function importarAutomatico() {
     });
   });
   salvarRegistroApp_(regApp);
+  try { atualizarCorrigidas_(log); } catch (e) { log.push('Correções do Forms: ' + e.message); }
   PropertiesService.getScriptProperties().setProperty('auto_ultima', JSON.stringify({ quando: new Date().toISOString(), log: log.slice(0, 40) }));
   Logger.log(log.join('\n') || 'Nada novo para importar.');
 }
+
+/* ---------- v13: questão escrita corrigida no Forms depois da importação ----------
+   A nota importada antes da correção só tinha as objetivas (ex.: 5). Quando o professor corrige
+   a questão escrita no Google Forms, a nota do formulário sobe; aqui ela é levada para a planilha.
+   Só troca a nota se a célula ainda tem exatamente a nota importada sem a escrita (nunca mexe numa
+   nota digitada à mão) e usa só o primeiro envio de cada aluno. */
+function atualizarCorrigidas_(log) {
+  Object.keys(CONFIG.TURMAS).forEach(turma => {
+    let forms = [];
+    try { forms = listarFormularios_(turma).filter(f => f.cap); } catch (e) { return; }
+    const sh = sheetFor_(turma, 'notas'), dados = readSheet_(sh, 'notas');
+    const alunos = dados.rows.map(r => ({ r: r.r, nome: r.nome }));
+    forms.forEach(f => {
+      try {
+        const cols = colunasCap_(dados, f.cap);
+        if (!cols || !cols.nota) return;
+        const lidas = lerRespostas_(FormApp.openById(f.id), turma);
+        if (!lidas.temEsc) return;
+        const reg = registro_(f.id), primeiro = {};
+        lidas.resp.forEach(x => {
+          if (!reg.ids[x.id] || x.mesmaTurma !== true) return;
+          const c = casarNome_(x.nome, alunos);
+          if (c.certeza !== 'certo' || !c.r || primeiro[c.r]) return;
+          primeiro[c.r] = x;
+        });
+        Object.keys(primeiro).forEach(r => {
+          const x = primeiro[r], row = dados.rows.find(z => z.r === Number(r)), cel = row && row.cells[cols.nota.c];
+          if (!cel || !cel.ed || x.nota == null || x.notaObj == null) return;
+          const atual = Number(String(cel.v).replace(',', '.'));
+          if (String(cel.v) === '' || isNaN(atual)) return;
+          if (Math.abs(atual - x.notaObj) > 0.051 || Math.abs(x.nota - atual) < 0.051) return;
+          const c = sh.getRange(Number(r), Number(cols.nota.c));
+          if (c.getFormula()) return;
+          c.setValue(x.nota);
+          log.push(turma + ' · cap. ' + f.cap + ': ' + row.nome + ' ' + String(atual).replace('.', ',') + ' → ' + String(x.nota).replace('.', ',') + ' (questão escrita corrigida no Forms)');
+        });
+      } catch (e) { log.push(turma + ' · ' + f.titulo + ': ' + e.message); }
+    });
+  });
+  SpreadsheetApp.flush();
+}
+/** Para rodar à mão no editor: atualiza já as notas das questões escritas corrigidas no Forms. */
+function atualizarCorrecoesDoForms() { const log = []; atualizarCorrigidas_(log); Logger.log(log.join('\n') || 'Nenhuma nota para atualizar.'); }
 
 /** Junta formulário e app num capítulo: vale o PRIMEIRO envio de cada aluno, venha de onde vier. */
 function importarCap_(turma, cap, forms, envApp, regApp, log, pend) {

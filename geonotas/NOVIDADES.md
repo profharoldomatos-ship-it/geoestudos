@@ -8,6 +8,12 @@ Formato **MAIOR.MENOR.CORREÇÃO** (o mesmo do GeoEstudos):
 
 A versão do app e a do robô aparecem no rodapé do GeoNotas. O robô (Google Apps Script) tem numeração própria (v1, v2…): sempre que ele muda, é preciso colar o código novo e fazer uma nova versão da implantação.
 
+## Robô v13 · 04/12/2026 · questão escrita corrigida no Google Forms
+- Formulários com questão de parágrafo (corrigida à mão no Forms) eram importados com a nota só das objetivas (ex.: 5) e nunca mais mudavam.
+- Agora, a cada hora, quando a questão escrita é corrigida no Forms, a nota sobe na planilha. Só troca se a célula ainda tem a nota importada sem a escrita (nota digitada à mão não é tocada) e usa o primeiro envio do aluno.
+- Para atualizar na hora: no editor do Apps Script, rodar a função atualizarCorrecoesDoForms.
+- Descrição da implantação: "v13 · notas da questão escrita corrigida no Forms".
+
 ## 1.13.3 · 02/12/2026 · gabarito oficial na conferência
 - Na tela de conferência da correção de provas, o gabarito oficial do ano aparece logo abaixo da grade lida, para conferir de relance.
 
