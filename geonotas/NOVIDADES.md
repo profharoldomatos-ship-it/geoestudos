@@ -8,6 +8,9 @@ Formato **MAIOR.MENOR.CORREÇÃO** (o mesmo do GeoEstudos):
 
 A versão do app e a do robô aparecem no rodapé do GeoNotas. O robô (Google Apps Script) tem numeração própria (v1, v2…): sempre que ele muda, é preciso colar o código novo e fazer uma nova versão da implantação.
 
+## 1.13.4 · 05/12/2026 · Um por vez mantém o aluno ao trocar de aba
+- No modo Um por vez, ao passar de Notas para Cadernos (ou Resultados), aparecia o aluno vizinho. O app guardava a linha da planilha, e cada aba começa a lista numa linha diferente. Agora guarda o nome do aluno.
+
 ## Robô v13 · 04/12/2026 · questão escrita corrigida no Google Forms
 - Formulários com questão de parágrafo (corrigida à mão no Forms) eram importados com a nota só das objetivas (ex.: 5) e nunca mais mudavam.
 - Agora, a cada hora, quando a questão escrita é corrigida no Forms, a nota sobe na planilha. Só troca se a célula ainda tem a nota importada sem a escrita (nota digitada à mão não é tocada) e usa o primeiro envio do aluno.

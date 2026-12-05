@@ -1145,8 +1145,12 @@ function fieldsHtml(d,row){
    (para mostrar a nota a um estudante sem expor a dos colegas). */
 function renderPriv(d){
   const rows=d.rows;if(!rows.length){$('#main').innerHTML='<div class="empty">Nenhum aluno nesta aba.</div>'+foot();bindFoot();return}
-  let i=rows.findIndex(r=>r.r===S.privRow);
-  if(i<0){i=0;S.privRow=rows[0].r}
+  // o aluno é guardado pelo NOME: cada aba começa a lista numa linha diferente da planilha
+  // (Notas na linha 5, Cadernos na 4…), então o número da linha trocava o aluno ao mudar de aba
+  const nk=x=>String(x||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toUpperCase().replace(/\s+/g,' ').trim();
+  let i=S.privNome?rows.findIndex(r=>nk(r.nome)===nk(S.privNome)):-1;
+  if(i<0)i=0;
+  S.privNome=rows[i].nome;
   const row=rows[i];
   const nav='<div class="privtag">Um aluno por vez · a lista da turma está recolhida</div>'+
     '<div class="privnav"><button class="iconbtn" id="pPrev" aria-label="Aluno anterior"'+(i?'':' disabled')+'>‹</button>'+
@@ -1159,7 +1163,7 @@ function renderPriv(d){
     body=(V.ok?p4Sw():'')+coresSw()+'<div class="list">'+V.d.columns.map(c=>{const v=vr.cells[c.c].v,t=tone(c,v);return '<div class="field"><span class="lb">'+esc(rotulo(c.leaf))+'</span>'+(t?'<span class="calc '+t+'">'+esc(shown(v))+'</span>':'<span class="calc g-none">'+esc(shown(v))+'</span>')+'</div>'}).join('')+'</div>';
   }else body=fieldsHtml(d,row);
   $('#main').innerHTML=nav+'<div id="pBody">'+body+'</div>'+foot();
-  const go=r=>{if(document.activeElement&&document.activeElement.blur)document.activeElement.blur();S.privRow=r;render();window.scrollTo(0,0)};
+  const go=r=>{if(document.activeElement&&document.activeElement.blur)document.activeElement.blur();S.privNome=(rows.find(x=>x.r===r)||{}).nome||null;render();window.scrollTo(0,0)};
   $('#pSel').addEventListener('change',e=>go(+e.target.value));
   $('#pPrev').addEventListener('click',()=>rows[i-1]&&go(rows[i-1].r));
   $('#pNext').addEventListener('click',()=>rows[i+1]&&go(rows[i+1].r));
@@ -1189,7 +1193,7 @@ function setPriv(on){
 /* ===== Importação das notas dos Google Formulários =====
    Vale só o PRIMEIRO envio de cada aluno; nota = pontos ÷ total × 10. */
 const IMP={};
-const APP_VERSAO='1.13.3',APP_DATA='2026-12-02';
+const APP_VERSAO='1.13.4',APP_DATA='2026-12-05';
 function impFechar(){$('#imp').classList.remove('open')}
 async function abrirImport(){
   $('#imp').classList.add('open');$('#impTit').textContent='Importar dos formulários';$('#impSub').textContent='Turma '+S.turma+' · escolha a atividade';
@@ -1417,7 +1421,7 @@ function renderFinal(d0){
 function drawChips(){
   $('#chips').innerHTML=S.cfg.turmas.map(t=>'<button class="chip'+(t===S.turma?' on':'')+'" role="tab" aria-selected="'+(t===S.turma)+'" style="--yc:var(--y'+t.charAt(0)+')" data-t="'+t+'">'+t+'</button>').join('');
   ['y7','y8','y9'].forEach(c=>document.body.classList.remove(c));document.body.classList.add('y'+String(S.turma).charAt(0));
-  document.querySelectorAll('#chips .chip').forEach(b=>b.addEventListener('click',()=>{S.turma=b.dataset.t;S.privRow=null;store.set('turma',S.turma);drawChips();ensure()}));
+  document.querySelectorAll('#chips .chip').forEach(b=>b.addEventListener('click',()=>{S.turma=b.dataset.t;S.privNome=null;store.set('turma',S.turma);drawChips();ensure()}));
 }
 document.querySelectorAll('.tab').forEach(b=>b.addEventListener('click',()=>{
   S.kind=b.dataset.k;document.querySelectorAll('.tab').forEach(x=>{x.classList.toggle('on',x===b);x.toggleAttribute('aria-current',x===b)});window.scrollTo(0,0);ensure();
