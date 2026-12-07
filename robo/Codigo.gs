@@ -23,7 +23,7 @@
  * Não é preciso mexer no código. Tudo o que muda no dia a dia fica nas planilhas, nos Docs e nas agendas.
  */
 
-const VERSAO_ROBO = '2026-12-07 · treino das aulas de aprofundamento (não vale nota) v37';
+const VERSAO_ROBO = '2026-12-07 · treino lê Docs criados fora do editor v38';
 
 const GEO = {
   PASTA_APP: '1518J7jjnHF7idCCQp0FY9-uzzJCMHDSq',              // pasta "App Geografia"
@@ -865,12 +865,12 @@ function montarAnos_(conf, conteudo, docs, anterior) {
         if (ant && ant.a && ant.at === d.treino.atualizado) { t.treino = JSON.parse(JSON.stringify(ant.a)); t.treinoErros = ant.err || []; }
         else {
           try {
-            const txt = DocumentApp.openById(d.treino.id).getBody().getText();
+            const txt = textoPlanoDoc_(d.treino.id);
             const lido = lerAvaliacao_(txt);   // v37: "Questões por aluno: N" muda quantas questões cada sessão sorteia (padrão 10)
             const tit = (txt.split(/\r?\n/).map(l => l.trim()).filter(l => /^t[íi]tulo\s*:/i.test(l))[0] || '').replace(/^t[íi]tulo\s*:\s*/i, '');
             t.treinoErros = lido.erros;
             t.treino = lido.perguntas.length ? { doc: d.treino.id, titulo: tit, qtd: Math.min(lido.qtd, lido.perguntas.length), qs: lido.perguntas.filter(p => !p.esc).map(p => { const o = { q: p.q, a: p.a, c: p.c }; if (p.e) o.e = p.e; return o; }) } : null;
-          } catch (err) { Logger.log('Não consegui ler o treino ' + d.treino.id + ': ' + err); if (ant) { t.treino = ant.a; t.treinoErros = ant.err || []; } }
+          } catch (err) { Logger.log('Não consegui ler o treino ' + d.treino.id + ': ' + err); if (ant) { t.treino = ant.a; t.treinoErros = ant.err || []; } else t.treinoErros = ['O robô não conseguiu abrir o Doc: ' + String(err).slice(0, 160)]; }
         }
         if (t.treino) { if (d.treino.teste) t.treino.teste = true; else delete t.treino.teste; }
       }
@@ -2345,6 +2345,16 @@ function lerDuvidasRespondidas_(dados) {
 /* O app recebe as questões SEM o gabarito; quem corrige é o robô.     */
 /* As notas vão para a planilha "GeoEstudos - Notas das atividades".   */
 /* ================================================================== */
+/** v38: texto de um Doc. O DocumentApp às vezes falha com Docs criados por outros apps ("Unexpected error… openById");
+ *  nesse caso, exporta o texto pela API do Drive. */
+function textoPlanoDoc_(id) {
+  try { return DocumentApp.openById(id).getBody().getText(); }
+  catch (e) {
+    const r = UrlFetchApp.fetch('https://www.googleapis.com/drive/v3/files/' + id + '/export?mimeType=text%2Fplain', { headers: { Authorization: 'Bearer ' + ScriptApp.getOAuthToken() }, muteHttpExceptions: true });
+    if (r.getResponseCode() !== 200) throw new Error('DocumentApp: ' + e + ' · Drive: ' + r.getResponseCode());
+    return r.getContentText('UTF-8').replace(/^\uFEFF/, '');
+  }
+}
 function hashTexto_(s) {
   s = String(s || '').replace(/\s+/g, ' ').trim();
   let h = 5381;
