@@ -2731,7 +2731,7 @@ function vGuia(){
 /* Conteúdo Geográfico do Dia: postado pelo professor na planilha de Configurações (aba Conteúdo do Dia) */
 const DIA_IC='<svg viewBox="0 0 100 100" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round"><g transform="rotate(-20 50 50)"><circle cx="50" cy="50" r="34"/><ellipse cx="50" cy="50" rx="14" ry="34"/><path d="M50 16v68M16 50h68"/></g></svg>';
 /* Versão do app: MAIOR.MENOR.CORREÇÃO. Atualize junto com o histórico em NOVIDADES.md */
-const APP_VERSAO='1.32.0',APP_DATA='2026-12-07';
+const APP_VERSAO='1.32.1',APP_DATA='2026-12-07';
 const versaoTexto=()=>'GeoEstudos · Versão '+APP_VERSAO+' · atualizado em '+APP_DATA.split('-').reverse().join('/');
 const diaLista=()=>(DATA&&DATA.dia)||[];
 const DIA_DECO='<svg class="dia-deco" viewBox="0 0 100 100" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><g transform="rotate(-20 50 50)"><circle cx="50" cy="50" r="38"/><ellipse cx="50" cy="50" rx="15" ry="38"/><ellipse cx="50" cy="50" rx="29" ry="38"/><path d="M50 12v76M12 50h76M17.5 31h65M17.5 69h65"/></g></svg>';
@@ -3170,20 +3170,22 @@ const treTodos=()=>store.get('treinos',{})||{};
 const treMeu=d=>treTodos()[d]||null;
 function treSalvar(d,v){const x=treTodos();if(v)x[d]=v;else delete x[d];store.set('treinos',x)}
 const treEmb=k=>{const v=[...Array(k).keys()];for(let i=v.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[v[i],v[j]]=[v[j],v[i]]}return v};
-const treNovo=tr=>({resp:{},i:0,fim:false,n:tr.qs.length,qo:treEmb(tr.qs.length),ao:tr.qs.map(q=>treEmb(q.a.length))});
-const treOrd=(m,tr)=>{if(!m.qo||m.qo.length!==tr.qs.length){m.qo=[...Array(tr.qs.length).keys()];m.ao=tr.qs.map(q=>[...Array(q.a.length).keys()])}return m};
+const treK=tr=>Math.min(Math.max(1,tr.qtd||10),tr.qs.length);   // questões por sessão (Doc: "Questões por aluno: N"; padrão 10)
+const treNovo=tr=>({resp:{},i:0,fim:false,n:tr.qs.length,qo:treEmb(tr.qs.length).slice(0,treK(tr)),ao:tr.qs.map(q=>treEmb(q.a.length))});
+const treOrd=(m,tr)=>{if(!m.qo||m.qo.some(k=>k>=tr.qs.length)){m.qo=[...Array(treK(tr)).keys()];m.ao=tr.qs.map(q=>[...Array(q.a.length).keys()])}return m};
+const treRespondidas=m=>(m.qo||[]).filter(k=>m.resp&&m.resp[k]!=null).length;
 const treNota=(ac,n)=>notaTx(Math.round(ac/n*100)/10);
 const TRE_AVISO='Serve só para treinar para a <b>Avaliação do 4º Bimestre</b>. O resultado não vale nota e não vai para o boletim.';
 function treCard(c){
   if(!treVisivel(c))return '';
-  const tr=c.treino,n=tr.qs.length,m=treMeu(tr.doc),id=esc(String(c.id||'t'+c.n));
+  const tr=c.treino,k=treK(tr),m=treMeu(tr.doc),n=m&&m.qo?m.qo.length:k,id=esc(String(c.id||'t'+c.n));
   let tit,txt,acts;
   if(m&&m.fim){tit=`${CHECK} Treino concluído`;txt=`Seu último resultado: <b>${m.ac} de ${n}</b> (nota de treino ${treNota(m.ac,n)}).`;
     acts=`<button class="btn fxc-go" data-tre="ver" data-trecap="${id}">Ver correção</button><button class="btn btn-ghost fxc-2" data-tre="novo" data-trecap="${id}">Treinar de novo</button>`}
-  else if(m&&Object.keys(m.resp||{}).length){tit='Continuar o treino';txt=`Você respondeu ${Object.keys(m.resp).length} de ${n}.`;
+  else if(m&&treRespondidas(m)){tit='Continuar o treino';txt=`Você respondeu ${treRespondidas(m)} de ${n}.`;
     acts=`<button class="btn fxc-go" data-tre="abrir" data-trecap="${id}">Continuar</button>`}
-  else{tit='Treino para a avaliação';txt=`${n} questões sobre esta aula. Ao terminar, você vê quantas acertou e a correção de cada questão.`;
-    acts=`<button class="btn fxc-go" data-tre="abrir" data-trecap="${id}">Começar o treino</button><span class="fxc-meta">${n} questões · pode repetir</span>`}
+  else{tit='Treino para a avaliação';txt=`${k} questões sorteadas sobre esta aula. Ao terminar, você vê quantas acertou e a correção de cada questão. A cada vez que treinar, vêm outras questões.`;
+    acts=`<button class="btn fxc-go" data-tre="abrir" data-trecap="${id}">Começar o treino</button><span class="fxc-meta">${k} questões · pode repetir</span>`}
   const errs=PROF()&&(c.treinoErros||[]).length?`<div class="avl-teste"><b>Revise o Doc "${esc(String(c.n))} Treino":</b><ul style="margin:4px 0 0;padding-left:18px">${c.treinoErros.slice(0,8).map(e=>`<li>${esc(e)}</li>`).join('')}</ul></div>`:'';
   return `<div class="card fxc tre-c" id="treBox">
     <div class="fxc-h"><span class="fxc-ic">${TREIC}</span><span><b class="fxc-t">${tit}</b><span class="fxc-tx">${txt}</span></span></div>
@@ -3197,7 +3199,7 @@ function treAbrir(id,modo){
   if(TTS.on)ttsParar();
   const tr=c.treino,d=tr.doc;let m=treMeu(d);
   if(modo==='novo'||!m||(m.n&&m.n!==tr.qs.length)){m=treNovo(tr);treSalvar(d,m)}
-  TR={c,tr,d,i:Math.min(m.i||0,tr.qs.length-1),etapa:m.fim?'fim':'q'};
+  treOrd(m,tr);TR={c,tr,d,i:Math.min(m.i||0,m.qo.length-1),etapa:m.fim?'fim':'q'};
   let o=document.querySelector('.tre-o');
   if(!o){o=document.createElement('div');o.className='qz-o tre-o overlay';o.setAttribute('role','dialog');o.setAttribute('aria-modal','true');o.setAttribute('aria-label','Treino');document.body.appendChild(o);o.addEventListener('click',treClique)}
   document.body.style.overflow='hidden';treRender();
@@ -3205,13 +3207,13 @@ function treAbrir(id,modo){
 function treFechar(){document.querySelector('.tre-o')?.remove();document.body.style.overflow='';TR=null;render()}
 function treRender(){
   const o=document.querySelector('.tre-o');if(!o||!TR)return;
-  const {c,tr,d}=TR,m=treOrd(treMeu(d)||{resp:{}},tr),n=tr.qs.length,L='ABCDE';
+  const {c,tr,d}=TR,m=treOrd(treMeu(d)||{resp:{}},tr),n=m.qo.length,L='ABCDE';
   const topo=`<div class="qz-top"><span class="rev-ic avl-ic2">${TREIC}</span><span class="qz-tt"><b>Treino</b><span class="meta">Aula de aprofundamento ${c.n} · ${esc(c.titulo)}</span></span><button class="qz-x" data-tre="sair" aria-label="Sair do treino">${XIC}</button></div>`;
   let corpo;
   if(TR.etapa==='q'){
-    const qi=m.qo[TR.i],q=tr.qs[qi],r=m.resp[qi],ult=TR.i===n-1,falta=n-Object.keys(m.resp).length;
+    const qi=m.qo[TR.i],q=tr.qs[qi],r=m.resp[qi],ult=TR.i===n-1,falta=n-treRespondidas(m);
     const dots=`<div class="qz-dots avl-dots">${m.qo.map((qk,k)=>`<button class="${m.resp[qk]!=null?'feito':''}${k===TR.i?' cur':''}" data-tre-ir="${k}" aria-label="Questão ${k+1}${m.resp[qk]!=null?' respondida':' em branco'}"></button>`).join('')}</div>`;
-    corpo=`${TR.i===0&&!Object.keys(m.resp).length?`<p class="tre-aviso"><span class="tre-tag">Não vale nota</span>${TRE_AVISO}</p>`:''}${dots}
+    corpo=`${TR.i===0&&!treRespondidas(m)?`<p class="tre-aviso"><span class="tre-tag">Não vale nota</span>${TRE_AVISO}</p>`:''}${dots}
       <p class="qz-n">Questão ${TR.i+1} de ${n}</p><h2 class="qz-q" id="treQ" tabindex="-1">${esc(q.q)}</h2>
       <div class="qz-ops">${m.ao[qi].map((j,pos)=>`<button class="qz-op${r===j?' sel':''}" data-tre-op="${j}" aria-pressed="${r===j}"><span class="qz-l" aria-hidden="true">${L[pos]}</span><span>${esc(q.a[j])}</span></button>`).join('')}</div>
       <div class="tre-nav">${TR.i>0?`<button class="btn btn-ghost" data-tre="ant">Anterior</button>`:'<span></span>'}${ult?`<button class="btn btn-primary" data-tre="terminar"${falta?' disabled':''}>Ver meu resultado</button>`:`<button class="btn btn-primary" data-tre="prox"${r==null?' disabled':''}>Próxima</button>`}</div>
@@ -3240,12 +3242,12 @@ function treClique(e){
   if(a==='sair')return treFechar();
   if(a==='prox')return mover(TR.i+1);
   if(a==='ant')return mover(TR.i-1);
-  if(a==='terminar'){if(Object.keys(m.resp).length<tr.qs.length)return;m.ac=tr.qs.filter((q,k)=>m.resp[k]===q.c).length;m.fim=true;m.em=HOJE;treSalvar(d,m);TR.etapa='fim';treRender();document.querySelector('.tre-o').scrollTop=0;document.getElementById('treFoco')?.focus({preventScroll:true});return}
+  if(a==='terminar'){if(treRespondidas(m)<m.qo.length)return;m.ac=m.qo.filter(k=>m.resp[k]===tr.qs[k].c).length;m.fim=true;m.em=HOJE;treSalvar(d,m);TR.etapa='fim';treRender();document.querySelector('.tre-o').scrollTop=0;document.getElementById('treFoco')?.focus({preventScroll:true});return}
   if(a==='novo'){treSalvar(d,treNovo(tr));TR.i=0;TR.etapa='q';treRender();document.querySelector('.tre-o').scrollTop=0;return}
 }
 function treAtvCard(t){
-  const m=treMeu(t.treino.doc),n=t.treino.qs.length,id='t'+t.n;
-  const st=m&&m.fim?`${m.ac} de ${n}`:m&&Object.keys(m.resp||{}).length?'Em andamento':'Não feito';
+  const m=treMeu(t.treino.doc),n=m&&m.qo?m.qo.length:treK(t.treino),id='t'+t.n;
+  const st=m&&m.fim?`${m.ac} de ${n}`:m&&treRespondidas(m)?'Em andamento':'Não feito';
   return `<button class="atv tt tre-atv${m&&m.fim?' ok':''}" data-tre="${m&&m.fim?'ver':'abrir'}" data-trecap="${id}"><div class="atv-h"><span class="cn tt-cn">${TREIC}</span><span style="min-width:0"><span class="eyebrow">Treino · Aula de aprofundamento ${t.n}</span><b>${esc(t.titulo)}</b><span class="meta">${n} questões · não vale nota</span></span><span class="atv-st">${m&&m.fim?CHECK:''}${st}</span></div></button>`;
 }
 function ttAtvCard(t){

@@ -8,6 +8,10 @@ Formato **MAIOR.MENOR.CORREÇÃO** (versionamento semântico):
 
 A versão aparece no fim da página do app e no painel do professor. O robô tem numeração própria (v15, v16…), mostrada no painel e na página de situação.
 
+## 1.32.1 · 07/12/2026 (com o robô v37)
+
+- Treino: cada sessão sorteia **10 questões** do banco do Doc (com a ordem das alternativas também sorteada). Para mudar, escreva no Doc "Questões por aluno: N".
+
 ## 1.32.0 · 07/12/2026 (com o robô v37)
 
 - **Treino das aulas de aprofundamento.** Um Doc "2 Treino" na pasta de aulas de aprofundamento vira um treino da Aula 2 (mesmo formato da fixação: questões, A) a D) ou E), "Resposta:" e "Comentário:" opcional). Aparece num cartão no fim da aula e na aba Atividades, em "Treinos para a avaliação".

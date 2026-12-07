@@ -866,10 +866,10 @@ function montarAnos_(conf, conteudo, docs, anterior) {
         else {
           try {
             const txt = DocumentApp.openById(d.treino.id).getBody().getText();
-            const lido = lerRevisao_(txt);
+            const lido = lerAvaliacao_(txt);   // v37: "Questões por aluno: N" muda quantas questões cada sessão sorteia (padrão 10)
             const tit = (txt.split(/\r?\n/).map(l => l.trim()).filter(l => /^t[íi]tulo\s*:/i.test(l))[0] || '').replace(/^t[íi]tulo\s*:\s*/i, '');
             t.treinoErros = lido.erros;
-            t.treino = lido.perguntas.length ? { doc: d.treino.id, titulo: tit, qs: lido.perguntas.filter(p => !p.esc).map(p => { const o = { q: p.q, a: p.a, c: p.c }; if (p.e) o.e = p.e; return o; }) } : null;
+            t.treino = lido.perguntas.length ? { doc: d.treino.id, titulo: tit, qtd: Math.min(lido.qtd, lido.perguntas.length), qs: lido.perguntas.filter(p => !p.esc).map(p => { const o = { q: p.q, a: p.a, c: p.c }; if (p.e) o.e = p.e; return o; }) } : null;
           } catch (err) { Logger.log('Não consegui ler o treino ' + d.treino.id + ': ' + err); if (ant) { t.treino = ant.a; t.treinoErros = ant.err || []; } }
         }
         if (t.treino) { if (d.treino.teste) t.treino.teste = true; else delete t.treino.teste; }
@@ -2365,7 +2365,7 @@ function lerAvaliacao_(texto, comEscrita) {
     }
     if (/^prazo[^:]*:\s*$/i.test(l)) return;
     if (/^prazo[^:]*:/i.test(l)) { erros.push('Prazo não entendido: "' + l + '" (use dia/mês/ano, ex.: 30/11/2026)'); return; }
-    if ((m = l.match(/^quest[õo]es\s+por\s+aluno[^:]*:\s*(\d+)/i))) { qtd = Math.max(1, parseInt(m[1], 10)); return; }
+    if ((m = l.match(/^quest[õo]es\s+por\s+(?:aluno|sess[ãa]o|treino)[^:]*:\s*(\d+)/i))) { qtd = Math.max(1, parseInt(m[1], 10)); return; }
     resto.push(l0);
   });
   const r = lerRevisao_(resto.join('\n'));
