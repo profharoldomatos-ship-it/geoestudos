@@ -8,6 +8,12 @@ Formato **MAIOR.MENOR.CORREÇÃO** (versionamento semântico):
 
 A versão aparece no fim da página do app e no painel do professor. O robô tem numeração própria (v15, v16…), mostrada no painel e na página de situação.
 
+## 1.32.0 · 07/12/2026 (com o robô v37)
+
+- **Treino das aulas de aprofundamento.** Um Doc "2 Treino" na pasta de aulas de aprofundamento vira um treino da Aula 2 (mesmo formato da fixação: questões, A) a D) ou E), "Resposta:" e "Comentário:" opcional). Aparece num cartão no fim da aula e na aba Atividades, em "Treinos para a avaliação".
+- Não vale nota: o aviso aparece no cartão, no início e no resultado. O app corrige sozinho, mesmo sem internet; nada vai para a planilha nem para o GeoNotas.
+- Ao terminar, o aluno vê o acerto, a nota de treino e a correção de cada questão. Pode refazer quantas vezes quiser; a cada tentativa, a ordem das questões e das alternativas é sorteada de novo.
+
 ## 1.31.0 · 01/12/2026
 
 - Painel do professor › Turmas ganhou o botão **Correções**: lista todas as atividades de fixação com questão escrita, de todos os anos, com o número de respostas por corrigir em cada turma. O número também aparece no botão. Tocar numa atividade abre a tela de correção. O botão do fim do resumo continua funcionando.

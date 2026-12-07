@@ -1207,6 +1207,10 @@ body.m-escuro .not-al .g{color:#9FDDB1}body.m-escuro .not-al .r{color:#F5A59C}
 .fxc-t{display:block;font-size:1rem;line-height:1.3}.fxc-t svg{vertical-align:-2px;color:var(--ok)}.fxc-tx{display:block;font-size:.9rem;line-height:1.45;color:var(--muted);margin-top:3px}.fxc-tx b{color:var(--ink)}
 .fxc-a{display:flex;flex-wrap:wrap;gap:8px 10px;align-items:center;padding-left:52px}.fxc-go{background:var(--year);color:#fff;min-height:44px;padding:0 18px;border-radius:12px;font-weight:700}
 .fxc-2{min-height:44px}.fxc-meta{font-size:.82rem;color:var(--muted)}.fxc-outro{font-size:.85rem}
+.tre-aviso{margin:0;font-size:.88rem;line-height:1.45;background:var(--hl-soft);color:var(--ink);border-radius:10px;padding:8px 10px}.tre-tag{display:inline-block;background:var(--ink);color:var(--bg);font-size:.72rem;font-weight:700;letter-spacing:.04em;text-transform:uppercase;border-radius:999px;padding:2px 8px;margin-right:6px;vertical-align:1px}
+.qz-op.sel{border-color:var(--year);background:color-mix(in srgb,var(--year) 10%,var(--surface))}.qz-op.sel .qz-l{background:var(--year);color:#fff}
+.tre-nav{display:flex;justify-content:space-between;gap:10px}.tre-nav .btn{min-height:48px;flex:1}.tre-nav span{flex:1}
+.tre-atv{width:100%;text-align:left;font:inherit;color:inherit;cursor:pointer}
 .gl{display:flex;flex-direction:column;gap:10px}.gi{border:1px solid var(--line);border-radius:12px;background:var(--surface);padding:10px 12px;display:flex;flex-direction:column;gap:6px}
 .gi .h{display:flex;justify-content:space-between;align-items:center;font-weight:700}.gi .s{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;color:#fff;font-size:.85rem}.gi .s.ok{background:var(--ok)}.gi .s.no{background:var(--bad)}
 .gi .gr{font-size:.95rem;padding:6px 8px;border-radius:8px;border:1px solid var(--line)}.gi .gr.ok{border-color:var(--ok);background:var(--ok-soft);font-weight:700}.gi .gr.no{border-color:var(--bad);background:var(--bad-soft)}
@@ -2547,6 +2551,7 @@ const TOURS={
     {alvo:'#copyBtn',t:'Terminou de estudar? Marque aqui',x:'Assim você acompanha o que já estudou. Fica salvo só no seu celular.'},
     {alvo:'.avcard',t:'Atividade avaliativa: vale nota',x:'Antes de começar, leia a aula. Informe a sua turma e o seu nome completo, como está na chamada. São 10 questões sorteadas, você faz uma única vez e, no fim, aparece só a sua nota.',opcional:true},
     {alvo:'#actBox',t:'Atividade da aula',x:'Esta atividade vale ponto na recuperação paralela. Respeite o prazo e, quando terminar, marque “Já fiz esta atividade”.',opcional:true},
+    {alvo:'#treBox',t:'Treino para a avaliação',x:'Questões para treinar depois de estudar a aula. Não vale nota: ao terminar, você vê quantas acertou e a correção de cada uma. Pode repetir quantas vezes quiser.',opcional:true},
     {alvo:'.tt-emsala',t:'Atividade em sala',x:'A atividade desta aula é feita em sala, em grupo, com o professor. Estude o texto antes.',opcional:true},
     {alvo:'.duvbtn',t:'Ficou com dúvida?',x:'Pergunte ao professor sobre esta aula. A resposta vem na aula ou em “Dúvidas respondidas”.',opcional:true}
   ],
@@ -2726,7 +2731,7 @@ function vGuia(){
 /* Conteúdo Geográfico do Dia: postado pelo professor na planilha de Configurações (aba Conteúdo do Dia) */
 const DIA_IC='<svg viewBox="0 0 100 100" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round"><g transform="rotate(-20 50 50)"><circle cx="50" cy="50" r="34"/><ellipse cx="50" cy="50" rx="14" ry="34"/><path d="M50 16v68M16 50h68"/></g></svg>';
 /* Versão do app: MAIOR.MENOR.CORREÇÃO. Atualize junto com o histórico em NOVIDADES.md */
-const APP_VERSAO='1.31.0',APP_DATA='2026-12-01';
+const APP_VERSAO='1.32.0',APP_DATA='2026-12-07';
 const versaoTexto=()=>'GeoEstudos · Versão '+APP_VERSAO+' · atualizado em '+APP_DATA.split('-').reverse().join('/');
 const diaLista=()=>(DATA&&DATA.dia)||[];
 const DIA_DECO='<svg class="dia-deco" viewBox="0 0 100 100" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><g transform="rotate(-20 50 50)"><circle cx="50" cy="50" r="38"/><ellipse cx="50" cy="50" rx="15" ry="38"/><ellipse cx="50" cy="50" rx="29" ry="38"/><path d="M50 12v76M12 50h76M17.5 31h65M17.5 69h65"/></g></svg>';
@@ -3143,6 +3148,7 @@ function vTema(n,c){
       <span class="meta">Marque quando terminar de estudar. Fica salvo só no seu celular.</span>
     </div>
     ${avCard(c,n)}
+    ${treCard(c)}
     ${pdfCard(pdfDe(c),'Aula em PDF','Para imprimir, guardar ou enviar a um colega.','res')}
     ${TT_ATV&&(temAtv(c)||!avVisivel(c))?`    <div class="card act tt-act" id="actBox">
       <div class="act-head"><span class="act-ic tt-ic">${TTIC}</span><span><b class="act-t">Atividade da aula de aprofundamento</b><br><span class="act-sub">Aula ${c.n} · ${esc(c.titulo)}</span></span><span class="vale">Vale ponto</span></div>
@@ -3156,6 +3162,91 @@ function vTema(n,c){
     ${TT_ATV?'':`<div class="card tt-emsala"><span class="fxc-ic">${TTIC}</span><span><b>A atividade desta aula é feita em sala</b><span class="meta">Em grupo, com o professor, a partir deste texto. Ela vale ponto na recuperação paralela.</span></span></div>`}
     ${duvidaCard()}
   </article>`;
+}
+/* v1.32: Treino da aula de aprofundamento (Doc "2 Treino"). Não vale nota: o app corrige sozinho, mesmo sem internet. */
+const TREIC='<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r=".8" fill="currentColor"/></svg>';
+const treVisivel=t=>!!(t&&t.treino&&t.treino.qs&&t.treino.qs.length&&(!t.treino.teste||PROF()));
+const treTodos=()=>store.get('treinos',{})||{};
+const treMeu=d=>treTodos()[d]||null;
+function treSalvar(d,v){const x=treTodos();if(v)x[d]=v;else delete x[d];store.set('treinos',x)}
+const treEmb=k=>{const v=[...Array(k).keys()];for(let i=v.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[v[i],v[j]]=[v[j],v[i]]}return v};
+const treNovo=tr=>({resp:{},i:0,fim:false,n:tr.qs.length,qo:treEmb(tr.qs.length),ao:tr.qs.map(q=>treEmb(q.a.length))});
+const treOrd=(m,tr)=>{if(!m.qo||m.qo.length!==tr.qs.length){m.qo=[...Array(tr.qs.length).keys()];m.ao=tr.qs.map(q=>[...Array(q.a.length).keys()])}return m};
+const treNota=(ac,n)=>notaTx(Math.round(ac/n*100)/10);
+const TRE_AVISO='Serve só para treinar para a <b>Avaliação do 4º Bimestre</b>. O resultado não vale nota e não vai para o boletim.';
+function treCard(c){
+  if(!treVisivel(c))return '';
+  const tr=c.treino,n=tr.qs.length,m=treMeu(tr.doc),id=esc(String(c.id||'t'+c.n));
+  let tit,txt,acts;
+  if(m&&m.fim){tit=`${CHECK} Treino concluído`;txt=`Seu último resultado: <b>${m.ac} de ${n}</b> (nota de treino ${treNota(m.ac,n)}).`;
+    acts=`<button class="btn fxc-go" data-tre="ver" data-trecap="${id}">Ver correção</button><button class="btn btn-ghost fxc-2" data-tre="novo" data-trecap="${id}">Treinar de novo</button>`}
+  else if(m&&Object.keys(m.resp||{}).length){tit='Continuar o treino';txt=`Você respondeu ${Object.keys(m.resp).length} de ${n}.`;
+    acts=`<button class="btn fxc-go" data-tre="abrir" data-trecap="${id}">Continuar</button>`}
+  else{tit='Treino para a avaliação';txt=`${n} questões sobre esta aula. Ao terminar, você vê quantas acertou e a correção de cada questão.`;
+    acts=`<button class="btn fxc-go" data-tre="abrir" data-trecap="${id}">Começar o treino</button><span class="fxc-meta">${n} questões · pode repetir</span>`}
+  const errs=PROF()&&(c.treinoErros||[]).length?`<div class="avl-teste"><b>Revise o Doc "${esc(String(c.n))} Treino":</b><ul style="margin:4px 0 0;padding-left:18px">${c.treinoErros.slice(0,8).map(e=>`<li>${esc(e)}</li>`).join('')}</ul></div>`:'';
+  return `<div class="card fxc tre-c" id="treBox">
+    <div class="fxc-h"><span class="fxc-ic">${TREIC}</span><span><b class="fxc-t">${tit}</b><span class="fxc-tx">${txt}</span></span></div>
+    <p class="tre-aviso"><span class="tre-tag">Não vale nota</span>${TRE_AVISO}</p>
+    ${tr.teste?'<p class="avl-teste"><b>Prévia do professor.</b> "[teste]" no nome do Doc: só aparece no modo professor.</p>':''}${errs}
+    <div class="fxc-a">${acts}</div></div>`;
+}
+let TR=null;
+function treAbrir(id,modo){
+  const c=capOf(id);if(!c||!treVisivel(c))return;
+  if(TTS.on)ttsParar();
+  const tr=c.treino,d=tr.doc;let m=treMeu(d);
+  if(modo==='novo'||!m||(m.n&&m.n!==tr.qs.length)){m=treNovo(tr);treSalvar(d,m)}
+  TR={c,tr,d,i:Math.min(m.i||0,tr.qs.length-1),etapa:m.fim?'fim':'q'};
+  let o=document.querySelector('.tre-o');
+  if(!o){o=document.createElement('div');o.className='qz-o tre-o overlay';o.setAttribute('role','dialog');o.setAttribute('aria-modal','true');o.setAttribute('aria-label','Treino');document.body.appendChild(o);o.addEventListener('click',treClique)}
+  document.body.style.overflow='hidden';treRender();
+}
+function treFechar(){document.querySelector('.tre-o')?.remove();document.body.style.overflow='';TR=null;render()}
+function treRender(){
+  const o=document.querySelector('.tre-o');if(!o||!TR)return;
+  const {c,tr,d}=TR,m=treOrd(treMeu(d)||{resp:{}},tr),n=tr.qs.length,L='ABCDE';
+  const topo=`<div class="qz-top"><span class="rev-ic avl-ic2">${TREIC}</span><span class="qz-tt"><b>Treino</b><span class="meta">Aula de aprofundamento ${c.n} · ${esc(c.titulo)}</span></span><button class="qz-x" data-tre="sair" aria-label="Sair do treino">${XIC}</button></div>`;
+  let corpo;
+  if(TR.etapa==='q'){
+    const qi=m.qo[TR.i],q=tr.qs[qi],r=m.resp[qi],ult=TR.i===n-1,falta=n-Object.keys(m.resp).length;
+    const dots=`<div class="qz-dots avl-dots">${m.qo.map((qk,k)=>`<button class="${m.resp[qk]!=null?'feito':''}${k===TR.i?' cur':''}" data-tre-ir="${k}" aria-label="Questão ${k+1}${m.resp[qk]!=null?' respondida':' em branco'}"></button>`).join('')}</div>`;
+    corpo=`${TR.i===0&&!Object.keys(m.resp).length?`<p class="tre-aviso"><span class="tre-tag">Não vale nota</span>${TRE_AVISO}</p>`:''}${dots}
+      <p class="qz-n">Questão ${TR.i+1} de ${n}</p><h2 class="qz-q" id="treQ" tabindex="-1">${esc(q.q)}</h2>
+      <div class="qz-ops">${m.ao[qi].map((j,pos)=>`<button class="qz-op${r===j?' sel':''}" data-tre-op="${j}" aria-pressed="${r===j}"><span class="qz-l" aria-hidden="true">${L[pos]}</span><span>${esc(q.a[j])}</span></button>`).join('')}</div>
+      <div class="tre-nav">${TR.i>0?`<button class="btn btn-ghost" data-tre="ant">Anterior</button>`:'<span></span>'}${ult?`<button class="btn btn-primary" data-tre="terminar"${falta?' disabled':''}>Ver meu resultado</button>`:`<button class="btn btn-primary" data-tre="prox"${r==null?' disabled':''}>Próxima</button>`}</div>
+      ${ult&&falta?`<p class="meta" style="margin:0;text-align:center">Falta${falta>1?'m':''} ${falta} ${falta>1?'questões':'questão'}. Toque nas barrinhas para voltar a ${falta>1?'elas':'ela'}.</p>`:''}`;
+  }else{
+    const ac=m.ac||0;
+    corpo=`<div class="qz-end avl-fim" tabindex="-1" id="treFoco"><p class="qz-n">Treino concluído</p><div class="qz-score">${ac} de ${n}</div><p style="margin:0">Nota de treino: <b>${treNota(ac,n)}</b></p>
+      <p class="tre-aviso" style="text-align:left"><span class="tre-tag">Não vale nota</span>${TRE_AVISO}</p>
+      <p class="meta" style="margin:0">${ac===n?'Acertou tudo. Você está pronto para a avaliação.':ac>=n*.7?'Bom resultado. Releia no texto da aula as questões que você errou.':'Releia o texto da aula, principalmente os pontos das questões que você errou, e treine de novo.'}</p></div>
+      <h3 style="margin:4px 0 0">Correção</h3>
+      <div class="gl">${m.qo.map((qk,k)=>{const q=tr.qs[qk],mine=m.resp[qk],ok=mine===q.c;
+        return `<div class="gi"><div class="h"><span>Questão ${k+1}</span><span class="s ${ok?'ok':'no'}">${ok?'✓':'✕'}</span></div><span class="r"><b>${esc(q.q)}</b></span>
+        ${m.ao[qk].map((j,pos)=>{const t=q.a[j];return `<span class="gr ${j===q.c?'ok':j===mine?'no':''}">${j===q.c?'✓ ':j===mine?'✕ ':''}${L[pos]}) ${esc(t)}${j===mine?' <i>(sua resposta)</i>':''}</span>`}).join('')}
+        ${q.e?`<span class="c">${esc(q.e)}</span>`:''}</div>`}).join('')}</div>
+      <div class="qz-btns"><button class="btn btn-primary" data-tre="novo">Treinar de novo</button><button class="btn btn-ghost" data-tre="sair">Voltar à aula</button></div>`;
+  }
+  o.innerHTML=`<div class="qz">${topo}${corpo}</div>`;
+}
+function treClique(e){
+  if(!TR)return;const t=e.target,{tr,d}=TR,m=treOrd(treMeu(d)||{resp:{},n:tr.qs.length},tr);
+  const op=t.closest('[data-tre-op]'),ir=t.closest('[data-tre-ir]'),b=t.closest('[data-tre]');
+  const mover=i=>{TR.i=i;m.i=i;treSalvar(d,m);treRender();const o=document.querySelector('.tre-o');if(o)o.scrollTop=0;document.getElementById('treQ')?.focus({preventScroll:true})};
+  if(op){m.resp[m.qo[TR.i]]=+op.dataset.treOp;m.i=TR.i;treSalvar(d,m);return treRender()}
+  if(ir)return mover(+ir.dataset.treIr);
+  if(!b)return;const a=b.dataset.tre;
+  if(a==='sair')return treFechar();
+  if(a==='prox')return mover(TR.i+1);
+  if(a==='ant')return mover(TR.i-1);
+  if(a==='terminar'){if(Object.keys(m.resp).length<tr.qs.length)return;m.ac=tr.qs.filter((q,k)=>m.resp[k]===q.c).length;m.fim=true;m.em=HOJE;treSalvar(d,m);TR.etapa='fim';treRender();document.querySelector('.tre-o').scrollTop=0;document.getElementById('treFoco')?.focus({preventScroll:true});return}
+  if(a==='novo'){treSalvar(d,treNovo(tr));TR.i=0;TR.etapa='q';treRender();document.querySelector('.tre-o').scrollTop=0;return}
+}
+function treAtvCard(t){
+  const m=treMeu(t.treino.doc),n=t.treino.qs.length,id='t'+t.n;
+  const st=m&&m.fim?`${m.ac} de ${n}`:m&&Object.keys(m.resp||{}).length?'Em andamento':'Não feito';
+  return `<button class="atv tt tre-atv${m&&m.fim?' ok':''}" data-tre="${m&&m.fim?'ver':'abrir'}" data-trecap="${id}"><div class="atv-h"><span class="cn tt-cn">${TREIC}</span><span style="min-width:0"><span class="eyebrow">Treino · Aula de aprofundamento ${t.n}</span><b>${esc(t.titulo)}</b><span class="meta">${n} questões · não vale nota</span></span><span class="atv-st">${m&&m.fim?CHECK:''}${st}</span></div></button>`;
 }
 function ttAtvCard(t){
   const id='t'+t.n,sent=isSent(id),pr=prazoDe(id,'tema'),late=!sent&&pr&&pr<HOJE;
@@ -4507,6 +4598,8 @@ function vAtividades(){
       ${atuais.length?`<div class="bar" role="img" aria-label="${sent} de ${atuais.length} enviadas"><i style="width:${Math.round(sent/atuais.length*100)}%"></i></div><span class="at-sub">${sent} de ${atuais.length} atividades enviadas</span>`:''}</div>
     <div class="atv-regra"><b>Como funciona</b><span>Cada atividade vale de 0 a 10, e a média delas é a sua <b>Nota 2</b>. Vale só o primeiro envio, até o prazo.</span><button class="link nf-ir" data-gonotas="1">Como a nota é formada ›</button></div>
     ${atuais.length?`<div class="atvlist">${atuais.map(atvCard).join('')}</div>`:'<div class="card empty-card"><b>Nenhuma atividade publicada nesta unidade</b><span class="meta">Quando o professor publicar, ela aparece aqui.</span></div>'}
+    ${(()=>{const tl=[...y.list].filter(u=>liberada(u.n,y)).sort((p,q)=>(q.n===y.atual)-(p.n===y.atual)||q.n-p.n).flatMap(u=>(u.temas||[]).filter(treVisivel));
+      return tl.length?`${sec('Treinos para a avaliação','ano','atv','','Não valem nota: ao terminar, você vê quantas acertou')}<div class="atvlist">${tl.map(treAtvCard).join('')}</div>`:''})()}
     ${!TT_ATV?'':(()=>{const ts=[...y.list].sort((a,b)=>(b.n===y.atual)-(a.n===y.atual)||b.n-a.n).filter(u=>liberada(u.n,y)).flatMap(u=>(u.temas||[]).filter(t=>t.resumo||temAtv(t)));
       const tf=ts.filter(t=>isSent('t'+t.n)).length;
       return ts.length?`<div class="atv-top tt-top"><div class="at-row"><span class="at-ic" aria-hidden="true">${SECIC.globo}</span><span class="at-tx"><b>Aulas de aprofundamento</b><span>Aulas extras · recuperação paralela · vale ponto</span></span><span class="at-num">${tf}/${ts.length}</span></div></div><div class="atvlist">${ts.map(ttAtvCard).join('')}</div>`:''})()}
@@ -4686,6 +4779,7 @@ document.addEventListener('click',ev=>{
   if(t.closest('#readBtn'))return readSheet();
   if(t.closest('#apresBtn'))return abrirApres();
   if(t.closest('#focoBtn'))return document.body.classList.contains('foco')?focoSair():focoEntrar();
+  {const tb=t.closest('[data-tre][data-trecap]');if(tb&&!t.closest('.tre-o')){const k=tb.dataset.tre;return treAbrir(capId(tb.dataset.trecap),k==='novo'?'novo':null)}}
   {const av=t.closest('[data-av]');if(av&&!t.closest('.avl-o')){if(av.dataset.av==='abrir')return avAbrir(capId(av.dataset.avcap),av.dataset.avk);if(av.dataset.av==='corrigir')return corAbrir(capId(av.dataset.avcap));if(av.dataset.av==='gab'||av.dataset.av==='pratica')return avAbrir(capId(av.dataset.avcap),av.dataset.avk,av.dataset.av==='gab'?'gab':'pra');if(av.dataset.av==='reenviar'){avReenviar().then(()=>render());return}}}
   if(t.closest('#listBtn'))return listSheet();
   if(t.closest('#tipOk')){S.tip=false;store.set('tip',false);t.closest('.tip').remove();return}

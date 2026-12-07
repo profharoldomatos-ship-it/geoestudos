@@ -23,7 +23,7 @@
  * Não é preciso mexer no código. Tudo o que muda no dia a dia fica nas planilhas, nos Docs e nas agendas.
  */
 
-const VERSAO_ROBO = '2026-12-01 · professor testa as atividades sem nome de aluno v36';
+const VERSAO_ROBO = '2026-12-07 · treino das aulas de aprofundamento (não vale nota) v37';
 
 const GEO = {
   PASTA_APP: '1518J7jjnHF7idCCQp0FY9-uzzJCMHDSq',              // pasta "App Geografia"
@@ -490,7 +490,10 @@ function lerDocs_() {
           if (!mt) continue;
           const n = parseInt(mt[1], 10), resto = mt[2].trim();
           const ehAval = /^(avalia[çc][ãa]o|atividade\s+avaliativa)\b/i.test(resto);
-          if (teste && !ehAval) continue;
+          // v37: "2 Treino" = questões de treino da aula de aprofundamento 2 (não vale nota; o aluno vê o acerto no fim)
+          const ehTreino = /^treino\b/i.test(resto);
+          if (teste && !ehAval && !ehTreino) continue;
+          if (rascT && ehTreino) continue;
           const u = parseInt(mu[1], 10);
           if (rascT) {
             const rt = ((((rascs.temas[ano] = rascs.temas[ano] || {})[u] = rascs.temas[ano][u] || {})[n] = rascs.temas[ano][u][n] || {}));
@@ -503,6 +506,7 @@ function lerDocs_() {
           const t = (((temas[ano] = temas[ano] || {})[u] = temas[ano][u] || {})[n] = temas[ano][u][n] || {});
           const info = { id: f.getId(), nome: resto, atualizado: f.getLastUpdated().toISOString(), teste: teste };
           if (ehAval) t.aval = info;
+          else if (ehTreino) t.treino = info;
           else if (/^atividade\b/i.test(resto)) t.atividade = info; else t.aula = info;
         }
       }
@@ -706,7 +710,7 @@ function textoComEstilo_(el) {
 /* Monta anos, unidades e capítulos                                    */
 /* ------------------------------------------------------------------ */
 function montarAnos_(conf, conteudo, docs, anterior) {
-  const antCaps = {}, antTxt = {}, antRev = {}, antPdf = {}, antAval = {}, antFix = {};
+  const antCaps = {}, antTxt = {}, antRev = {}, antPdf = {}, antAval = {}, antFix = {}, antTre = {};
   ((anterior && anterior.anos) || []).forEach(a => (a.unidades || []).forEach(u => {
     (u.caps || []).forEach(c => {
       if (c.doc) antCaps[c.doc] = c;
@@ -721,6 +725,7 @@ function montarAnos_(conf, conteudo, docs, anterior) {
       if (t.doc && t.pdfDoc) antPdf[t.doc] = { at: t.atualizado, pdf: t.pdfDoc };
       if (t.docAtividade && t.pdfAtv) antPdf[t.docAtividade] = { at: t.atualizadoAtividade, pdf: t.pdfAtv };
       if (t.aval) antAval[t.aval.doc] = { at: t.atualizadoAval, a: t.aval, err: t.avalErros };
+      if (t.treino) antTre[t.treino.doc] = { at: t.atualizadoTreino, a: t.treino, err: t.treinoErros };
     });
   }));
   // PDF gerado do próprio Doc (refeito só quando o Doc muda)
@@ -852,6 +857,22 @@ function montarAnos_(conf, conteudo, docs, anterior) {
             if (lido.perguntas.length) { t.aval = avaliacaoPublica_(d.aval.id, lido); if (d.aval.teste) t.aval.teste = true; }
           } catch (err) { Logger.log('Não consegui ler a avaliação ' + d.aval.id + ': ' + err); if (ant) { t.aval = ant.a; t.avalErros = ant.err || []; } }
         }
+      }
+      if (d.treino) {
+        // v37: treino para a avaliação. Não vale nota: o gabarito vai junto com as questões, e o app corrige sozinho, mesmo sem internet
+        const ant = antTre[d.treino.id];
+        t.atualizadoTreino = d.treino.atualizado;
+        if (ant && ant.a && ant.at === d.treino.atualizado) { t.treino = JSON.parse(JSON.stringify(ant.a)); t.treinoErros = ant.err || []; }
+        else {
+          try {
+            const txt = DocumentApp.openById(d.treino.id).getBody().getText();
+            const lido = lerRevisao_(txt);
+            const tit = (txt.split(/\r?\n/).map(l => l.trim()).filter(l => /^t[íi]tulo\s*:/i.test(l))[0] || '').replace(/^t[íi]tulo\s*:\s*/i, '');
+            t.treinoErros = lido.erros;
+            t.treino = lido.perguntas.length ? { doc: d.treino.id, titulo: tit, qs: lido.perguntas.filter(p => !p.esc).map(p => { const o = { q: p.q, a: p.a, c: p.c }; if (p.e) o.e = p.e; return o; }) } : null;
+          } catch (err) { Logger.log('Não consegui ler o treino ' + d.treino.id + ': ' + err); if (ant) { t.treino = ant.a; t.treinoErros = ant.err || []; } }
+        }
+        if (t.treino) { if (d.treino.teste) t.treino.teste = true; else delete t.treino.teste; }
       }
     }));
     const lista = Object.keys(unidades).map(Number).sort((a, b) => a - b).map(n => {
