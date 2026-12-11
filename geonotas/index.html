@@ -245,10 +245,21 @@ html,body{overflow-x:clip}
 .omr-pula{position:absolute;top:calc(64px + env(safe-area-inset-top,0px));right:12px;border:1px solid #fff6;background:#0006;color:#fff;border-radius:999px;padding:8px 14px;font:inherit;font-weight:700;cursor:pointer}
 .omr-frame{position:absolute;left:5%;right:5%;top:50%;aspect-ratio:2.35;transform:translateY(-62%);border:3px solid #fff;border-radius:14px;box-shadow:0 0 0 2000px #0006;pointer-events:none;transition:border-color .2s}
 .omr-frame.ok{border-color:#36c46b}
+.omr-ori{flex:none;display:flex;align-items:center;gap:6px;height:44px;padding:0 12px;border-radius:12px;border:1px solid #fff5;background:#0005;color:#fff;font:inherit;font-weight:700;font-size:14px;cursor:pointer}
+.omr-ori.on{background:#fff;color:#111}
+
 .omr-hint{position:absolute;left:16px;right:16px;top:calc(50% + 21vw);color:#fff;text-align:center;font-size:15px;line-height:1.45;text-shadow:0 1px 3px #000}
 .omr-shot{position:absolute;bottom:calc(64px + env(safe-area-inset-bottom,0px));left:50%;transform:translateX(-50%);width:72px;height:72px;border-radius:50%;background:#fff;border:6px solid #fff6;cursor:pointer}
 .omr-man{position:absolute;bottom:calc(18px + env(safe-area-inset-bottom,0px));left:0;right:0;margin:auto;width:max-content;border:0;background:none;color:#fff;text-decoration:underline;font:inherit;font-size:15px;min-height:40px;cursor:pointer}
-.omr-conf{position:absolute;inset:0;overflow-y:auto;background:var(--bg);color:var(--ink);padding-bottom:calc(20px + env(safe-area-inset-bottom,0px))}
+@media (orientation:landscape){
+  .omr-top{padding:8px 12px}
+  .omr-frame{left:50%;right:auto;top:calc(50% + 14px);width:min(76vw,calc((100vh - 130px)*2.35));transform:translate(-50%,-50%)}
+  .omr-hint{top:auto;bottom:6px;left:12vw;right:12vw;font-size:13px;line-height:1.3}
+  .omr-hint br{display:none}
+  .omr-shot{bottom:auto;top:calc(50% + 14px);left:auto;right:max(14px,calc((12vw - 64px)/2));transform:translateY(-50%);width:64px;height:64px}
+  .omr-man{left:max(8px,calc((12vw - 90px)/2));right:auto;bottom:auto;top:calc(50% + 14px);transform:translateY(-50%);margin:0;width:90px;white-space:normal;text-align:center;font-size:13px;line-height:1.25}
+  .omr-pula{top:auto;bottom:10px;right:12px;padding:6px 12px;font-size:13px}
+}.omr-conf{position:absolute;inset:0;overflow-y:auto;background:var(--bg);color:var(--ink);padding-bottom:calc(20px + env(safe-area-inset-bottom,0px))}
 .omr-conf .hd{display:flex;align-items:center;gap:10px;padding:calc(12px + env(safe-area-inset-top,0px)) 14px 12px;border-bottom:1px solid var(--line);position:sticky;top:0;background:var(--bg);z-index:1}
 .omr-conf .nome{font-family:var(--display);font-size:17px;line-height:1.2;min-width:0}.omr-conf .nome small{display:block;font-family:var(--body);font-size:12.5px;color:var(--muted)}
 .omr-body{margin:12px 14px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:6px 10px;max-width:460px}
@@ -817,6 +828,18 @@ function proximoSemNota(d,col,depoisDe){
   for(let i=i0;i<rows.length;i++){const v=rows[i].cells[col.c];if(v&&v.ed&&(v.v===''||v.v==null))return rows[i]}
   return null;
 }
+/* Orientação da câmera: por padrão segue o celular; o botão "Girar" trava na horizontal
+   (o gabarito é largo: deitado, ele ocupa a tela toda e as bolinhas ficam maiores na imagem). */
+const ORI_IC='<svg viewBox="0 0 24 24" aria-hidden="true" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="8" width="13" height="9" rx="1.5"/><path d="M8 4h6a6 6 0 0 1 6 6v1"/><path d="M17.5 9 20 11.5 22.5 9"/></svg>';
+const oriH=()=>store.get('omrOri')==='h';
+async function travarTela(o){
+  try{if(!document.fullscreenElement){await document.documentElement.requestFullscreen({navigationUI:'hide'});OMRUI.fs=true}
+    await screen.orientation.lock(o);return true}catch(e){return false}
+}
+function destravarTela(){
+  try{screen.orientation.unlock()}catch(e){}
+  if(OMRUI.fs&&document.fullscreenElement)document.exitFullscreen().catch(()=>{});OMRUI.fs=false;
+}
 async function abrirCorrecao(rowR){
   const d=cur(),col=colProva(d);
   if(!col){toast('Não encontrei a coluna PROVA na Nota 3.');return}
@@ -827,27 +850,34 @@ async function abrirCorrecao(rowR){
   omrEl().classList.add('open');document.body.style.overflow='hidden';
   // botão Voltar do celular: fecha a correção e volta à lista (em vez de sair do GeoNotas)
   if(!OMRUI.voltar){history.pushState({geonotasOmr:1},'');OMRUI.voltar=true}
+  if(oriH()&&!await travarTela('landscape'))toast('Vire o celular de lado para ler na horizontal.');
   await camera(row);
 }
 window.addEventListener('popstate',()=>{if(OMRUI.voltar){OMRUI.voltar=false;fecharCorrecao(true)}});
 function fecharCorrecao(peloVoltar){
   if(!peloVoltar&&OMRUI.voltar){OMRUI.voltar=false;history.back()}
-  pararCamera();omrEl().classList.remove('open');document.body.style.overflow='';render();
+  pararCamera();destravarTela();omrEl().classList.remove('open');document.body.style.overflow='';render();
 }
 function pararCamera(){
   clearTimeout(OMRUI.loop);OMRUI.loop=null;
   if(OMRUI.stream){OMRUI.stream.getTracks().forEach(t=>t.stop());OMRUI.stream=null}
 }
 async function camera(row,trocar){
+  if(oriH()&&OMRUI.fs)try{screen.orientation.lock('landscape')}catch(e){}
   OMRUI.row=row;OMRUI.hist=[];OMRUI.armado=!trocar;
   const el=omrEl();
   el.innerHTML='<div class="omr-cam"><video id="omrV" playsinline muted autoplay></video><canvas id="omrO"></canvas>'+
-    '<div class="omr-top"><button class="omr-x" id="omrX" aria-label="Fechar">✕</button><span class="omr-nm">'+esc(nn(row.n))+' · '+esc(row.nome)+'</span><button class="omr-x" id="omrL" aria-label="Lanterna" hidden>💡</button></div>'+
+    '<div class="omr-top"><button class="omr-x" id="omrX" aria-label="Fechar">✕</button><span class="omr-nm">'+esc(nn(row.n))+' · '+esc(row.nome)+'</span><button class="omr-x" id="omrL" aria-label="Lanterna" hidden>💡</button><button class="omr-ori'+(oriH()?' on':'')+'" id="omrR" aria-pressed="'+oriH()+'">'+ORI_IC+'<span>'+(oriH()?'Horizontal':'Girar')+'</span></button></div>'+
     (OMRUI.seq?'<button class="omr-pula" id="omrP">Pular aluno ›</button>':'')+
     '<div class="omr-frame" id="omrF"></div>'+
-    '<div class="omr-hint" id="omrH">'+(trocar?'<b>Troque a prova</b> e enquadre o gabarito de '+esc(row.nome.split(' ')[0])+'.':'Enquadre o gabarito com os <b>4 quadrados pretos</b> dentro da moldura.<br>A leitura acontece sozinha.')+'</div>'+
+    '<div class="omr-hint" id="omrH">'+(trocar?'<b>Troque a prova</b> e enquadre o gabarito de '+esc(row.nome.split(' ')[0])+'.':'Enquadre o gabarito com os <b>4 quadrados pretos</b> dentro da moldura. <br>A leitura acontece sozinha.')+'</div>'+
     '<button class="omr-shot" id="omrS" aria-label="Ler agora"></button><button class="omr-man" id="omrM">Sem câmera: marcar à mão</button></div>';
   $('#omrX').addEventListener('click',fecharCorrecao);
+  $('#omrR').addEventListener('click',async()=>{
+    const h=!oriH();store.set('omrOri',h?'h':'');
+    const b=$('#omrR');b.classList.toggle('on',h);b.setAttribute('aria-pressed',h);b.querySelector('span').textContent=h?'Horizontal':'Girar';
+    if(h){if(!await travarTela('landscape'))toast('Este celular não deixa o app girar sozinho: vire o celular de lado.')}
+    else{destravarTela();toast('A câmera agora segue a posição do celular.')}});
   $('#omrM').addEventListener('click',()=>{pararCamera();conferir(row,null)});
   $('#omrS').addEventListener('click',()=>quadro(true));
   const pl=$('#omrP');if(pl)pl.addEventListener('click',()=>{const p=proximoSemNota(cur(),OMRUI.col,row.r);if(p)camera(p,true);else{toast('Não há mais alunos sem nota depois deste.');fecharCorrecao()}});
@@ -905,6 +935,7 @@ function desenhaCantos(q,w,h){
 /* tela de conferência: r = leitura (ou null para marcar à mão) */
 function conferir(row,r){
   clearTimeout(OMRUI.loop);
+  if(OMRUI.fs)try{screen.orientation.lock('portrait').catch(()=>{})}catch(e){}   // a conferência é em pé
   OMRUI.row=row;OMRUI.marc=[...Array(NQ)].map((_,q)=>r?r.resp[q].marc.slice():[]);
   OMRUI.duv=[...Array(NQ)].map((_,q)=>r?r.resp[q].duv.slice():[]);OMRUI.manual=!r;
   desenhaConf();
@@ -1193,7 +1224,7 @@ function setPriv(on){
 /* ===== Importação das notas dos Google Formulários =====
    Vale só o PRIMEIRO envio de cada aluno; nota = pontos ÷ total × 10. */
 const IMP={};
-const APP_VERSAO='1.13.4',APP_DATA='2026-12-05';
+const APP_VERSAO='1.14.0',APP_DATA='2026-12-11';
 function impFechar(){$('#imp').classList.remove('open')}
 async function abrirImport(){
   $('#imp').classList.add('open');$('#impTit').textContent='Importar dos formulários';$('#impSub').textContent='Turma '+S.turma+' · escolha a atividade';

@@ -8,6 +8,11 @@ Formato **MAIOR.MENOR.CORREÇÃO** (o mesmo do GeoEstudos):
 
 A versão do app e a do robô aparecem no rodapé do GeoNotas. O robô (Google Apps Script) tem numeração própria (v1, v2…): sempre que ele muda, é preciso colar o código novo e fazer uma nova versão da implantação.
 
+## 1.14.0 · 11/12/2026 · câmera da correção na horizontal
+- A câmera da correção de provas segue a posição do celular: de lado, a moldura ocupa a tela toda e as bolinhas ficam maiores na imagem.
+- Botão "Girar": trava a câmera na horizontal em tela cheia (fica guardado neste celular); tocar de novo volta a seguir o celular.
+- A conferência continua em pé e a câmera volta a deitar no próximo aluno. Robô não muda.
+
 ## 1.13.4 · 05/12/2026 · Um por vez mantém o aluno ao trocar de aba
 - No modo Um por vez, ao passar de Notas para Cadernos (ou Resultados), aparecia o aluno vizinho. O app guardava a linha da planilha, e cada aba começa a lista numa linha diferente. Agora guarda o nome do aluno.
 
