@@ -8,6 +8,10 @@ Formato **MAIOR.MENOR.CORREÇÃO** (versionamento semântico):
 
 A versão aparece no fim da página do app e no painel do professor. O robô tem numeração própria (v15, v16…), mostrada no painel e na página de situação.
 
+## 1.35.0 · 13/12/2026
+
+- **O cartão vira a página:** na lista de Resumos, o cartão do capítulo ou da aula de aprofundamento cresce até virar a página, e volta ao cartão ao tocar em "‹ Resumos". As barras de cima e de baixo ficam paradas. Sem animação em celulares sem suporte (View Transitions) ou com "reduzir movimento" ligado.
+
 ## 1.34.0 · 13/12/2026
 
 - **Alvos de toque:** tudo o que se toca tem pelo menos 44 px (ferramentas de leitura, "‹ Resumos", "Tela inteira", "Entendi", setas e dias do calendário, botões da agenda, links do modo professor). As barrinhas do treino e da atividade ganharam área de toque maior, com o mesmo desenho.

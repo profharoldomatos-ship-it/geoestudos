@@ -1233,6 +1233,13 @@ a.link,button.link{min-height:44px;display:inline-flex;align-items:center}
 .avl-dots button.cur{outline:none}.avl-dots button.cur::before{background:var(--year);box-shadow:0 0 0 2px var(--bg),0 0 0 4px color-mix(in srgb,var(--year) 35%,transparent)}.avl-dots button:focus-visible{outline:2px solid var(--year)}
 /* v1.34 · cores (regra 60/30/10): o amarelo fica só para as marcações do aluno; o negrito do texto deixa de parecer marca-texto */
 .resumo b{background:none;color:var(--ink);font-weight:800}
+/* v1.35 · transição do cartão para a página */
+.topc{view-transition-name:vt-top}.tabs{view-transition-name:vt-tabs}
+::view-transition-group(root){animation-duration:.2s}
+::view-transition-group(vt-cap){animation-duration:.34s;animation-timing-function:cubic-bezier(.2,.8,.2,1)}
+::view-transition-image-pair(vt-cap){overflow:hidden;border-radius:14px}
+::view-transition-old(vt-cap),::view-transition-new(vt-cap){height:100%;width:100%;object-fit:cover;object-position:top}
+::view-transition-old(vt-cap){animation-duration:.18s}
 .gl{display:flex;flex-direction:column;gap:10px}.gi{border:1px solid var(--line);border-radius:12px;background:var(--surface);padding:10px 12px;display:flex;flex-direction:column;gap:6px}
 .gi .h{display:flex;justify-content:space-between;align-items:center;font-weight:700}.gi .s{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;color:#fff;font-size:.85rem}.gi .s.ok{background:var(--ok)}.gi .s.no{background:var(--bad)}
 .gi .gr{font-size:.95rem;padding:6px 8px;border-radius:8px;border:1px solid var(--line)}.gi .gr.ok{border-color:var(--ok);background:var(--ok-soft);font-weight:700}.gi .gr.no{border-color:var(--bad);background:var(--bad-soft)}
@@ -2753,7 +2760,7 @@ function vGuia(){
 /* Conteúdo Geográfico do Dia: postado pelo professor na planilha de Configurações (aba Conteúdo do Dia) */
 const DIA_IC='<svg viewBox="0 0 100 100" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round"><g transform="rotate(-20 50 50)"><circle cx="50" cy="50" r="34"/><ellipse cx="50" cy="50" rx="14" ry="34"/><path d="M50 16v68M16 50h68"/></g></svg>';
 /* Versão do app: MAIOR.MENOR.CORREÇÃO. Atualize junto com o histórico em NOVIDADES.md */
-const APP_VERSAO='1.34.0',APP_DATA='2026-12-13';
+const APP_VERSAO='1.35.0',APP_DATA='2026-12-13';
 const versaoTexto=()=>'GeoEstudos · Versão '+APP_VERSAO+' · atualizado em '+APP_DATA.split('-').reverse().join('/');
 const diaLista=()=>(DATA&&DATA.dia)||[];
 const DIA_DECO='<svg class="dia-deco" viewBox="0 0 100 100" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><g transform="rotate(-20 50 50)"><circle cx="50" cy="50" r="38"/><ellipse cx="50" cy="50" rx="15" ry="38"/><ellipse cx="50" cy="50" rx="29" ry="38"/><path d="M50 12v76M12 50h76M17.5 31h65M17.5 69h65"/></g></svg>';
@@ -4713,6 +4720,16 @@ function toast(msg,undo){
   if(undo)t.querySelector('.undo').onclick=()=>{t.remove();undo()};
   document.body.appendChild(t);setTimeout(()=>t.remove(),undo?6000:2400);
 }
+/* v1.35: o cartão do capítulo cresce até virar a página (e volta ao cartão) — o olho não se perde.
+   Usa a View Transitions API (Chrome/Android); sem ela, ou com "reduzir movimento", a troca é direta. */
+function vtTroca(de,fazer,para){
+  const reduz=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if(!document.startViewTransition||reduz||!de){fazer();return}
+  de.style.viewTransitionName='vt-cap';
+  let alvo=null;
+  const tr=document.startViewTransition(()=>{de.style.viewTransitionName='';fazer();alvo=para&&para();if(alvo)alvo.style.viewTransitionName='vt-cap'});
+  tr.finished.finally(()=>{if(alvo)alvo.style.viewTransitionName=''});
+}
 function go(tab,cap){if(tab!=='turma')REC_SESSAO=[];if(adjusting)cancelAdjust();if(TTS.on)ttsParar();fecharRevisao();
   navGuardarRolagem();S.tab=tab;S.cap=cap||null;render();scrollTo(0,0);salvarLugar();navEmpilhar();
   if(S.cap&&S.restore){const r=S.restore;S.restore=null;requestAnimationFrame(()=>irParaBloco(r))}}
@@ -4806,8 +4823,8 @@ document.addEventListener('click',ev=>{
   const ac=t.closest('[data-act]');if(ac){const id=capId(ac.dataset.act),cc=capOf(id);if(fixAbrirDireto(id))return;S.unit=cc?cc.u:null;go('resumos',id);const b=$('#actBox');if(b){b.scrollIntoView({block:'start'});b.classList.add('flash-act');setTimeout(()=>b.classList.remove('flash-act'),1400)}return}
   const jp=t.closest('[data-jump]');if(jp&&S.cap&&fixAbrirDireto(capId(S.cap)))return;if(jp){const b=$('#actBox')||$('.avcard');if(b){b.scrollIntoView({block:'start',behavior:'smooth'});b.classList.add('flash-act');setTimeout(()=>b.classList.remove('flash-act'),1400)}return}
   const avi=t.closest('[data-aviso]');if(avi)marcarVisto([avi.dataset.aviso]);
-  const cap=t.closest('[data-cap]');if(cap){const id=capId(cap.dataset.cap),c=capOf(id);if(c)S.unit=c.u;return go('resumos',id)}
-  if(t.closest('[data-back]'))return go('resumos');
+  const cap=t.closest('[data-cap]');if(cap){const id=capId(cap.dataset.cap),c=capOf(id);if(c)S.unit=c.u;return vtTroca(cap.closest('.cap,.capitem')||null,()=>go('resumos',id),()=>document.querySelector('#app article.section'))}
+  if(t.closest('[data-back]')){const vc=S.cap;return vtTroca(document.querySelector('#app article.section'),()=>go('resumos'),()=>{const b=document.querySelector(`.cap[data-cap="${vc}"],.capitem [data-cap="${vc}"]`);return b?(b.closest('.capitem')||b):null})}
   const day=t.closest('[data-day]');if(day){S.sel=+day.dataset.day;return render()}
   if(t.closest('#prevM')||t.closest('#nextM')){const d=t.closest('#prevM')?-1:1;S.calM+=d;if(S.calM<0){S.calM=11;S.calY--}if(S.calM>11){S.calM=0;S.calY++}S.sel=1;return render()}
   {const sp=t.closest('[data-sharepdf]');if(sp)return sharePdf(sp.dataset.sharepdf);}
