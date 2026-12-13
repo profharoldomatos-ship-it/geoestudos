@@ -1211,6 +1211,9 @@ body.m-escuro .not-al .g{color:#9FDDB1}body.m-escuro .not-al .r{color:#F5A59C}
 .qz-op.sel{border-color:var(--year);background:color-mix(in srgb,var(--year) 10%,var(--surface))}.qz-op.sel .qz-l{background:var(--year);color:#fff}
 .tre-nav{display:flex;justify-content:space-between;gap:10px}.tre-nav .btn{min-height:48px;flex:1}.tre-nav span{flex:1}
 .tre-atv{width:100%;text-align:left;font:inherit;color:inherit;cursor:pointer}
+.btn.ok-p,button.ok-p{background:#2F7A4E!important;border-color:#2F7A4E!important;color:#fff!important;opacity:1!important}
+@media (prefers-reduced-motion:no-preference){.ok-p{animation:okp .45s cubic-bezier(.2,1.4,.4,1)}@keyframes okp{0%{transform:scale(1)}35%{transform:scale(1.06)}100%{transform:scale(1)}}}
+.cor-sv{color:var(--muted);font-size:.82rem;font-weight:600}
 .gl{display:flex;flex-direction:column;gap:10px}.gi{border:1px solid var(--line);border-radius:12px;background:var(--surface);padding:10px 12px;display:flex;flex-direction:column;gap:6px}
 .gi .h{display:flex;justify-content:space-between;align-items:center;font-weight:700}.gi .s{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;color:#fff;font-size:.85rem}.gi .s.ok{background:var(--ok)}.gi .s.no{background:var(--bad)}
 .gi .gr{font-size:.95rem;padding:6px 8px;border-radius:8px;border:1px solid var(--line)}.gi .gr.ok{border-color:var(--ok);background:var(--ok-soft);font-weight:700}.gi .gr.no{border-color:var(--bad);background:var(--bad-soft)}
@@ -2731,7 +2734,7 @@ function vGuia(){
 /* Conteúdo Geográfico do Dia: postado pelo professor na planilha de Configurações (aba Conteúdo do Dia) */
 const DIA_IC='<svg viewBox="0 0 100 100" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round"><g transform="rotate(-20 50 50)"><circle cx="50" cy="50" r="34"/><ellipse cx="50" cy="50" rx="14" ry="34"/><path d="M50 16v68M16 50h68"/></g></svg>';
 /* Versão do app: MAIOR.MENOR.CORREÇÃO. Atualize junto com o histórico em NOVIDADES.md */
-const APP_VERSAO='1.32.2',APP_DATA='2026-12-07';
+const APP_VERSAO='1.33.0',APP_DATA='2026-12-13';
 const versaoTexto=()=>'GeoEstudos · Versão '+APP_VERSAO+' · atualizado em '+APP_DATA.split('-').reverse().join('/');
 const diaLista=()=>(DATA&&DATA.dia)||[];
 const DIA_DECO='<svg class="dia-deco" viewBox="0 0 100 100" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><g transform="rotate(-20 50 50)"><circle cx="50" cy="50" r="38"/><ellipse cx="50" cy="50" rx="15" ry="38"/><ellipse cx="50" cy="50" rx="29" ry="38"/><path d="M50 12v76M12 50h76M17.5 31h65M17.5 69h65"/></g></svg>';
@@ -2942,7 +2945,7 @@ function duvidaSheet(sobre){
         if(!j.ok){$o('#dvEnviar').disabled=false;$o('#dvEnviar').textContent='Enviar dúvida';return err(j.erro||(j.anos?'O robô ainda não tem a caixa de dúvidas publicada.':'Não foi possível enviar.'))}
         cnt[hoje]=(cnt[hoje]||0)+1;store.set('duvCont',{[hoje]:cnt[hoje]});if(!COMP)store.set('duvNome',nome);
         const pn2=pn.dia===hoje?pn:{dia:hoje,n:{}};pn2.n[kn]=(pn2.n[kn]||0)+1;store.set('duvNomes',pn2);
-        close();toast('Dúvida enviada ao professor.');
+        await pulsarOk($o('#dvEnviar'),'Enviada',550);close();toast('Dúvida enviada ao professor.');
       }catch(e){$o('#dvEnviar').disabled=false;$o('#dvEnviar').textContent='Enviar dúvida';err('Sem conexão. Tente de novo com internet.')}
     };
   });
@@ -3540,7 +3543,7 @@ function pavConferir(){
       try{
         const j=await pavChamar({acao:'novo',titulo:f.titulo.trim(),texto:f.texto.trim(),para:f.para,destaque:f.destaque,notificar:f.notificar,data:f.quando==='agendar'?f.data:'',fixoAte:f.destaque==='fixo'?(f.fixoAte||ISO(new Date(TODAY.getTime()+7*864e5))):''});
         if(!j.ok){b.disabled=false;b.textContent='Tentar de novo';e.textContent=j.erro||'Não foi possível enviar.';e.hidden=false;return}
-        PAV.f=null;close();
+        await pulsarOk(b,f.quando==='agendar'?'Agendado':'Enviado',500);PAV.f=null;close();
         toast(f.quando==='agendar'?'Aviso agendado para '+dm(f.data)+'.':'Aviso enviado. Ele entra no app em 1 a 3 minutos'+(f.notificar?', com a notificação.':'.'));
         setTimeout(pavCarregar,1500);setTimeout(()=>{pavCarregar();carregar()},150e3);
       }catch(err){b.disabled=false;b.textContent='Tentar de novo';e.textContent='Sem conexão. Tente de novo com internet.';e.hidden=false}};
@@ -3619,7 +3622,7 @@ function pdvResponder(d){
       b.disabled=true;b.textContent='Salvando…';
       try{const j=await pdvChamar({acao:'responder',id:d.id,resposta:tx,pub});
         if(!j.ok){b.disabled=false;dica();e.textContent=j.erro||'Não foi possível salvar.';e.hidden=false;return}
-        d.resposta=tx;d.pub=pub;close();
+        await pulsarOk(b,'Salvo',500);d.resposta=tx;d.pub=pub;close();
         toast(pub==='nao'?'Resposta guardada na planilha, sem publicar.':'Resposta salva. Ela aparece no app em 1 a 3 minutos.');
         ptAtualizar();
         setTimeout(()=>{PDV.em=0;pdvCarregar()},1500);setTimeout(carregar,150e3);
@@ -3719,7 +3722,7 @@ async function pavSalvarEdicao(o,close,f){
   const b=o.querySelector('#pavRev'),e=o.querySelector('#pavErr');b.disabled=true;b.textContent='Salvando…';
   try{const j=await pavChamar({acao:'editar',id:f.edit,titulo:f.titulo.trim(),texto:f.texto.trim(),para:f.para,destaque:f.destaque,fixoAte:f.destaque==='fixo'?(f.fixoAte||ISO(new Date(TODAY.getTime()+7*864e5))):''});
     if(!j.ok){b.disabled=false;b.textContent='Salvar alterações';e.textContent=j.erro||'Não foi possível salvar.';e.hidden=false;return}
-    PAV.f=null;close();toast('Aviso corrigido. A mudança aparece no app em 1 a 3 minutos.');setTimeout(()=>{PAV.em=0;pavCarregar()},1500);setTimeout(carregar,150e3);
+    await pulsarOk(b,'Salvo',500);PAV.f=null;close();toast('Aviso corrigido. A mudança aparece no app em 1 a 3 minutos.');setTimeout(()=>{PAV.em=0;pavCarregar()},1500);setTimeout(carregar,150e3);
   }catch(err){b.disabled=false;b.textContent='Salvar alterações';e.textContent='Sem conexão. Tente de novo com internet.';e.hidden=false}
 }
 
@@ -3810,7 +3813,7 @@ function agForm(g,pre){
       const b=o.querySelector('#agOk');b.disabled=true;b.textContent='Salvando…';
       try{const j=await ppChamar({acao:g?'agenda.editar':'agenda.criar',itens:g?g.itens:[],evento:{tipo:f.tipo==='aviso'?'outro':f.tipo,cap:f.cap,nome:f.nome,titulo:f.titulo,data:f.data,hora:f.hora,turmas:f.turmas,desc:f.desc}});
         if(!j.ok){b.disabled=false;prev();return err(j.erro||'Não foi possível salvar na agenda.')}
-        close();AG.pend.push(Date.now());toast((g?'Data alterada':'Data marcada')+'. Ela aparece no app em 1 a 3 minutos.'+(j.erro?' Atenção: '+j.erro:''));setTimeout(()=>{carregar();AG.pend=[]},150e3);
+        await pulsarOk(b,'Salvo',500);close();AG.pend.push(Date.now());toast((g?'Data alterada':'Data marcada')+'. Ela aparece no app em 1 a 3 minutos.'+(j.erro?' Atenção: '+j.erro:''));setTimeout(()=>{carregar();AG.pend=[]},150e3);
       }catch(e){b.disabled=false;prev();err('Sem conexão. Tente de novo com internet.')}};
     const ap=o.querySelector('#agApaga');
     if(ap)ap.onclick=()=>{close();sheet(`<h2>Apagar esta data?</h2><p style="margin:0"><b>${esc(g.titulo)}</b> · ${dmBR(g.data)}</p><p class="meta" style="margin:0">Sai das agendas das turmas ${esc(listaT(g.itens.map(i=>i.turma)))} e do app em 1 a 3 minutos.</p><div class="pav-bts"><button class="btn btn-primary" id="agSim">Apagar</button><button class="btn btn-ghost" data-close>Cancelar</button></div>`,
@@ -3897,7 +3900,7 @@ function rascLista(){
       o.querySelectorAll('[data-rpub]').forEach(b=>b.onclick=async()=>{b.disabled=true;b.textContent='Publicando…';
         try{const j=await ppChamar({acao:'rasc.publicar',id:b.dataset.rpub});
           if(!j.ok){b.disabled=false;b.textContent='Publicar';return toast(j.erro||'Não foi possível publicar.')}
-          RASC.lista=(RASC.lista||[]).filter(r=>r.id!==b.dataset.rpub);ptAtualizar();desenha();toast('“'+j.nome+'” publicado. Entra no app em 1 a 3 minutos.');setTimeout(carregar,150e3);
+          await pulsarOk(b,'Publicado',500);RASC.lista=(RASC.lista||[]).filter(r=>r.id!==b.dataset.rpub);ptAtualizar();desenha();toast('“'+j.nome+'” publicado. Entra no app em 1 a 3 minutos.');setTimeout(carregar,150e3);
         }catch(e){b.disabled=false;b.textContent='Publicar';toast('Sem conexão. Tente de novo com internet.')}});
     };
     o.addEventListener('rasc',desenha);desenha();
@@ -3955,10 +3958,10 @@ function ajustesForm(){
         if(!Object.keys(mud).length&&!mm.length&&!nn.length&&!fxMud){close();return toast('Nada foi alterado.')}
         b.disabled=true;b.textContent='Salvando…';
         try{if(fxMud){const jf=await ppChamar({acao:'fix.salvar',modo:fx.modo,u:fx.u});if(!jf.ok){b.disabled=false;b.textContent='Salvar ajustes';e.textContent=jf.erro||'Não foi possível salvar o prazo.';e.hidden=false;return}}
-          if(!Object.keys(mud).length&&!mm.length&&!nn.length){close();toast('Prazo salvo. Vale no app em 1 a 3 minutos.');setTimeout(carregar,150e3);return}
+          if(!Object.keys(mud).length&&!mm.length&&!nn.length){await pulsarOk(b,'Salvo',500);close();toast('Prazo salvo. Vale no app em 1 a 3 minutos.');setTimeout(carregar,150e3);return}
           const j=await ppChamar({acao:'conf.salvar',valores:mud,mensagens:mm,novas:nn});
           if(!j.ok){b.disabled=false;b.textContent='Salvar ajustes';e.textContent=j.erro||'Não foi possível salvar.';e.hidden=false;return}
-          close();toast('Ajustes salvos. Valem no app em 1 a 3 minutos.');setTimeout(carregar,150e3);
+          await pulsarOk(b,'Salvo',500);close();toast('Ajustes salvos. Valem no app em 1 a 3 minutos.');setTimeout(carregar,150e3);
         }catch(err){b.disabled=false;b.textContent='Salvar ajustes';e.textContent='Sem conexão. Tente de novo com internet.';e.hidden=false}};
     };
     desenha();
@@ -4143,7 +4146,7 @@ function corRender(){
     const lista=l.map(x=>{
       const fl=x.saidas>=3?`<span class="cor-flag">Saiu do app ${x.saidas} vezes${x.fora?' ('+esc(x.fora)+' fora)':''}</span>`:`Saiu do app ${x.saidas} ${x.saidas===1?'vez':'vezes'}`;
       const meta=`<span class="cor-meta">${fl} · objetivas ${notaTx(x.obj)} de ${notaTx(d.objMax)}</span>`;
-      const st=corFeito(x)?`<span class="cor-ok">Nota ${notaTx(x.nota)}</span>`:`<span class="cor-meta">enviou ${esc(x.quando)}</span>`;
+      const st=corFeito(x)?`<span class="cor-ok">Nota ${notaTx(x.nota)}${x.salvando?' <span class="cor-sv">· salvando…</span>':''}</span>`:`<span class="cor-meta">enviou ${esc(x.quando)}</span>`;
       if(CRG.aberto!==x.linha)return `<button class="cor-al fechado" data-cor-al="${x.linha}"><span class="nm"><b>${esc(x.nome)}</b>${st}</span>${meta}</button>`;
       const s=CRG.sel[x.linha];
       const qs=d.qs.map(q=>{const e=(x.esc||{})[q.h]||{},sq=s[q.h],p=corPts(q,sq),ints=[];for(let i=0;i<=Math.floor(q.esc);i++)ints.push(i);
@@ -4177,13 +4180,19 @@ function corClique(e){
 async function corSalvar(){
   const x=CRG.d.alunos.find(z=>z.linha===CRG.aberto),s=CRG.sel[CRG.aberto];if(!x||!s)return;
   const cor={};CRG.d.qs.forEach(q=>cor[q.h]={p:corPts(q,s[q.h]),c:s[q.h].c.trim()});
-  CRG.busy=true;CRG.erroS='';corRender();
-  try{const j=await ppChamar({acao:'esc.salvar',doc:CRG.doc,linha:x.linha,cor});CRG.busy=false;
-    if(!j.ok){CRG.erroS=j.erro||'Não foi possível salvar.';return corRender()}
-    Object.keys(cor).forEach(h=>{x.esc[h]=Object.assign({},x.esc[h],cor[h])});x.nota=j.nota;
-    toast(j.nota!=null?x.nome.split(' ')[0]+': nota '+notaTx(j.nota)+' salva':'Correção salva');corProximo();corRender();
-    document.getElementById('corAb')?.scrollIntoView({block:'start',behavior:'smooth'});
-  }catch(e){CRG.busy=false;CRG.erroS='Sem conexão. A correção não foi salva.';corRender()}
+  // v1.33: resposta imediata. A correção vale na tela na hora e vai para o robô em segundo plano;
+  // se falhar, volta como estava e o professor é avisado.
+  const antes={esc:JSON.parse(JSON.stringify(x.esc||{})),nota:x.nota},doc=CRG.doc,G=CRG;
+  Object.keys(cor).forEach(h=>{x.esc[h]=Object.assign({},x.esc[h],cor[h])});
+  x.nota=Math.round(((+x.obj||0)+Object.values(cor).reduce((t,c)=>t+(+c.p||0),0))*100)/100;x.salvando=true;CRG.erroS='';
+  await pulsarOk(document.querySelector('.cor-o [data-cor="salvar"]'),'Salvo · próximo',450);
+  if(CRG!==G)return;
+  corProximo();corRender();document.getElementById('corAb')?.scrollIntoView({block:'start',behavior:'smooth'});
+  const falhou=m=>{x.esc=antes.esc;x.nota=antes.nota;x.salvando=false;if(CRG===G)corRender();toast('A correção de '+x.nome.split(' ')[0]+' não foi salva. '+m+' Toque no nome para tentar de novo.')};
+  try{const j=await ppChamar({acao:'esc.salvar',doc,linha:x.linha,cor});
+    if(!j.ok)return falhou(j.erro||'');
+    x.nota=j.nota;x.salvando=false;if(CRG===G)corRender();PCOR.em=0;
+  }catch(e){falhou('Sem conexão.')}
 }
 function avFechar(){document.querySelector('.avl-o')?.remove();document.body.style.overflow='';AV=null;render()}
 const ESCMAX=1500;
@@ -4673,6 +4682,12 @@ function abrirTurmas(btn){
 }
 document.addEventListener('keydown',e=>{if(e.key==='Escape')fecharTurmas()});
 addEventListener('scroll',()=>fecharTurmas(),{passive:true});
+/* v1.33: confirmação no próprio botão — pulsa, fica verde e mostra ✓ por um instante (item 1 dos vídeos de UX) */
+function pulsarOk(el,txt,ms){
+  if(!el)return Promise.resolve();
+  const html=el.innerHTML;el.classList.add('ok-p');el.innerHTML='<span aria-hidden="true">✓</span> '+esc(txt||'Salvo');el.setAttribute('aria-live','polite');
+  return new Promise(r=>setTimeout(()=>{if(el.isConnected){el.classList.remove('ok-p');el.innerHTML=html}r()},ms||650));
+}
 function toast(msg,undo){
   document.querySelector('.toast')?.remove();const t=document.createElement('div');t.className='toast';t.setAttribute('role','status');
   t.innerHTML=`<span>${esc(msg)}</span>`+(undo?'<button class="undo">Desfazer</button>':'');
@@ -4813,10 +4828,13 @@ document.addEventListener('click',ev=>{
   if(t.closest('#retryBtn')){LOAD='carregando';render();return carregar()}
   if(t.closest('#installBtn')){if(deferredPrompt){deferredPrompt.prompt();deferredPrompt.userChoice.finally(()=>{deferredPrompt=null})}else installHelp();return}
   if(t.closest('#topSalvar')){const b=document.getElementById('topBox'),bt=t.closest('#topSalvar'),tot=+b.dataset.toptot,k=topMarcados();
-    if(!k)return toast('Marque pelo menos o tópico 1.');const n=k>=tot?0:k;bt.disabled=true;bt.textContent='Salvando…';
-    ppChamar({acao:'top.liberar',doc:b.dataset.topdoc,n}).then(j=>{if(!j.ok){bt.disabled=false;bt.textContent='Salvar liberação';return toast(j.erro||'Não foi possível salvar.')}
-      const c=(Y().list||[]).flatMap(u=>[...(u.caps||[]),...(u.temas||[])]).find(x=>x.doc===b.dataset.topdoc);if(c){if(n===0)delete c.top;else c.top={lib:n,total:tot}}render();
-      toast(n===0?'Tudo liberado. Aparece para os alunos em 1 a 3 minutos.':`Os alunos vão ver até o tópico ${n} em 1 a 3 minutos.`)}).catch(()=>{bt.disabled=false;bt.textContent='Salvar liberação';toast('Sem conexão. Tente de novo com internet.')});return}
+    if(!k)return toast('Marque pelo menos o tópico 1.');const n=k>=tot?0:k,doc=b.dataset.topdoc;
+    // v1.33: resposta imediata — a liberação vale na tela na hora; se o robô recusar, volta como estava
+    const c=(Y().list||[]).flatMap(u=>[...(u.caps||[]),...(u.temas||[])]).find(x=>x.doc===doc),antes=c&&c.top?Object.assign({},c.top):null;
+    pulsarOk(bt,'Liberação salva',600).then(()=>{if(c){if(n===0)delete c.top;else c.top={lib:n,total:tot}}const y=scrollY;render();scrollTo(0,y);
+      toast(n===0?'Tudo liberado. Aparece para os alunos em 1 a 3 minutos.':`Os alunos vão ver até o tópico ${n} em 1 a 3 minutos.`)});
+    const volta=m=>{if(c){if(antes)c.top=antes;else delete c.top}const y=scrollY;render();scrollTo(0,y);toast('A liberação não foi salva. '+m)};
+    ppChamar({acao:'top.liberar',doc,n}).then(j=>{if(!j.ok)volta(j.erro||'Tente de novo.')}).catch(()=>volta('Sem conexão. Tente de novo com internet.'));return}
   if(t.closest('#copyBtn')){const k=key(S.cap),c=capOf(S.cap);let gain=false;if(isCopied(S.cap))delete S.copied[k];else{S.copied[k]=c.top?c.top.lib:true;gain=true}store.set('copied',S.copied);const y=scrollY;render();scrollTo(0,y);
     if(gain&&c.tema){cheer('resumo',`Aula de aprofundamento ${c.n} registrada como estudada.`);return}
     if(gain){const all=pubs(Y()).every(x=>isCopied(x.n));all&&c.u===Y().atual?cheer('unidade',`Todos os resumos da Unidade ${c.u} copiados no caderno.`):cheer('resumo',`Resumo do Capítulo ${c.n} registrado como copiado.`)}return}

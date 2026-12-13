@@ -8,6 +8,11 @@ Formato **MAIOR.MENOR.CORREÇÃO** (versionamento semântico):
 
 A versão aparece no fim da página do app e no painel do professor. O robô tem numeração própria (v15, v16…), mostrada no painel e na página de situação.
 
+## 1.33.0 · 13/12/2026
+
+- **Confirmação no botão:** salvar e enviar agora pulsam, ficam verdes e mostram "✓ Salvo" por meio segundo (correção, liberação de tópicos, dúvida, avisos, respostas, agenda, prazos, rascunhos). Sem pulso para quem reduz o movimento no celular.
+- **Resposta imediata:** na correção das questões escritas, a próxima resposta abre na hora e a nota mostra "salvando…" até o robô confirmar; na liberação de tópicos, a mudança vale na tela na hora. Se o robô falhar, volta como estava e o professor é avisado.
+
 ## 1.32.2 · 07/12/2026 (com o robô v38)
 
 - Robô v38: lê o Doc do treino mesmo quando o Google não deixa abri-lo pelo DocumentApp (Docs criados fora do editor). Se ainda assim falhar, o motivo aparece no modo professor, no lugar do cartão do treino.
