@@ -442,6 +442,10 @@ body.fora-inicio .foot-home{display:none}
 .media-spotify{width:100%;height:152px;border:0;border-radius:12px}
 .media-img{display:flex;flex-direction:column;gap:6px}
 .media-img img{max-width:100%;height:auto;border-radius:10px;display:block;margin:0 auto;border:1px solid var(--line)}
+.rv .media-img a{position:relative;display:block;overflow:hidden;border-radius:10px}
+.rv .media-img a img{transform:scale(1.05);transition:transform 1s cubic-bezier(.2,.8,.2,1)}
+.rv .media-img a::after{content:"";position:absolute;inset:0;background:var(--surface-2);transform-origin:right center;transition:transform .75s cubic-bezier(.65,0,.35,1)}
+.rv .media-img a.rev img{transform:none}.rv .media-img a.rev::after{transform:scaleX(0)}
 .media-img figcaption,.media-cap{font-size:.82rem;color:var(--muted);text-align:center;margin:6px 0 0;font-family:var(--body)}
 .media audio{width:100%}
 .media-link{display:flex;gap:12px;align-items:center;text-decoration:none;color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:10px 12px;font-family:var(--body);font-size:.92rem}
@@ -4722,6 +4726,17 @@ function toast(msg,undo){
 }
 /* v1.35: o cartão do capítulo cresce até virar a página (e volta ao cartão) — o olho não se perde.
    Usa a View Transitions API (Chrome/Android); sem ela, ou com "reduzir movimento", a troca é direta. */
+/* v1.36: imagens dos textos aparecem "abrindo como cortina" quando chegam à tela (uma vez só).
+   Sem IntersectionObserver ou com "reduzir movimento", aparecem normalmente. */
+(function(){
+  if(!('IntersectionObserver' in window)||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+  document.documentElement.classList.add('rv');
+  const io=new IntersectionObserver(es=>es.forEach(e=>{if(!e.isIntersecting)return;const im=e.target;io.unobserve(im);
+    const a=im.closest('a')||im,abre=()=>requestAnimationFrame(()=>a.classList.add('rev'));if(im.complete&&im.naturalWidth)abre();else{im.addEventListener('load',abre,{once:true});im.addEventListener('error',abre,{once:true});setTimeout(abre,4000)}}),{threshold:.2});
+  const ver=raiz=>raiz.querySelectorAll&&raiz.querySelectorAll('.media-img img').forEach(im=>{if(!im.dataset.rv){im.dataset.rv=1;io.observe(im)}});
+  new MutationObserver(ms=>ms.forEach(m=>m.addedNodes.forEach(n=>{if(n.nodeType===1)ver(n)}))).observe(document.body,{childList:true,subtree:true});
+  addEventListener('DOMContentLoaded',()=>ver(document));ver(document);
+})();
 function vtTroca(de,fazer,para){
   const reduz=matchMedia('(prefers-reduced-motion: reduce)').matches;
   if(!document.startViewTransition||reduz||!de){fazer();return}
