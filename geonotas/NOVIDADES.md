@@ -8,6 +8,19 @@ Formato **MAIOR.MENOR.CORREÇÃO** (o mesmo do GeoEstudos):
 
 A versão do app e a do robô aparecem no rodapé do GeoNotas. O robô (Google Apps Script) tem numeração própria (v1, v2…): sempre que ele muda, é preciso colar o código novo e fazer uma nova versão da implantação.
 
+## 1.16.0 · 13/12/2026 · desempenho pela rubrica e retirada de sala
+- Ficha do aluno → Nota 1: o Desempenho passa a ser avaliado por 4 critérios (Assiduidade, Participação, Responsabilidade, Convivência), cada um com 2,5 · 1,5 · 0,5, mais um ajuste fino de ±0,5 (justificar nas observações). Grava sozinho quando os 4 estão escolhidos: o total vai para a coluna DESEMPENHO e os níveis ficam na aba DESEMPENHO 4P.
+- Assiduidade vem da Chamada (faltas justificadas não contam) só quando a Chamada cobre pelo menos 80% dos dias de aula já passados; senão o app avisa "Chamada incompleta" e o nível é escolhido à mão.
+- Notas de desempenho lançadas antes da rubrica continuam valendo: a ficha oferece "Manter" ou "Avaliar pela rubrica".
+- Lançar → Nota 1: ● avaliado pela rubrica, ○ nota lançada antes; tocar no círculo abre a rubrica do aluno.
+- Chamada do dia: botão ⤴ "Retirado de sala" para aluno presente levado à coordenação. Afeta só a Convivência: 1 retirada → no máximo 1,5; 2 ou mais → 0. A Frequência ganhou a coluna Saídas.
+- Precisa do robô v14.
+
+## Robô v14 · 13/12/2026 · rubrica, retirada de sala e virada de ano
+- Ações novas desemp e desempSalvar (aba DESEMPENHO nP criada sozinha); a chamada grava "RETIRADO DE SALA" na observação do aluno.
+- Virada de ano, rodando no editor do Apps Script: prepararAno() cria as planilhas do ano seguinte (sem alunos e sem notas, fórmulas refeitas, capítulos a partir de 1, cadernos e resultados puxando os nomes da aba NOTAS 1P); depois de colar as listas, ativarNovoAno() passa o GeoNotas para elas. No fim de cada período, novoPeriodo() cria as abas do período seguinte e liga a coluna dele nos resultados. As planilhas de 2026 não são alteradas.
+- Descrição da implantação: "v14 · rubrica do desempenho, retirada de sala e virada de ano".
+
 ## 1.15.0 · 13/12/2026 · notas digitadas em azul
 - Numa coluna que a planilha calcula por fórmula, a nota digitada (ex.: aluno transferido que chegou sem nota) aparece em azul, tracejada e com ✎, em Notas e em Resultados.
 - O app não recalcula essas notas por cima: mostra o valor que você atribuiu. Robô não muda.

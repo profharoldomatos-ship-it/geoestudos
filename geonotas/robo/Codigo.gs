@@ -6,7 +6,7 @@
  * o app só grava em células de lançamento (sem fórmula) e lê os resultados.
  */
 
-const VERSAO_ROBO = 'v13'; // numeração própria do robô do GeoNotas (veja geonotas/NOVIDADES.md)
+const VERSAO_ROBO = 'v14'; // numeração própria do robô do GeoNotas (veja geonotas/NOVIDADES.md)
 
 const CONFIG = {
   ANO: 2026,
@@ -32,6 +32,16 @@ const CONFIG = {
     '92': '1K7Cg7Do-ATOTaLABcbLRsF1TAfE7aqBfaJcGy-V8dIE'
   }
 };
+
+/* Ano, período e planilhas em uso ficam guardados pelo próprio robô quando você roda
+   ativarNovoAno() ou novoPeriodo(): assim não é preciso editar CONFIG acima para isso.
+   (INICIO, FIM, HORARIO, FERIADOS e PASTAS_FORM continuam sendo editados no CONFIG.) */
+(function () {
+  try {
+    const s = PropertiesService.getScriptProperties().getProperty('cfg_ano');
+    if (s) { const c = JSON.parse(s); ['ANO', 'PERIODO', 'TURMAS'].forEach(k => { if (c[k]) CONFIG[k] = c[k]; }); }
+  } catch (e) { /* segue com o CONFIG do código */ }
+})();
 
 /* =====================================================================
    SENHA DO GEONOTAS
@@ -116,6 +126,12 @@ function doPost(e) {
       case 'chamadaSalvar':
         sessaoValida_(q.token);
         return json_({ ok: true, chamada: chamadaSalvar_(q.turma, q.data, q.itens, q.na, q.aulas) });
+      case 'desemp':
+        sessaoValida_(q.token);
+        return json_({ ok: true, lista: desempLer_(q.turma) });
+      case 'desempSalvar':
+        sessaoValida_(q.token);
+        return json_(Object.assign({ ok: true }, desempSalvar_(q.turma, q.nome, q.row, q.col, q.niveis)));
       case 'salvar':
         sessaoValida_(q.token);
         return json_({ ok: true, linha: saveCell_(q.turma, q.kind, q.row, q.col, q.value, q.nome) });
@@ -577,6 +593,7 @@ function obsDel_(turma, nome, linha) {
    DATA (dd/mm/aaaa) | ALUNO | REGISTRO (P, F, FJ) | AULAS (aulas dadas no dia) | OBSERVAÇÃO.
    Dia sem aula (todo ou parte): linha com ALUNO = "(SEM AULA)", REGISTRO = NA, AULAS = aulas não dadas, OBSERVAÇÃO = justificativa. */
 const SEM_AULA_ = '(SEM AULA)';
+const RETIRADO_ = 'RETIRADO DE SALA'; // v14: aluno presente que precisou ser levado à coordenação
 function abaChamada_(turma) {
   const ss = SpreadsheetApp.openById(CONFIG.TURMAS[turma]);
   let sh = ss.getSheetByName('CHAMADA');
@@ -601,7 +618,7 @@ function chamadaSalvar_(turma, data, itens, na, aulas) {
   const OK = { P: 1, F: 1, FJ: 1 };
   const novas = [];
   if (na && Number(na.aulas) > 0) novas.push([data, SEM_AULA_, 'NA', Number(na.aulas), String(na.obs || '').slice(0, 500)]);
-  (itens || []).forEach(x => { if (x && x.aluno && OK[x.reg]) novas.push([data, String(x.aluno).trim(), x.reg, Number(aulas) || 0, '']); });
+  (itens || []).forEach(x => { if (x && x.aluno && OK[x.reg]) novas.push([data, String(x.aluno).trim(), x.reg, Number(aulas) || 0, x.ret && x.reg === 'P' ? RETIRADO_ : '']); });
   const lock = LockService.getScriptLock(); lock.waitLock(20000);
   try {
     const sh = abaChamada_(turma), n = sh.getLastRow();
@@ -616,6 +633,257 @@ function chamadaSalvar_(turma, data, itens, na, aulas) {
   return chamadaLer_(turma);
 }
 function chave_(d) { const m = String(d).split('/'); return m.length === 3 ? m[2] + m[1] + m[0] : String(d); }
+
+
+/* ---------- v14: Desempenho pela rubrica ----------
+   Aba "DESEMPENHO nP" (uma linha por aluno): os níveis de cada critério ficam guardados
+   e o total vai para a coluna DESEMPENHO da aba NOTAS do período.
+   Assiduidade, Participação e Responsabilidade: 2,5 · 1,5 · 0,5.
+   Convivência: 2,5 · 1,5 · 0,5 · 0 (0 só com 2 ou mais retiradas de sala; 1 retirada limita a 1,5).
+   Ajuste: −0,5 · 0 · +0,5. */
+const DES_CAB_ = ['ALUNO', 'ASSIDUIDADE', 'PARTICIPAÇÃO', 'RESPONSABILIDADE', 'CONVIVÊNCIA', 'AJUSTE', 'TOTAL', 'RETIRADAS', 'FREQUÊNCIA', 'ATUALIZADO'];
+function abaDesemp_(turma) {
+  const id = CONFIG.TURMAS[turma];
+  if (!id) throw new Error('Turma não configurada: ' + turma);
+  const ss = SpreadsheetApp.openById(id), nome = 'DESEMPENHO ' + CONFIG.PERIODO + 'P';
+  let sh = ss.getSheetByName(nome);
+  if (!sh) {
+    sh = ss.insertSheet(nome);
+    sh.getRange(1, 1, 1, DES_CAB_.length).setValues([DES_CAB_]).setFontWeight('bold');
+    sh.setFrozenRows(1); sh.setColumnWidth(1, 300);
+    sh.getRange('J:J').setNumberFormat('dd/MM/yyyy HH:mm');
+  }
+  return sh;
+}
+function desempLer_(turma) {
+  const sh = abaDesemp_(turma), n = sh.getLastRow(), out = {};
+  if (n < 2) return out;
+  sh.getRange(2, 1, n - 1, DES_CAB_.length).getValues().forEach(v => {
+    const nome = String(v[0]).trim(); if (!nome) return;
+    out[nome] = { a: v[1], p: v[2], r: v[3], c: v[4], aj: Number(v[5]) || 0, t: v[6], ret: Number(v[7]) || 0, freq: v[8],
+      quando: v[9] instanceof Date ? v[9].toISOString() : String(v[9] || '') };
+  });
+  return out;
+}
+function desempSalvar_(turma, nome, row, col, n) {
+  nome = String(nome || '').trim(); n = n || {};
+  const N3 = [2.5, 1.5, 0.5], NC = [2.5, 1.5, 0.5, 0], NA = [-0.5, 0, 0.5];
+  const ok = (v, L) => L.indexOf(Number(v)) >= 0;
+  if (!nome || !ok(n.a, N3) || !ok(n.p, N3) || !ok(n.r, N3) || !ok(n.c, NC) || !ok(n.aj || 0, NA)) throw new Error('Rubrica incompleta ou inválida.');
+  const ret = Math.max(0, Number(n.ret) || 0);
+  if (ret >= 2 && Number(n.c) !== 0) throw new Error('Com 2 ou mais retiradas de sala, a Convivência é 0.');
+  if (ret === 1 && Number(n.c) > 1.5) throw new Error('Com 1 retirada de sala, a Convivência vai no máximo a 1,5.');
+  if (Number(n.c) === 0 && ret < 2) throw new Error('Convivência 0 só com 2 ou mais retiradas de sala.');
+  const total = Math.max(0, Math.min(10, Math.round((Number(n.a) + Number(n.p) + Number(n.r) + Number(n.c) + Number(n.aj || 0)) * 10) / 10));
+  const linha = [nome, Number(n.a), Number(n.p), Number(n.r), Number(n.c), Number(n.aj || 0), total, ret, n.freq == null ? '' : String(n.freq), new Date()];
+  const lock = LockService.getScriptLock(); lock.waitLock(20000);
+  try {
+    const sh = abaDesemp_(turma), k = sh.getLastRow();
+    const nomes = k < 2 ? [] : sh.getRange(2, 1, k - 1, 1).getValues().map(v => String(v[0]).trim());
+    const i = nomes.indexOf(nome);
+    if (i >= 0) sh.getRange(i + 2, 1, 1, linha.length).setValues([linha]);
+    else sh.appendRow(linha);
+  } finally { lock.releaseLock(); }
+  return { linha: saveCell_(turma, 'notas', row, col, total, nome), lista: desempLer_(turma), total: total };
+}
+
+/* =====================================================================
+   v14: VIRADA DE ANO E NOVO PERÍODO (rodar no editor do Apps Script)
+
+   1) prepararAno()   → cria "Controle [turma] | Geografia | <ano seguinte>" para cada
+      turma, a partir da planilha atual: mesmas abas, colunas e fórmulas, sem alunos e
+      sem notas. As abas do 4º período viram as do 1º; capítulos renumerados a partir de 1.
+      As planilhas atuais NÃO são alteradas. O registro (Executar → Ver registro) mostra
+      os links das planilhas novas.
+   2) Cole a lista de alunos de cada turma na coluna B (NOME) da aba NOTAS 1P da
+      planilha nova (a coluna A já está numerada). Cadernos e Resultados puxam os nomes
+      sozinhos. Ajuste no CONFIG as datas (INICIO, FIM), o HORARIO, os FERIADOS e as
+      PASTAS_FORM do novo ano.
+   3) ativarNovoAno() → o GeoNotas passa a usar as planilhas novas (1º período).
+   4) No fim de cada período: novoPeriodo() → cria NOTAS/CADERNOS do período seguinte
+      (mesmos alunos, notas em branco) e liga o período na aba de resultados.
+   ===================================================================== */
+const LINHAS_ALUNOS_ = 60; // linhas preparadas para alunos em cada aba
+
+function prepararAno() {
+  const novo = Number(CONFIG.ANO) + 1, criadas = {}, log = [];
+  Object.keys(CONFIG.TURMAS).forEach(turma => {
+    const orig = DriveApp.getFileById(CONFIG.TURMAS[turma]);
+    const nome = orig.getName().indexOf(String(CONFIG.ANO)) >= 0 ? orig.getName().replace(String(CONFIG.ANO), String(novo)) : 'Controle ' + turma + ' | Geografia | ' + novo;
+    const pastas = orig.getParents();
+    const copia = pastas.hasNext() ? orig.makeCopy(nome, pastas.next()) : orig.makeCopy(nome);
+    const ss = SpreadsheetApp.openById(copia.getId());
+    montarAno_(ss, turma);
+    criadas[turma] = copia.getId();
+    log.push(turma + ': ' + ss.getUrl());
+  });
+  PropertiesService.getScriptProperties().setProperty('prox_ano', JSON.stringify({ ANO: novo, TURMAS: criadas }));
+  Logger.log('Planilhas de ' + novo + ' criadas (as de ' + CONFIG.ANO + ' não foram alteradas):\n' + log.join('\n') +
+    '\n\nAgora cole a lista de alunos na coluna B da aba NOTAS 1P de cada uma e depois rode ativarNovoAno().');
+}
+
+function ativarNovoAno() {
+  const P = PropertiesService.getScriptProperties(), s = P.getProperty('prox_ano');
+  if (!s) throw new Error('Rode prepararAno() antes.');
+  const c = JSON.parse(s);
+  P.setProperty('cfg_ano', JSON.stringify({ ANO: c.ANO, PERIODO: 1, TURMAS: c.TURMAS }));
+  P.deleteProperty('prox_ano');
+  Logger.log('GeoNotas agora usa as planilhas de ' + c.ANO + ', 1º período. Lembre de ajustar INICIO, FIM, HORARIO, FERIADOS e PASTAS_FORM no CONFIG.');
+}
+
+/** Volta o GeoNotas para o CONFIG escrito no código (desfaz ativarNovoAno/novoPeriodo). */
+function voltarAoConfigDoCodigo() { PropertiesService.getScriptProperties().deleteProperty('cfg_ano'); Logger.log('Usando o CONFIG do código.'); }
+
+function novoPeriodo() {
+  const p = Number(CONFIG.PERIODO);
+  if (p >= 4) throw new Error('O 4º período é o último. Para o ano seguinte use prepararAno().');
+  Object.keys(CONFIG.TURMAS).forEach(turma => {
+    const ss = SpreadsheetApp.openById(CONFIG.TURMAS[turma]);
+    const nA = ss.getSheetByName('NOTAS ' + p + 'P'), cA = ss.getSheetByName('CADERNOS ' + p + 'P');
+    if (!nA) throw new Error('Turma ' + turma + ': não achei a aba NOTAS ' + p + 'P.');
+    if (ss.getSheetByName('NOTAS ' + (p + 1) + 'P')) throw new Error('Turma ' + turma + ': a aba NOTAS ' + (p + 1) + 'P já existe.');
+    const nomesNotas = nA.getRange(1, 1, nA.getLastRow(), 2).getDisplayValues();
+    const nB = nA.copyTo(ss).setName('NOTAS ' + (p + 1) + 'P');
+    let cB = null;
+    if (cA) cB = cA.copyTo(ss).setName('CADERNOS ' + (p + 1) + 'P');
+    const capIni = ultimoCap_(nA) + 1;
+    limparNotas_(nB, cB, capIni, nomesNotas);
+    if (cB) limparCadernos_(cB, nB, capIni);
+    ligarResultado_(ss, nB, p + 1);
+  });
+  const P = PropertiesService.getScriptProperties(), c = JSON.parse(P.getProperty('cfg_ano') || '{}');
+  P.setProperty('cfg_ano', JSON.stringify({ ANO: c.ANO || CONFIG.ANO, PERIODO: p + 1, TURMAS: c.TURMAS || CONFIG.TURMAS }));
+  Logger.log('Criado o ' + (p + 1) + 'º período em todas as turmas. Ajuste INICIO, FIM e PASTAS_FORM no CONFIG.');
+}
+
+/* --- peças da virada --- */
+function primeiraLinha_(sh) {
+  const rg = sh.getRange(1, 1, Math.min(sh.getLastRow(), 15), 2), v = rg.getValues(), f = rg.getFormulas();
+  for (let r = 0; r < v.length; r++) {
+    if (v[r][0] !== '' && !isNaN(Number(v[r][0])) && Number(v[r][0]) >= 1) return r + 1;
+    if (/^=IF\(/i.test(f[r][0])) return r + 1;   // numeração por fórmula (lista ainda vazia)
+  }
+  throw new Error('Aba ' + sh.getName() + ': não achei a primeira linha de alunos.');
+}
+function linhaModelo_(sh, ini) {
+  // linha de aluno com mais fórmulas (alunos de avaliação diferenciada ficam sem fórmula)
+  const n = Math.min(LINHAS_ALUNOS_, sh.getLastRow() - ini + 1), lc = sh.getLastColumn();
+  const f = sh.getRange(ini, 1, n, lc).getFormulasR1C1();
+  let melhor = 0, mx = -1;
+  f.forEach((row, i) => { const k = row.filter(x => x).length; if (k > mx) { mx = k; melhor = i; } });
+  return f[melhor];
+}
+function ultimoCap_(sh) {
+  const ini = primeiraLinha_(sh), h = sh.getRange(1, 1, ini - 1, sh.getLastColumn()).getDisplayValues();
+  let mx = 0; h.forEach(r => r.forEach(t => { const m = String(t).match(/\bC(?:AP\.?)?\s*(\d+)/i); if (m) mx = Math.max(mx, Number(m[1])); }));
+  return mx;
+}
+function colPorCabecalho_(sh, re) {
+  const ini = primeiraLinha_(sh), h = sh.getRange(1, 1, ini - 1, sh.getLastColumn()).getDisplayValues();
+  let col = 0; h.forEach(r => r.forEach((t, c) => { if (re.test(String(t).trim())) col = c + 1; }));
+  return col;
+}
+/* refaz as linhas de alunos: fórmulas da linha-modelo, demais células em branco */
+function refazerLinhas_(sh, ini, nomes) {
+  const lc = sh.getLastColumn(), mod = linhaModelo_(sh, ini), n = LINHAS_ALUNOS_;
+  if (sh.getMaxRows() < ini + n) sh.insertRowsAfter(sh.getMaxRows(), ini + n - sh.getMaxRows());
+  const corpo = sh.getRange(ini, 3, n, lc - 2);
+  corpo.clearContent();
+  for (let c = 3; c <= lc; c++) {
+    const f = mod[c - 1];
+    if (f) sh.getRange(ini, c, n, 1).setFormulasR1C1(Array.from({ length: n }, () => [f]));
+  }
+  sh.getRange(ini, 1, n, 1).setValues(Array.from({ length: n }, (_, i) => [i + 1]));
+  sh.getRange(ini, 2, n, 1).setValues(Array.from({ length: n }, (_, i) => [nomes ? (nomes[i] || '') : '']));
+}
+function renumerarCaps_(sh, ini, capIni) {
+  const lc = sh.getLastColumn(), rg = sh.getRange(1, 1, ini - 1, lc), v = rg.getValues();
+  const ordem = []; v.forEach(r => r.forEach(t => { const m = String(t).match(/\bC(?:AP\.?)?\s*(\d+)/i); if (m && ordem.indexOf(Number(m[1])) < 0) ordem.push(Number(m[1])); }));
+  ordem.sort((a, b) => a - b);
+  const mapa = {}; ordem.forEach((c, i) => mapa[c] = capIni + i);
+  const ult = v.length - 1; // linha de rótulos logo acima dos alunos
+  const novo = v.map((r, i) => r.map((t, c) => {
+    if (t instanceof Date) return '';                    // datas dos vistos ficam para preencher
+    if (typeof t !== 'string') return t;
+    let x = t.replace(/\b(C(?:AP\.?)?\s*)(\d+)/gi, (m0, a, n) => mapa[n] != null ? a + mapa[n] : m0);
+    // "NOTA 13" só é nota de capítulo quando vem logo depois de "ATIV. C13" (não mexe em NOTA 1, 2, 3 dos blocos)
+    if (i === ult && c > 0 && /\bC(?:AP\.?)?\s*\d+/i.test(String(r[c - 1])))
+      x = x.replace(/^(NOTA\s+)(\d+)$/i, (m0, a, n) => mapa[n] != null ? a + mapa[n] : m0);
+    return x;
+  }));
+  // só reescreve células sem fórmula (cabeçalhos mesclados mantêm o valor na 1ª célula)
+  const f = rg.getFormulas();
+  novo.forEach((r, i) => r.forEach((t, c) => { if (!f[i][c] && t !== v[i][c]) sh.getRange(i + 1, c + 1).setValue(t); }));
+}
+function limparNotas_(nB, cB, capIni, nomesAnt) {
+  const ini = primeiraLinha_(nB);
+  let nomes = null;
+  if (nomesAnt) { // novo período: mesmos alunos, na mesma ordem
+    const i0 = nomesAnt.findIndex(r => r[0] !== '' && !isNaN(Number(r[0])) && Number(r[0]) >= 1 && String(r[1]).trim());
+    nomes = []; for (let i = i0; i < nomesAnt.length && String(nomesAnt[i][1]).trim(); i++) nomes.push(String(nomesAnt[i][1]).trim());
+  }
+  refazerLinhas_(nB, ini, nomes);
+  renumerarCaps_(nB, ini, capIni);
+  // Caderno: buscar pelo NOME na aba de cadernos (não pela linha) para nunca desalinhar
+  if (cB) {
+    const colCad = colPorCabecalho_(nB, /^CADERNO$/i), colNotaCad = colPorCabecalho_(cB, /^NOTA/i);
+    if (colCad && colNotaCad) {
+      const L = cB.getRange(1, colNotaCad).getA1Notation().replace(/\d+/g, ''), nm = cB.getName();
+      nB.getRange(ini, colCad, LINHAS_ALUNOS_, 1).setFormulas(Array.from({ length: LINHAS_ALUNOS_ }, (_, i) =>
+        ['=IFERROR(VLOOKUP(B' + (ini + i) + ",'" + nm + "'!B:" + L + ',' + (colNotaCad - 1) + ',0),"")']));
+    }
+  }
+}
+function limparCadernos_(cB, nB, capIni) {
+  const ini = primeiraLinha_(cB), iniN = primeiraLinha_(nB);
+  refazerLinhas_(cB, ini, null);
+  renumerarCaps_(cB, ini, capIni);
+  // nomes e números vêm da aba de notas do mesmo período
+  cB.getRange(ini, 1, LINHAS_ALUNOS_, 2).setFormulas(Array.from({ length: LINHAS_ALUNOS_ }, (_, i) =>
+    ["=IF('" + nB.getName() + "'!B" + (iniN + i) + '="","",' + (i + 1) + ')', "=IF('" + nB.getName() + "'!B" + (iniN + i) + '="","",\'' + nB.getName() + "'!B" + (iniN + i) + ')']));
+}
+function ligarResultado_(ss, nB, per) {
+  const rs = ss.getSheets().filter(s => /^RESULT/i.test(s.getName()))[0];
+  if (!rs) return;
+  const colFin = colPorCabecalho_(nB, /^FINAL\b/i);
+  if (!colFin) throw new Error(ss.getName() + ': não achei a coluna FINAL na aba ' + nB.getName());
+  const L = nB.getRange(1, colFin).getA1Notation().replace(/\d+/g, ''), ini = primeiraLinha_(rs);
+  const cab = rs.getRange(ini - 1, 1, 1, rs.getLastColumn()).getDisplayValues()[0];
+  const colP = cab.findIndex(t => new RegExp('^\\s*' + per + '\\s*º?\\s*PER', 'i').test(t)) + 1;
+  if (!colP) throw new Error(ss.getName() + ': não achei a coluna ' + per + ' PERÍODO no resultado.');
+  rs.getRange(ini, colP, LINHAS_ALUNOS_, 1).setFormulas(Array.from({ length: LINHAS_ALUNOS_ }, (_, i) =>
+    ['=IFERROR(VLOOKUP(B' + (ini + i) + ",'" + nB.getName() + "'!B:" + L + ',' + (colFin - 1) + ',0),"")']));
+}
+function montarAno_(ss, turma) {
+  const sheets = ss.getSheets(), nome = s => s.getName();
+  const n4 = sheets.filter(s => /^NOTAS \dP$/i.test(nome(s))).sort((a, b) => nome(b).localeCompare(nome(a)))[0];
+  const c4 = sheets.filter(s => /^CADERNOS \dP$/i.test(nome(s))).sort((a, b) => nome(b).localeCompare(nome(a)))[0];
+  const rs = sheets.filter(s => /^RESULT/i.test(nome(s)))[0];
+  if (!n4 || !rs) throw new Error(ss.getName() + ': faltam as abas de notas ou de resultado.');
+  // fica só o que serve de modelo; chamada, observações e desempenho são recriados pelo robô
+  sheets.forEach(s => { if (s !== n4 && s !== c4 && s !== rs) ss.deleteSheet(s); });
+  n4.setName('NOTAS 1P'); if (c4) c4.setName('CADERNOS 1P');
+  limparNotas_(n4, c4, 1, null);
+  if (c4) limparCadernos_(c4, n4, 1);
+  // resultado: nomes da aba NOTAS 1P; períodos 2 a 4 ligados por novoPeriodo()
+  const ini = primeiraLinha_(rs), iniN = primeiraLinha_(n4), lc = rs.getLastColumn();
+  const cab = rs.getRange(ini - 1, 1, 1, lc).getDisplayValues()[0];
+  const col = re => cab.findIndex(t => re.test(String(t).trim())) + 1;
+  const cP = [1, 2, 3, 4].map(p => col(new RegExp('^' + p + '\\s*º?\\s*PER', 'i'))), cS = col(/^SOMA/i), c28 = col(/PARA\s*28/i), cM = col(/M[ÉE]DIA FINAL/i);
+  if (rs.getMaxRows() < ini + LINHAS_ALUNOS_) rs.insertRowsAfter(rs.getMaxRows(), ini + LINHAS_ALUNOS_ - rs.getMaxRows());
+  rs.getRange(ini, 1, LINHAS_ALUNOS_, lc).clearContent();
+  const N = "'" + n4.getName() + "'!";
+  rs.getRange(ini, 1, LINHAS_ALUNOS_, 2).setFormulas(Array.from({ length: LINHAS_ALUNOS_ }, (_, i) =>
+    ['=IF(' + N + 'B' + (iniN + i) + '="","",' + (i + 1) + ')', '=IF(' + N + 'B' + (iniN + i) + '="","",' + N + 'B' + (iniN + i) + ')']));
+  const A = c => rs.getRange(1, c).getA1Notation().replace(/\d+/g, '');
+  const faixa = r => A(cP[0]) + r + ':' + A(cP[3]) + r;
+  const f = (c, fn) => { if (c) rs.getRange(ini, c, LINHAS_ALUNOS_, 1).setFormulas(Array.from({ length: LINHAS_ALUNOS_ }, (_, i) => [fn(ini + i)])); };
+  f(cS, r => '=IF(B' + r + '="","",SUM(' + faixa(r) + '))');
+  f(c28, r => '=IF(B' + r + '="","",28-' + A(cS) + r + ')');
+  f(cM, r => '=IF(B' + r + '="","",IFERROR(AVERAGE(' + faixa(r) + '),""))');
+  ligarResultado_(ss, n4, 1);
+  if (rs.getName() !== 'RESULT. FINAIS ' + turma) rs.setName('RESULT. FINAIS ' + turma);
+}
 
 /* ---------- leitura genérica, guiada pelos cabeçalhos ---------- */
 
