@@ -230,7 +230,7 @@ body.m-escuro:is(.my7,.my8,.my9) .tab{color:color-mix(in srgb,var(--mc) 45%,#fff
 .r-h b,.r-h2 b{background:none}
 h2.r-h{letter-spacing:0} h3.r-h2{letter-spacing:0}
 /* Alvos de toque com no mínimo 36px (acessibilidade) */
-.link,.copy,.privmini,.qact,#tipOk,.cel .link,.duv summary,.fold>summary{min-height:36px}
+.link,.copy,.privmini,.qact,#tipOk,.cel .link,.duv summary,.fold>summary{min-height:44px}
 .link{display:inline-flex;align-items:center}
 #tipOk{padding:0 8px}
 .ann{border-radius:3px;cursor:pointer;-webkit-box-decoration-break:clone;box-decoration-break:clone}
@@ -543,7 +543,7 @@ body.m-claro,body.m-sepia{--ok:#1F7A45;--ok-soft:#E3F3E8;--bad:#A61E5C;--bad-sof
 .qz-fb b{font-size:1rem} .qz-fb.ok b{color:var(--ok)} .qz-fb.bad b{color:var(--bad)}
 .qz-fb p{margin:0;font-size:.95rem}
 .qz-fb:focus{outline:none}
-.qz-rever{align-self:flex-start;color:var(--pen);font-weight:700;font-size:.92rem;padding:6px 0;min-height:36px;text-decoration:underline;text-underline-offset:3px}
+.qz-rever{align-self:flex-start;color:var(--pen);font-weight:700;font-size:.92rem;padding:6px 0;min-height:44px;text-decoration:underline;text-underline-offset:3px}
 .qz-next{background:var(--year);color:#fff;border-radius:14px;padding:12px 18px;font-weight:700;min-height:48px;margin-top:auto}
 .qz-end{text-align:center;display:flex;flex-direction:column;gap:10px;align-items:center;padding-top:8px}
 .qz-score{font-family:var(--display);font-size:2.6rem;font-weight:700;color:var(--year);line-height:1}
@@ -777,7 +777,7 @@ body.m-claro{--alerta-soft:#FBECEC;--alerta-ink:#8E1F1F} body.m-sepia{--alerta-s
 .avp-nav .btn{flex:1;min-height:46px}
 .ttsdica{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(140px + env(safe-area-inset-bottom,0px));z-index:26;width:min(calc(100% - 32px),420px);background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:14px;padding:10px 12px;font-size:.84rem;line-height:1.45;box-shadow:0 8px 22px rgba(0,0,0,.18);display:flex;gap:10px;align-items:flex-start;animation:dicaIn .25s ease-out}
 .ttsdica b{color:#1D3F8F}[data-theme="dark"] .ttsdica b{color:#9DB6F0}
-.ttsdica button{flex:none;font-weight:700;color:#1D3F8F;padding:4px 6px;min-height:36px}[data-theme="dark"] .ttsdica button{color:#9DB6F0}
+.ttsdica button{flex:none;font-weight:700;color:#1D3F8F;padding:4px 6px;min-height:44px}[data-theme="dark"] .ttsdica button{color:#9DB6F0}
 .ttsdica.sai{opacity:0;transition:opacity .3s}
 @keyframes dicaIn{from{opacity:0;transform:translate(-50%,8px)}to{opacity:1;transform:translate(-50%,0)}}
 @media (prefers-reduced-motion:reduce){.ttsdica{animation:none}}
@@ -805,7 +805,7 @@ body.m-claro{--alerta-soft:#FBECEC;--alerta-ink:#8E1F1F} body.m-sepia{--alerta-s
 .buscares{display:flex;flex-direction:column;gap:8px}
 .buscares:empty{display:none}
 .bres{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:10px 12px;display:flex;flex-direction:column;gap:6px}
-.bhit{text-align:left;font-size:.9rem;line-height:1.45;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:8px 10px;min-height:36px}
+.bhit{text-align:left;font-size:.9rem;line-height:1.45;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:8px 10px;min-height:44px}
 .bhit mark,.achado mark{background:var(--hl);color:#1E2430;border-radius:3px;padding:0 2px}
 .achado{background:color-mix(in srgb,var(--hl) 50%,transparent);border-radius:6px;box-shadow:0 0 0 4px color-mix(in srgb,var(--hl) 50%,transparent);transition:background 1s}
 /* Sobre o app */
@@ -1214,6 +1214,25 @@ body.m-escuro .not-al .g{color:#9FDDB1}body.m-escuro .not-al .r{color:#F5A59C}
 .btn.ok-p,button.ok-p{background:#2F7A4E!important;border-color:#2F7A4E!important;color:#fff!important;opacity:1!important}
 @media (prefers-reduced-motion:no-preference){.ok-p{animation:okp .45s cubic-bezier(.2,1.4,.4,1)}@keyframes okp{0%{transform:scale(1)}35%{transform:scale(1.06)}100%{transform:scale(1)}}}
 .cor-sv{color:var(--muted);font-size:.82rem;font-weight:600}
+/* v1.34 · alvos de toque (Lei de Fitts): tudo que se toca tem pelo menos 44 px; o desenho continua o mesmo */
+.tool,.back,.foco-btn,.qact,.link,.ev-go,.ev-res,.btn{min-height:44px}
+.back{padding:0 4px 0 0}
+.icon-btn{width:44px;height:44px}
+.grid7 .day{min-height:44px;aspect-ratio:auto}
+.tool{min-width:44px;justify-content:center}
+.tip button{min-height:44px;padding:0 6px;margin:-6px -6px -6px auto}
+.brand{min-height:44px}
+a.link,button.link{min-height:44px;display:inline-flex;align-items:center}
+.btn.ev-go,.btn.ev-res,.btn.act-go{min-height:44px}
+.pb-b button,.pe-b a,.pf-chips a,.top-prof>summary{min-height:44px;display:inline-flex;align-items:center}
+.top-i{min-height:44px;align-items:center}
+.qact{font-size:.8rem;padding:4px 10px;border-radius:8px}
+.avl-dots button{height:28px;background:none!important;position:relative}
+.avl-dots button::before{content:"";position:absolute;left:0;right:0;top:9px;height:10px;border-radius:5px;background:var(--line)}
+.avl-dots button.feito::before{background:color-mix(in srgb,var(--year) 55%,var(--line))}
+.avl-dots button.cur{outline:none}.avl-dots button.cur::before{background:var(--year);box-shadow:0 0 0 2px var(--bg),0 0 0 4px color-mix(in srgb,var(--year) 35%,transparent)}.avl-dots button:focus-visible{outline:2px solid var(--year)}
+/* v1.34 · cores (regra 60/30/10): o amarelo fica só para as marcações do aluno; o negrito do texto deixa de parecer marca-texto */
+.resumo b{background:none;color:var(--ink);font-weight:800}
 .gl{display:flex;flex-direction:column;gap:10px}.gi{border:1px solid var(--line);border-radius:12px;background:var(--surface);padding:10px 12px;display:flex;flex-direction:column;gap:6px}
 .gi .h{display:flex;justify-content:space-between;align-items:center;font-weight:700}.gi .s{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;color:#fff;font-size:.85rem}.gi .s.ok{background:var(--ok)}.gi .s.no{background:var(--bad)}
 .gi .gr{font-size:.95rem;padding:6px 8px;border-radius:8px;border:1px solid var(--line)}.gi .gr.ok{border-color:var(--ok);background:var(--ok-soft);font-weight:700}.gi .gr.no{border-color:var(--bad);background:var(--bad-soft)}
@@ -2734,7 +2753,7 @@ function vGuia(){
 /* Conteúdo Geográfico do Dia: postado pelo professor na planilha de Configurações (aba Conteúdo do Dia) */
 const DIA_IC='<svg viewBox="0 0 100 100" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round"><g transform="rotate(-20 50 50)"><circle cx="50" cy="50" r="34"/><ellipse cx="50" cy="50" rx="14" ry="34"/><path d="M50 16v68M16 50h68"/></g></svg>';
 /* Versão do app: MAIOR.MENOR.CORREÇÃO. Atualize junto com o histórico em NOVIDADES.md */
-const APP_VERSAO='1.33.0',APP_DATA='2026-12-13';
+const APP_VERSAO='1.34.0',APP_DATA='2026-12-13';
 const versaoTexto=()=>'GeoEstudos · Versão '+APP_VERSAO+' · atualizado em '+APP_DATA.split('-').reverse().join('/');
 const diaLista=()=>(DATA&&DATA.dia)||[];
 const DIA_DECO='<svg class="dia-deco" viewBox="0 0 100 100" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><g transform="rotate(-20 50 50)"><circle cx="50" cy="50" r="38"/><ellipse cx="50" cy="50" rx="15" ry="38"/><ellipse cx="50" cy="50" rx="29" ry="38"/><path d="M50 12v76M12 50h76M17.5 31h65M17.5 69h65"/></g></svg>';

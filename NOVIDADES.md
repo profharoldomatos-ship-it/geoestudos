@@ -8,6 +8,11 @@ Formato **MAIOR.MENOR.CORREÇÃO** (versionamento semântico):
 
 A versão aparece no fim da página do app e no painel do professor. O robô tem numeração própria (v15, v16…), mostrada no painel e na página de situação.
 
+## 1.34.0 · 13/12/2026
+
+- **Alvos de toque:** tudo o que se toca tem pelo menos 44 px (ferramentas de leitura, "‹ Resumos", "Tela inteira", "Entendi", setas e dias do calendário, botões da agenda, links do modo professor). As barrinhas do treino e da atividade ganharam área de toque maior, com o mesmo desenho.
+- **Cores:** o negrito dos textos deixou de ter o traço amarelo de marca-texto; o amarelo fica só para as marcações do aluno e os avisos.
+
 ## 1.33.0 · 13/12/2026
 
 - **Confirmação no botão:** salvar e enviar agora pulsam, ficam verdes e mostram "✓ Salvo" por meio segundo (correção, liberação de tópicos, dúvida, avisos, respostas, agenda, prazos, rascunhos). Sem pulso para quem reduz o movimento no celular.
