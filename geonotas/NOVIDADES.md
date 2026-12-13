@@ -8,6 +8,9 @@ Formato **MAIOR.MENOR.CORREÇÃO** (o mesmo do GeoEstudos):
 
 A versão do app e a do robô aparecem no rodapé do GeoNotas. O robô (Google Apps Script) tem numeração própria (v1, v2…): sempre que ele muda, é preciso colar o código novo e fazer uma nova versão da implantação.
 
+## 1.16.2 · 13/12/2026 · Um por vez sem a rubrica
+- No modo Um por vez, o Desempenho ficava em "Carregando a rubrica" (a rubrica só era ligada na ficha do aluno). Agora esse modo mostra a nota de desempenho como antes; a rubrica fica na ficha do aluno (Notas → Por aluno, ou o círculo em Lançar → Nota 1).
+
 ## 1.16.1 · 13/12/2026 · rubrica não fica mais presa em "Carregando"
 - Se o robô ou a montagem da rubrica dá erro, a ficha mostra a mensagem e um botão "Tentar de novo", em vez de ficar em "Carregando a rubrica" para sempre.
 - A rubrica abre sem esperar a Chamada; a Assiduidade aparece quando a Chamada termina de carregar. Robô não muda.

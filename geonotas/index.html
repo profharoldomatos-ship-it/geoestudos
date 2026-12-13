@@ -1212,7 +1212,7 @@ function fieldsHtml(d,row){
     const linhas=itens.filter(c=>!pula[c.c]).map(c=>{
       const u=par[c.c];
       if(u)return '<div class="field"><span class="lb">'+esc(rotulo(u.nome))+'</span><span class="ctl par">'+u.cols.map(x=>control(row,x)).join('')+'</span></div>';
-      if(b.id==='n1'&&ehDesemp(c)){let h;try{h=rubHtml(row,c)}catch(e){h='<div class="rub-nt warn">Erro ao montar a rubrica: '+esc(e.message||String(e))+'</div>'}return '<div class="rub" id="rub" data-r="'+row.r+'">'+h+'</div>'}
+      if(b.id==='n1'&&ehDesemp(c)&&!S.priv){let h;try{h=rubHtml(row,c)}catch(e){h='<div class="rub-nt warn">Erro ao montar a rubrica: '+esc(e.message||String(e))+'</div>'}return '<div class="rub" id="rub" data-r="'+row.r+'">'+h+'</div>'}
       return '<div class="field"><span class="lb">'+esc(rotulo(c.parts.length>2?c.parts[c.parts.length-2]+' · '+c.leaf:c.leaf))+'</span>'+control(row,c)+'</div>';
     });
     return '<div class="bl-head"><span class="grp">'+esc(b.nome)+'</span>'+(b.res&&b.res.calc?valBadge(row,b.res,' forte',neutro):'')+'</div><div class="list">'+linhas.join('')+'</div>';
@@ -1277,7 +1277,7 @@ function setPriv(on){
 /* ===== Importação das notas dos Google Formulários =====
    Vale só o PRIMEIRO envio de cada aluno; nota = pontos ÷ total × 10. */
 const IMP={};
-const APP_VERSAO='1.16.1',APP_DATA='2026-12-13';
+const APP_VERSAO='1.16.2',APP_DATA='2026-12-13';
 function impFechar(){$('#imp').classList.remove('open')}
 async function abrirImport(){
   $('#imp').classList.add('open');$('#impTit').textContent='Importar dos formulários';$('#impSub').textContent='Turma '+S.turma+' · escolha a atividade';
