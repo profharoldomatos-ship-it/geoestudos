@@ -1212,7 +1212,7 @@ function fieldsHtml(d,row){
     const linhas=itens.filter(c=>!pula[c.c]).map(c=>{
       const u=par[c.c];
       if(u)return '<div class="field"><span class="lb">'+esc(rotulo(u.nome))+'</span><span class="ctl par">'+u.cols.map(x=>control(row,x)).join('')+'</span></div>';
-      if(b.id==='n1'&&ehDesemp(c))return '<div class="rub" id="rub" data-r="'+row.r+'">'+rubHtml(row,c)+'</div>';
+      if(b.id==='n1'&&ehDesemp(c)){let h;try{h=rubHtml(row,c)}catch(e){h='<div class="rub-nt warn">Erro ao montar a rubrica: '+esc(e.message||String(e))+'</div>'}return '<div class="rub" id="rub" data-r="'+row.r+'">'+h+'</div>'}
       return '<div class="field"><span class="lb">'+esc(rotulo(c.parts.length>2?c.parts[c.parts.length-2]+' · '+c.leaf:c.leaf))+'</span>'+control(row,c)+'</div>';
     });
     return '<div class="bl-head"><span class="grp">'+esc(b.nome)+'</span>'+(b.res&&b.res.calc?valBadge(row,b.res,' forte',neutro):'')+'</div><div class="list">'+linhas.join('')+'</div>';
@@ -1277,7 +1277,7 @@ function setPriv(on){
 /* ===== Importação das notas dos Google Formulários =====
    Vale só o PRIMEIRO envio de cada aluno; nota = pontos ÷ total × 10. */
 const IMP={};
-const APP_VERSAO='1.16.0',APP_DATA='2026-12-13';
+const APP_VERSAO='1.16.1',APP_DATA='2026-12-13';
 function impFechar(){$('#imp').classList.remove('open')}
 async function abrirImport(){
   $('#imp').classList.add('open');$('#impTit').textContent='Importar dos formulários';$('#impSub').textContent='Turma '+S.turma+' · escolha a atividade';
@@ -1384,14 +1384,18 @@ const RUB_C=[
   {k:'r',nome:'Responsabilidade',sub:'material e prazos',ops:[[2.5,'sempre'],[1.5,'às vezes'],[0.5,'raramente']]},
   {k:'c',nome:'Convivência',ops:[[2.5,'respeita e colabora'],[1.5,'chamadas ocasionais'],[0.5,'atrapalha a aula'],[0,'2+ retiradas de sala']]}
 ];
-const DES={},DES_P={},RUB={};
+const DES={},DES_P={},DES_ERR={},RUB={};
 const ehDesemp=c=>c&&!c.calc&&/DESEMPENHO/i.test(c.leaf);
 const nrm=t=>String(t||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/\s+/g,' ').trim().toUpperCase();
 const vf=n=>(Math.round(n*10)/10).toFixed(1).replace('.',',');
 function desLoad(turma,forca){
   if(DES[turma]&&!forca)return Promise.resolve(DES[turma]);
   if(DES_P[turma])return DES_P[turma];
-  return DES_P[turma]=api('desemp',{turma}).then(j=>{DES[turma]=j.lista||{};return DES[turma]}).finally(()=>{delete DES_P[turma]});
+  const lim=new Promise((_,rej)=>setTimeout(()=>rej(new Error('O robô não respondeu em 30 s.')),30000));
+  return DES_P[turma]=Promise.race([api('desemp',{turma}),lim]).then(j=>{
+      if(!j||typeof j.lista!=='object')throw new Error('Resposta inesperada do robô (sem a lista da rubrica).');
+      DES[turma]=j.lista;delete DES_ERR[turma];return DES[turma]})
+    .catch(e=>{DES_ERR[turma]=e.message||String(e);throw e}).finally(()=>{delete DES_P[turma]});
 }
 function chLoad(turma){
   const t=S.data[turma]=S.data[turma]||{};
@@ -1413,7 +1417,8 @@ function rubEstado(row){
 function rubHtml(row,col){
   const v=row.cells[col.c].v,tem=num(v)!=null,des=DES[S.turma];
   const cab=t=>'<div class="rub-h"><span>Desempenho</span>'+t+'</div>';
-  if(!des)return cab(valBadge(row,col,' forte'))+'<div class="hint">Carregando a rubrica…</div>';
+  if(!des){const er=DES_ERR[S.turma];
+    return cab(valBadge(row,col,' forte'))+(er?'<div class="rub-nt warn">Não consegui abrir a rubrica: '+esc(er)+'</div><button class="rub-link" data-rub="tentar">Tentar de novo</button>':'<div class="hint">Carregando a rubrica…</div>')}
   const salvo=des[row.nome],st=rubEstado(row),mk='geonotas.manter.'+S.turma+'|'+row.nome;
   if(!salvo&&tem&&!st.avaliar){
     const manteve=localStorage.getItem(mk)==='1';
@@ -1430,7 +1435,7 @@ function rubHtml(row,col){
   const pronto=['a','p','r','c'].every(k=>st[k]!=null);
   const soma=pronto?st.a+st.p+st.r+st.c:null,tot=pronto?Math.max(0,Math.min(10,soma+(st.aj||0))):null;
   const nota=k=>{
-    if(k==='a'){if(!f)return '<div class="rub-nt">Lendo a Chamada…</div>';
+    if(k==='a'){if(!f){const ce=(S.data[S.turma]||{}).chErro;return ce?'<div class="rub-nt warn">Não consegui ler a Chamada ('+esc(ce)+'): escolha o nível pelo seu acompanhamento.</div>':'<div class="rub-nt">Lendo a Chamada…</div>'}
       if(!f.ok)return '<div class="rub-nt warn">Chamada incompleta ('+f.feitos+' de '+f.passados+' dias registrados): escolha o nível pelo seu acompanhamento.</div>';
       return '<div class="rub-nt">'+(st.auto?'Preenchido pela Chamada (faltas justificadas não contam). Toque para ajustar.':'Chamada: '+f.pct+'% de presença (faltas justificadas não contam).')+'</div>'}
     if(k==='c'&&ret)return '<div class="rub-nt warn">'+(ret>=2?ret+' retiradas de sala no período: Convivência 0.':'1 retirada de sala no período: no máximo 1,5.')+'</div>';
@@ -1450,23 +1455,24 @@ function rubHtml(row,col){
     RUB_C.map(crit).join('')+aj+'<div class="rub-sum">'+conta+'</div>'+(stt?'<div class="rub-st">'+stt+'</div>':'');
 }
 function rubPinta(row){
-  const box=$('#rub');if(!box||+box.dataset.r!==row.r)return;
+  const box=$('#rub');if(!box||+box.dataset.r!==+row.r)return;
   const d=cur(),col=d&&d.columns.find(ehDesemp);if(!col)return;
-  box.innerHTML=rubHtml(row,col);rubBotoes(row,col);
+  try{box.innerHTML=rubHtml(row,col);rubBotoes(row,col)}
+  catch(e){box.innerHTML='<div class="rub-h"><span>Desempenho</span></div><div class="rub-nt warn">Erro ao montar a rubrica: '+esc(e.message||String(e))+'</div>';console.error(e)}
 }
 function rubBind(row){
   const box=$('#rub');if(!box)return;
   const d=cur(),col=d.columns.find(ehDesemp),turma=S.turma;
   rubBotoes(row,col);
-  const pend=[];
-  if(!DES[turma])pend.push(desLoad(turma));
-  if(!(S.data[turma]||{}).chamada)pend.push(chLoad(turma));
-  if(pend.length)Promise.all(pend).then(()=>{if(S.turma===turma)rubPinta(row)},e=>{const b=$('#rub');if(b)b.insertAdjacentHTML('beforeend','<div class="rub-nt warn">'+esc(e.message)+(String(S.cfg.robo||'')<'v14'&&String(S.cfg.robo||'').length<=3?' A rubrica precisa do robô v14: cole o código novo e faça uma nova versão da implantação.':'')+'</div>')});
+  const pinta=()=>{if(S.turma===turma)rubPinta(row)};
+  if(!DES[turma]&&!DES_ERR[turma])desLoad(turma).then(pinta,pinta);
+  if(!(S.data[turma]||{}).chamada)chLoad(turma).then(pinta,e=>{const t=S.data[turma]=S.data[turma]||{};t.chErro=e.message;pinta()});
 }
 function rubBotoes(row,col){
   const box=$('#rub');if(!box)return;
   box.querySelectorAll('[data-rub]').forEach(b=>b.addEventListener('click',()=>{
     const st=rubEstado(row),mk='geonotas.manter.'+S.turma+'|'+row.nome;
+    if(b.dataset.rub==='tentar'){delete DES_ERR[S.turma];rubPinta(row);desLoad(S.turma).then(()=>rubPinta(row),()=>rubPinta(row));return}
     if(b.dataset.rub==='manter'){try{localStorage.setItem(mk,'1')}catch(e){};toast('Nota mantida.')}
     else st.avaliar=true;
     rubPinta(row);

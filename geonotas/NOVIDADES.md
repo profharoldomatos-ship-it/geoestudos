@@ -8,6 +8,10 @@ Formato **MAIOR.MENOR.CORREÇÃO** (o mesmo do GeoEstudos):
 
 A versão do app e a do robô aparecem no rodapé do GeoNotas. O robô (Google Apps Script) tem numeração própria (v1, v2…): sempre que ele muda, é preciso colar o código novo e fazer uma nova versão da implantação.
 
+## 1.16.1 · 13/12/2026 · rubrica não fica mais presa em "Carregando"
+- Se o robô ou a montagem da rubrica dá erro, a ficha mostra a mensagem e um botão "Tentar de novo", em vez de ficar em "Carregando a rubrica" para sempre.
+- A rubrica abre sem esperar a Chamada; a Assiduidade aparece quando a Chamada termina de carregar. Robô não muda.
+
 ## 1.16.0 · 13/12/2026 · desempenho pela rubrica e retirada de sala
 - Ficha do aluno → Nota 1: o Desempenho passa a ser avaliado por 4 critérios (Assiduidade, Participação, Responsabilidade, Convivência), cada um com 2,5 · 1,5 · 0,5, mais um ajuste fino de ±0,5 (justificar nas observações). Grava sozinho quando os 4 estão escolhidos: o total vai para a coluna DESEMPENHO e os níveis ficam na aba DESEMPENHO 4P.
 - Assiduidade vem da Chamada (faltas justificadas não contam) só quando a Chamada cobre pelo menos 80% dos dias de aula já passados; senão o app avisa "Chamada incompleta" e o nível é escolhido à mão.
