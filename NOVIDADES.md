@@ -8,6 +8,10 @@ Formato **MAIOR.MENOR.CORREÇÃO** (versionamento semântico):
 
 A versão aparece no fim da página do app e no painel do professor. O robô tem numeração própria (v15, v16…), mostrada no painel e na página de situação.
 
+## 1.36.0 · 13/12/2026
+
+- **Imagens abrem como cortina:** nos resumos e nas aulas de aprofundamento, cada imagem fica coberta por uma faixa da cor do papel e se revela da esquerda para a direita quando o aluno rola até ela (uma vez só). Vale sozinho para as imagens que o professor incluir. Sem animação com "reduzir movimento"; se a imagem não carregar em 4 s, a cortina abre de qualquer jeito.
+
 ## 1.35.0 · 13/12/2026
 
 - **O cartão vira a página:** na lista de Resumos, o cartão do capítulo ou da aula de aprofundamento cresce até virar a página, e volta ao cartão ao tocar em "‹ Resumos". As barras de cima e de baixo ficam paradas. Sem animação em celulares sem suporte (View Transitions) ou com "reduzir movimento" ligado.
