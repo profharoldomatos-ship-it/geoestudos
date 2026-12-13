@@ -8,6 +8,10 @@ Formato **MAIOR.MENOR.CORREÇÃO** (o mesmo do GeoEstudos):
 
 A versão do app e a do robô aparecem no rodapé do GeoNotas. O robô (Google Apps Script) tem numeração própria (v1, v2…): sempre que ele muda, é preciso colar o código novo e fazer uma nova versão da implantação.
 
+## 1.15.0 · 13/12/2026 · notas digitadas em azul
+- Numa coluna que a planilha calcula por fórmula, a nota digitada (ex.: aluno transferido que chegou sem nota) aparece em azul, tracejada e com ✎, em Notas e em Resultados.
+- O app não recalcula essas notas por cima: mostra o valor que você atribuiu. Robô não muda.
+
 ## 1.14.0 · 11/12/2026 · câmera da correção na horizontal
 - A câmera da correção de provas segue a posição do celular: de lado, a moldura ocupa a tela toda e as bolinhas ficam maiores na imagem.
 - Botão "Girar": trava a câmera na horizontal em tela cheia (fica guardado neste celular); tocar de novo volta a seguir o celular.
