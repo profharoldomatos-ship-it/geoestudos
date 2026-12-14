@@ -8,6 +8,15 @@ Formato **MAIOR.MENOR.CORREÇÃO** (o mesmo do GeoEstudos):
 
 A versão do app e a do robô aparecem no rodapé do GeoNotas. O robô (Google Apps Script) tem numeração própria (v1, v2…): sempre que ele muda, é preciso colar o código novo e fazer uma nova versão da implantação.
 
+## 1.17.0 · 13/12/2026 · aba Relatórios
+- Nova aba Relatórios na barra de baixo, só de leitura (a planilha não muda), com três partes:
+  - Turma: panorama do período (média regular, quantos abaixo de 7, frequência), média de cada nota, lista de atenção (toque abre a ficha) e entregas por capítulo (toque numa porcentagem mostra quem não entregou).
+  - Aluno: evolução nos 4 períodos, notas do período, quanto falta para 28, pendências, observações e "Exportar ficha em PDF".
+  - Conselho: aprovados, recuperação e avaliação diferenciada, no período ou no ano, com "Exportar ata em PDF (paisagem)".
+- Avisa quando o resultado é provisório (Desempenho não lançado, prova sem nota). Médias entre 6,95 e 7 aparecem com duas casas (6,96), para não parecerem aprovadas.
+- A frequência só entra quando a Chamada do GeoNotas cobre pelo menos 80% dos dias; senão o app avisa que a oficial está no GEDUC. Robô não muda.
+- Análise das provas por questão fica para a próxima etapa (precisa guardar as respostas lidas pela câmera).
+
 ## 1.16.2 · 13/12/2026 · Um por vez sem a rubrica
 - No modo Um por vez, o Desempenho ficava em "Carregando a rubrica" (a rubrica só era ligada na ficha do aluno). Agora esse modo mostra a nota de desempenho como antes; a rubrica fica na ficha do aluno (Notas → Por aluno, ou o círculo em Lançar → Nota 1).
 

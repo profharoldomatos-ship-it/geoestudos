@@ -47,7 +47,7 @@ button{font:inherit;color:inherit}
 #chips .chip{font-family:var(--display);font-size:17px;border:1.5px solid color-mix(in srgb,var(--yc) 35%,transparent);border-bottom:4px solid var(--yc);color:color-mix(in srgb,var(--yc) 80%,#000)}
 #chips .chip.on{background:var(--yc);color:#fff;border-color:var(--yc)}
 .chip.on{background:var(--brand);color:var(--brand-ink);border-color:var(--brand)}
-.tabs{position:fixed;left:50%;bottom:0;transform:translateX(-50%);width:min(100%,460px);z-index:20;background:var(--card);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;padding:8px max(10px,env(safe-area-inset-left,0px)) calc(8px + env(safe-area-inset-bottom,0px)) max(10px,env(safe-area-inset-right,0px))}
+.tabs{position:fixed;left:50%;bottom:0;transform:translateX(-50%);width:min(100%,460px);z-index:20;background:var(--card);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:3px;padding:8px max(10px,env(safe-area-inset-left,0px)) calc(8px + env(safe-area-inset-bottom,0px)) max(10px,env(safe-area-inset-right,0px))}
 @media (min-width:900px){.tabs{width:min(100%,820px)}}
 .tab{display:flex;flex-direction:column;align-items:center;gap:2px;border:0;background:none;font-size:12px;color:var(--muted);padding:6px 0;border-radius:10px;cursor:pointer;min-height:48px}
 .tab svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
@@ -241,6 +241,42 @@ html,body{overflow-x:clip}
 .rub-link{background:none;border:0;color:var(--brand);font:inherit;font-weight:800;cursor:pointer;padding:8px 0}
 .rub-mk{flex:none;width:34px;height:34px;border-radius:50%;border:1px solid var(--line);background:var(--field);color:var(--muted);font-size:15px;cursor:pointer}
 .rub-mk.on{color:var(--brand);border-color:var(--brand)}
+.rel-seg button{padding:9px 4px}
+.rel-card{background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow);padding:12px;margin-bottom:12px}
+.rel-h{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:8px}.rel-h b{font-size:16px}.rel-h>span{font-size:12.5px;color:var(--muted)}
+.rel-kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(90px,1fr));gap:8px;margin-bottom:10px}
+.rel-kpi{background:var(--field);border-radius:12px;padding:8px 10px}.rel-kpi b{display:block;font-size:24px;font-family:var(--display)}.rel-kpi span{font-size:12px;color:var(--muted);line-height:1.25;display:block}
+b.ok,.rel-kpi b.ok{color:var(--ok)} b.low,.rel-kpi b.low,span.low,.rel-tx .low{color:var(--low)} .rel-kpi b.blue{color:var(--blue)} .rel-kpi b.mid{color:var(--mid)}
+.rel-bar{display:grid;grid-template-columns:minmax(0,1.3fr) 2fr 34px;align-items:center;gap:8px;font-size:13px;margin:5px 0}.rel-bar>b{text-align:right}
+.rel-bt{position:relative;height:12px;background:var(--line);border-radius:6px;overflow:hidden}.rel-bt i{position:absolute;left:0;top:0;bottom:0;border-radius:6px}.rel-bt i.ok{background:var(--ok)}.rel-bt i.low{background:var(--low)}
+.rel-bt em{position:absolute;left:70%;top:-2px;bottom:-2px;border-left:2px dashed var(--ink);opacity:.45}
+.rel-li{display:flex;justify-content:space-between;align-items:center;gap:8px;width:100%;text-align:left;font:inherit;color:var(--ink);background:none;border:0;border-top:1px solid var(--line);padding:9px 2px;cursor:pointer;min-height:44px}
+.rel-tags{display:flex;gap:4px;flex-wrap:wrap;justify-content:flex-end;flex:none;max-width:55%}
+.rel-tag{font-size:12px;font-weight:700;border-radius:999px;padding:2px 8px;white-space:nowrap}.rel-tag.low{background:var(--low-bg);color:var(--low)}.rel-tag.ok{background:var(--ok-bg);color:var(--ok)}.rel-tag.mid{background:var(--mid-bg);color:var(--mid)}.rel-tag.blue,.rel-tag.dif{background:var(--blue-bg);color:var(--blue)}
+.rel-ent table{font-size:13px}.rel-ent td,.rel-ent th{padding:4px 3px;text-align:center}
+.rel-cel{display:inline-block;min-width:44px;border:0;border-radius:8px;padding:6px 2px;font:inherit;font-weight:700;background:var(--field);color:var(--muted);cursor:pointer}
+.rel-cel.ok{background:var(--ok-bg);color:var(--ok)}.rel-cel.mid{background:var(--mid-bg);color:var(--mid)}.rel-cel.low{background:var(--low-bg);color:var(--low)}.rel-cel.sel{outline:2px solid var(--ink)}
+.rel-quem{background:var(--field);border-radius:10px;padding:8px 10px;margin-top:8px;font-size:13.5px;line-height:1.5}.rel-quem b{display:block;margin-bottom:2px}
+.rel-aviso{background:var(--mid-bg);border-radius:12px;padding:10px 12px;font-size:13.5px;margin-bottom:12px;line-height:1.4}
+.rel-pers{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}.rel-pers div{background:var(--field);border-radius:10px;padding:6px;text-align:center}.rel-pers span{display:block;font-size:11.5px;color:var(--muted)}.rel-pers b{font-size:19px}
+.rel-svg{width:100%;height:auto;margin-top:8px}.rel-svg .l7{stroke:var(--muted);stroke-dasharray:4 4;opacity:.6}.rel-svg .ln{fill:none;stroke:var(--ink);stroke-width:2;opacity:.6}.rel-svg circle.ok{fill:var(--ok)}.rel-svg circle.low{fill:var(--low)}
+.rel-tx{font-size:14px;line-height:1.55}.rel-tx>div{margin:3px 0}
+.rel-ob{font-size:14px;border-top:1px solid var(--line);padding:6px 0}.rel-ob span{color:var(--muted);font-size:12.5px}
+.rel-pdf{width:100%;font:inherit;font-weight:800;border:0;border-radius:12px;padding:13px;background:var(--brand);color:var(--brand-ink);cursor:pointer;margin-top:4px}
+.rel-ata td,.rel-ata th{padding:6px 8px}.rel-ata td.nm{white-space:normal}
+.rel-ph{display:none}
+@media print{
+  body.imprimindo .top,body.imprimindo .tabs,body.imprimindo .seg,body.imprimindo select,body.imprimindo .rel-pdf,body.imprimindo .hint,body.imprimindo .foot,body.imprimindo .rel-aviso,body.imprimindo .sheet,body.imprimindo #toast{display:none!important}
+  body.imprimindo main>*:not(#relPrint){display:none!important}
+  body.imprimindo{background:#fff}body.imprimindo main{padding:0;max-width:none}
+  body.imprimindo .rel-ph{display:block;font-size:13px;margin-bottom:10px}body.imprimindo .rel-ph b{font-size:17px}
+  body.imprimindo .rel-card,body.imprimindo .tablewrap{box-shadow:none;overflow:visible;border:0;padding:0}
+  body.imprimindo tr,body.imprimindo .rel-kpis{break-inside:avoid}
+  body.imprimindo .rel-ata td,body.imprimindo .rel-ata th{padding:3px 8px;font-size:12px}
+  body.imprimindo .rel-kpi b{font-size:18px}
+  body.imprimindo .rel-ata th{position:static}
+  *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+}
 .pf .pf-R{width:38px;font-size:17px}.pf .pf-R:disabled{opacity:.3;cursor:default}
 .pf .pf-R.on{background:var(--low);border-color:var(--low);color:#fff}
 .ch-tot{position:sticky;bottom:calc(66px + env(safe-area-inset-bottom,0px));display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;background:var(--bg);border-top:1px solid var(--line);padding:10px 2px;margin-top:10px;font-size:14px}
@@ -341,6 +377,7 @@ html,body{overflow-x:clip}
   <button class="tab" data-k="cadernos"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5a2 2 0 0 1 2-2h12v18H6a2 2 0 0 1-2-2z"/><path d="M8 3v18"/></svg><span>Cadernos</span></button>
   <button class="tab" data-k="chamada"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M8 2v4M16 2v4M3 10h18M8 15l2.5 2.5L16 13"/></svg><span>Chamada</span></button>
   <button class="tab" data-k="final"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg><span>Resultados</span></button>
+  <button class="tab" data-k="relatorios"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 2h9l5 5v15H6z"/><path d="M14 2v6h6M9 13h8M9 17h5"/></svg><span>Relatórios</span></button>
 </nav>
 <main id="main"><div class="loading">Carregando…</div></main>
 
@@ -439,7 +476,7 @@ async function load(turma,kind,quiet){
     else toast(e.message||String(e));
   }
 }
-function ensure(){const d=cur();if(d){render();}else load(S.turma,S.kind);}
+function ensure(){if(S.kind==='relatorios')return renderRel();const d=cur();if(d){render();}else load(S.turma,S.kind);}
 
 /* colunas-chave: médias/finais calculadas, para dar contexto */
 function keyCols(d){return d.columns.filter(c=>c.calc&&/FINAL|M[ÉE]DIA/i.test(c.label))}
@@ -1109,6 +1146,7 @@ function valBadge(row,col,extra,neutro){neutro=false;
 }
 
 function render(){
+  if(S.kind==='relatorios')return renderRel();
   const d=cur();if(!d)return;
   if(S.kind==='chamada')return renderChamada(d);
   if(S.priv)return renderPriv(d);
@@ -1277,7 +1315,7 @@ function setPriv(on){
 /* ===== Importação das notas dos Google Formulários =====
    Vale só o PRIMEIRO envio de cada aluno; nota = pontos ÷ total × 10. */
 const IMP={};
-const APP_VERSAO='1.16.2',APP_DATA='2026-12-13';
+const APP_VERSAO='1.17.0',APP_DATA='2026-12-13';
 function impFechar(){$('#imp').classList.remove('open')}
 async function abrirImport(){
   $('#imp').classList.add('open');$('#impTit').textContent='Importar dos formulários';$('#impSub').textContent='Turma '+S.turma+' · escolha a atividade';
@@ -1637,6 +1675,184 @@ function renderFinal(d0){
   bindCoresSw();bindP4Sw();
 }
 
+
+/* ===== Relatórios (só leitura): Turma · Aluno · Conselho =====
+   Tudo é calculado no celular a partir das abas que o app já lê; a planilha não muda. */
+let OBSR={};
+const REL={sub:store.get('relSub')||'turma',aluno:null,cons:'p4',cel:null};
+function relCarregar(turma){
+  const t=S.data[turma]=S.data[turma]||{},pend=[];
+  const pega=(k,f)=>{if(!t[k])pend.push(f().then(v=>{t[k]=Object.assign(v,{fetchedAt:new Date().toISOString()})}))};
+  ['notas','cadernos','final'].forEach(k=>pega(k,()=>api('dados',{turma,kind:k}).then(j=>j.dados)));
+  if(!t.chamada)pend.push(chLoad(turma).catch(()=>null));
+  return Promise.all(pend);
+}
+const relN=v=>num(v);
+const relF=v=>v==null?'—':(v>=6.95&&v<7?(Math.floor(v*100)/100).toFixed(2):(Math.round(v*10)/10).toFixed(1)).replace('.',',');   // 6,96 não vira 7,0
+const relMed=a=>{a=a.filter(v=>v!=null);return a.length?a.reduce((x,y)=>x+y,0)/a.length:null};
+function relFreq(turma){
+  const ch=(S.data[turma]||{}).chamada;if(!ch||!S.cfg.chamada)return null;
+  const st=chStats(ch,diasAula(turma));
+  return {ok:st.passados>0&&st.feitos/st.passados>=0.8,feitos:st.feitos,passados:st.passados,
+    de:nome=>{const k=Object.keys(st.st).find(n=>nrm(n)===nrm(nome));return k?st.st[k]:null}};
+}
+/* uma linha por aluno com tudo o que os relatórios usam */
+function relAlunos(turma){
+  const t=S.data[turma],N=t.notas,C=t.cadernos,R=t.final;
+  const bl=blocos(N),B=id=>bl.find(b=>b.id===id),res=(row,id)=>{const b=B(id);return b&&b.res?relN(row.cells[b.res.c].v):null};
+  const n2=B('n2'),ativs=n2?unidades(n2).filter(u=>u.cols[0].check):[];
+  const capCols=C?C.columns.filter(c=>c.check):[];
+  const pcol=R?[1,2,3,4].map(k=>R.columns.find(c=>new RegExp('^\\s*'+k+'\\s*º?\\s*PER','i').test(c.leaf))):[];
+  const desC=N.columns.find(ehDesemp),provaC=colProva(N),F=relFreq(turma);
+  return N.rows.map(r=>{
+    const cr=C&&C.rows.find(x=>nrm(x.nome)===nrm(r.nome)),rr=R&&R.rows.find(x=>nrm(x.nome)===nrm(r.nome));
+    const fin=res(r,'fin'),fq=F&&F.de(r.nome);
+    return {r:r.r,n:r.n,nome:r.nome,n1:res(r,'n1'),n2:res(r,'n2'),n3:res(r,'n3'),mr:res(r,'mr'),rp:res(r,'rp'),fin,
+      semDes:desC&&relN(r.cells[desC.c].v)==null,semProva:provaC&&relN(r.cells[provaC.c].v)==null,
+      faltaAtiv:ativs.filter(u=>r.cells[u.cols[0].c].v!==true).map(u=>rotulo(u.nome).replace(/^Atividade · /,'')),
+      faltaCad:cr?capCols.filter(c=>cr.cells[c.c].v!==true).map(c=>rotulo(c.leaf)):[],
+      per:rr?pcol.map(c=>c?relN(rr.cells[c.c].v):null):[null,null,null,null],
+      freq:F&&F.ok&&fq&&fq.aulas?fq.pctJ:null,fq:fq||null};
+  });
+}
+function relSit(a){
+  if(a.fin==null)return ['Diferenciada','dif'];
+  return a.fin>=7?['Aprovado','ok']:['Recuperação','low'];
+}
+function relSitAno(a){
+  const ps=a.per.slice(0,3),p4=a.fin!=null?a.fin:a.per[3];
+  if(ps.some(v=>v==null)||p4==null)return a.fin==null&&ps.every(v=>v==null)?['Diferenciada','dif']:['Incompleto','mid'];
+  const m=(ps[0]+ps[1]+ps[2]+p4)/4;return m>=7?['Aprovado','ok']:['Recuperação','low'];
+}
+function renderRel(){
+  const main=$('#main'),turma=S.turma;
+  if(S.priv){main.innerHTML='<div class="empty">Os relatórios mostram a turma inteira e não aparecem no modo Um por vez.</div>'+foot();bindFoot();return}
+  const t=S.data[turma]||{};
+  if(!t.notas||!t.cadernos||!t.final||t.chamada===undefined&&!t._chTent){
+    main.innerHTML='<div class="loading">Lendo as planilhas da '+esc(turma)+' para os relatórios…</div>';
+    t._chTent=1;
+    relCarregar(turma).then(()=>{if(S.kind==='relatorios'&&S.turma===turma)renderRel()},e=>{main.innerHTML='<div class="empty">Não consegui ler a planilha.<br>'+esc(e.message)+'</div>'});
+    return;
+  }
+  let A;try{A=relAlunos(turma)}catch(e){main.innerHTML='<div class="empty">Erro ao montar os relatórios: '+esc(e.message)+'</div>';return}
+  const seg='<div class="seg rel-seg">'+[['turma','Turma'],['aluno','Aluno'],['conselho','Conselho']].map(([k,n])=>'<button data-rs="'+k+'" class="'+(REL.sub===k?'on':'')+'">'+n+'</button>').join('')+'</div>';
+  const body=REL.sub==='aluno'?relAluno(A,turma):REL.sub==='conselho'?relConselho(A,turma):relTurma(A,turma);
+  main.innerHTML=seg+body+foot();bindFoot();
+  main.querySelectorAll('[data-rs]').forEach(b=>b.addEventListener('click',()=>{REL.sub=b.dataset.rs;store.set('relSub',REL.sub);REL.cel=null;renderRel();scrollTo(0,0)}));
+  relBind(A,turma);
+}
+function relAviso(A){
+  const sd=A.filter(a=>a.semDes&&a.fin!=null).length,sp=A.filter(a=>a.semProva&&a.fin!=null).length,out=[];
+  if(sd)out.push(sd===A.filter(a=>a.fin!=null).length?'Desempenho ainda não lançado na turma: a Nota 1 está contando só o caderno.':sd+' aluno(s) sem Desempenho lançado.');
+  if(sp)out.push(sp+' aluno(s) sem nota de prova.');
+  return out.length?'<div class="rel-aviso"><b>Provisório.</b> '+out.join(' ')+'</div>':'';
+}
+function relTurma(A,turma){
+  const F=relFreq(turma),av=A.filter(a=>a.fin!=null);
+  const mr=relMed(av.map(a=>a.mr)),abaixo=av.filter(a=>a.fin<7).length,fr=F&&F.ok?relMed(av.map(a=>a.freq)):null;
+  const card=(v,l,cls)=>'<div class="rel-kpi"><b class="'+(cls||'')+'">'+v+'</b><span>'+l+'</span></div>';
+  const barras=[['N1 · Desempenho e caderno','n1'],['N2 · Atividades','n2'],['N3 · Prova','n3'],['Média final','fin']].map(([l,k])=>{
+    const m=relMed(av.map(a=>a[k]));if(m==null)return '';
+    return '<div class="rel-bar"><span class="rel-bl">'+l+'</span><span class="rel-bt"><i class="'+(m>=7?'ok':'low')+'" style="width:'+Math.max(2,Math.min(100,m*10))+'%"></i><em></em></span><b>'+relF(m)+'</b></div>'}).join('');
+  const fraca=['n1','n2','n3'].map(k=>[k,relMed(av.map(a=>a[k]))]).filter(x=>x[1]!=null).sort((a,b)=>a[1]-b[1])[0];
+  const risco=av.filter(a=>a.fin<7||a.faltaAtiv.length>=2||(a.freq!=null&&a.freq<75)).sort((a,b)=>a.fin-b.fin);
+  const tag=(t,c)=>'<span class="rel-tag '+c+'">'+t+'</span>';
+  // entregas por capítulo
+  const N=S.data[turma].notas,C=S.data[turma].cadernos,n2=blocos(N).find(b=>b.id==='n2');
+  const ativs=n2?unidades(n2).filter(u=>u.cols[0].check):[],caps=C?C.columns.filter(c=>c.check):[];
+  const capN=x=>{const m=String(x).match(/C(?:AP\.?)?\s*(\d+)/i);return m?m[1]:null};
+  const chaves=[...new Set(ativs.map(u=>capN(u.nome)).concat(caps.map(c=>capN(c.leaf))).filter(Boolean))].sort((a,b)=>a-b);
+  const pct=(rows,col)=>{const v=rows.filter(r=>A.find(a=>nrm(a.nome)===nrm(r.nome)&&a.fin!=null));if(!v.length)return null;return Math.round(v.filter(r=>r.cells[col.c].v===true).length/v.length*100)};
+  const cor=p=>p==null?'':p>=80?'ok':p>=60?'mid':'low';
+  const linha=(nome,tipo,achar,rows)=>'<tr><th class="nm">'+nome+'</th>'+chaves.map(k=>{const col=achar(k);const p=col?pct(rows,col):null;
+    return '<td>'+(p==null?'<span class="rel-cel">—</span>':'<button class="rel-cel '+cor(p)+(REL.cel===tipo+k?' sel':'')+'" data-cel="'+tipo+k+'">'+p+'%</button>')+'</td>'}).join('')+'</tr>';
+  let quem='';
+  if(REL.cel){const tipo=REL.cel[0],k=REL.cel.slice(1);
+    const lst=tipo==='a'?A.filter(a=>a.fin!=null&&a.faltaAtiv.some(x=>capN(x)===k)):A.filter(a=>a.fin!=null&&a.faltaCad.some(x=>capN(x)===k));
+    quem='<div class="rel-quem"><b>'+(tipo==='a'?'Sem a atividade':'Sem visto no caderno')+' · cap. '+k+' ('+lst.length+')</b>'+(lst.length?lst.map(a=>nn(a.n)+'. '+esc(a.nome)).join('<br>'):'Todos entregaram.')+'</div>'}
+  const tab=chaves.length?'<div class="tablewrap rel-ent"><table><thead><tr><th class="nm"></th>'+chaves.map(k=>'<th>C'+k+'</th>').join('')+'</tr></thead><tbody>'+
+    (ativs.length?linha('Atividade','a',k=>{const u=ativs.find(u=>capN(u.nome)===k);return u&&u.cols[0]},N.rows):'')+
+    (caps.length?linha('Caderno','c',k=>caps.find(c=>capN(c.leaf)===k),C.rows):'')+'</tbody></table></div>':'<div class="hint">Sem capítulos marcados ainda.</div>';
+  return relAviso(A)+
+    '<div class="rel-card"><div class="rel-h"><b>Panorama do '+S.cfg.periodo+'º período</b><span>'+av.length+' alunos'+(A.length>av.length?' + '+(A.length-av.length)+' aval. diferenciada':'')+'</span></div>'+
+      '<div class="rel-kpis">'+card(relF(mr),'média regular',mr!=null&&mr>=7?'ok':'low')+card(abaixo,'abaixo de 7 na média final',abaixo?'low':'ok')+
+      card(fr!=null?Math.round(fr)+'%':'—',fr!=null?'frequência média':'frequência: Chamada incompleta ('+(F?F.feitos+' de '+F.passados+' dias':'sem dados')+')',fr!=null&&fr<75?'low':'')+'</div>'+
+      barras+'<div class="hint">Linha tracejada = 7.'+(fraca?' Ponto mais fraco da turma: '+({n1:'Nota 1 (desempenho e caderno)',n2:'Nota 2 (atividades)',n3:'Nota 3 (prova)'}[fraca[0]])+'.':'')+'</div></div>'+
+    '<div class="rel-card"><div class="rel-h"><b>Lista de atenção</b><span>tocar abre a ficha</span></div>'+
+      (risco.length?risco.map(a=>'<button class="rel-li" data-ficha="'+a.r+'"><span>'+esc(nn(a.n))+' · '+esc(a.nome)+'</span><span class="rel-tags">'+
+        (a.fin<7?tag('média '+relF(a.fin),'low'):'')+(a.faltaAtiv.length>=2?tag(a.faltaAtiv.length+' ativ. faltando','blue'):'')+(a.freq!=null&&a.freq<75?tag('freq. '+a.freq+'%','mid'):'')+'</span></button>').join('')
+      :'<div class="hint">Ninguém abaixo de 7 nem com atividades faltando.</div>')+'</div>'+
+    '<div class="rel-card"><div class="rel-h"><b>Entregas por capítulo</b><span>% da turma</span></div>'+tab+quem+'<div class="hint">Toque numa porcentagem para ver quem não entregou.</div></div>';
+}
+function relAluno(A,turma){
+  if(!A.length)return '<div class="empty">Nenhum aluno.</div>';
+  let a=A.find(x=>x.nome===REL.aluno)||A[0];REL.aluno=a.nome;
+  const sel='<select id="relSel" aria-label="Aluno">'+A.map(x=>'<option'+(x===a?' selected':'')+' value="'+esc(x.nome)+'">'+esc(nn(x.n))+' · '+esc(x.nome)+'</option>').join('')+'</select>';
+  const p4=a.fin!=null?a.fin:a.per[3],vals=[a.per[0],a.per[1],a.per[2],p4];
+  const W=320,H=90,px=i=>20+i*(W-40)/3,py=v=>H-10-(v/10)*(H-20);
+  const pts=vals.map((v,i)=>v==null?null:[px(i),py(v)]);
+  const svg='<svg class="rel-svg" viewBox="0 0 '+W+' '+H+'" aria-hidden="true"><line x1="10" x2="'+(W-10)+'" y1="'+py(7)+'" y2="'+py(7)+'" class="l7"/>'+
+    '<polyline points="'+pts.filter(Boolean).map(p=>p.join(',')).join(' ')+'" class="ln"/>'+pts.map((p,i)=>p?'<circle cx="'+p[0]+'" cy="'+p[1]+'" r="4" class="'+(vals[i]>=7?'ok':'low')+'"/>':'').join('')+'</svg>';
+  const tend=(()=>{const v=vals.filter(x=>x!=null);if(v.length<2)return '';const d=v[v.length-1]-v[v.length-2];return Math.abs(d)<0.3?'Estável em relação ao período anterior.':d>0?'Subiu '+relF(d)+' em relação ao período anterior.':'Caiu '+relF(-d)+' em relação ao período anterior.'})();
+  const soma3=a.per.slice(0,3).every(v=>v!=null)?a.per[0]+a.per[1]+a.per[2]:null,prec=soma3!=null?28-soma3:null;
+  const fechar=soma3==null?'Faltam notas de períodos anteriores na aba de resultados.':
+    'Soma do 1º ao 3º: <b>'+relF(soma3)+'</b> · precisa de <b class="'+(prec>7?'low':'')+'">'+(prec<=0?'0 (já alcançou)':relF(prec))+'</b> no 4º período para chegar a 28 (média 7).'+
+    (p4!=null?' Hoje o 4º está em <b>'+relF(p4)+'</b>.':'')+(prec>10?' <span class="low">Não alcança 28 só com o 4º período.</span>':'');
+  const fq=a.fq,F=relFreq(turma);
+  const freq=!fq||!fq.aulas?'sem registros na Chamada do GeoNotas.':fq.pctJ+'% · '+fq.f+' falta(s)'+(fq.fj?' e '+fq.fj+' justificada(s)':'')+' em '+fq.aulas+' aula(s) registradas'+(F&&!F.ok?' — Chamada incompleta, não vale como frequência oficial':'')+'.';
+  const pend='<div><b>Atividades não entregues:</b> '+(a.faltaAtiv.length?esc(a.faltaAtiv.join(', ')):'nenhuma')+'</div>'+
+    '<div><b>Caderno sem visto:</b> '+(a.faltaCad.length?esc(a.faltaCad.join(', ')):'nenhum')+'</div>'+
+    (a.semDes&&a.fin!=null?'<div><b>Desempenho:</b> <span class="low">não lançado</span></div>':'')+(a.semProva&&a.fin!=null?'<div><b>Prova:</b> <span class="low">sem nota</span></div>':'')+
+    '<div><b>Frequência:</b> '+freq+'</div>'+(fq&&fq.ret?'<div><b>Retiradas de sala:</b> '+fq.ret+'</div>':'');
+  const k=turma+'|'+a.nome,ob=OBSR[k];
+  const obs=ob===undefined?'<div class="hint">Carregando observações…</div>':ob.length?ob.map(o=>'<div class="rel-ob"><span>'+esc(new Date(o.quando).toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit'}))+'</span> '+esc(o.texto)+'</div>').join(''):'<div class="hint">Nenhuma observação.</div>';
+  const [sit,sc]=relSit(a);
+  return sel+'<div id="relPrint" class="rel-print">'+
+    '<div class="rel-ph">Ficha de acompanhamento · Geografia · Turma '+esc(turma)+' · '+S.cfg.periodo+'º período de '+S.cfg.ano+'<br><b>'+esc(nn(a.n))+'. '+esc(a.nome)+'</b></div>'+
+    '<div class="rel-card"><div class="rel-h"><b>Evolução no ano</b><span class="rel-tag '+sc+'">'+sit+' no '+S.cfg.periodo+'º</span></div>'+
+      '<div class="rel-pers">'+vals.map((v,i)=>'<div><span>'+(i+1)+'º per.'+(i===3&&a.fin!=null?' (atual)':'')+'</span><b class="'+(v==null?'':v>=7?'ok':'low')+'">'+relF(v)+'</b></div>').join('')+'</div>'+svg+'<div class="hint">'+tend+' Linha tracejada = 7.</div></div>'+
+    '<div class="rel-card"><div class="rel-h"><b>Notas do '+S.cfg.periodo+'º período</b></div><div class="rel-pers">'+
+      [['Nota 1',a.n1],['Nota 2',a.n2],['Nota 3',a.n3],['Recup.',a.rp]].map(([l,v])=>'<div><span>'+l+'</span><b class="'+(v==null?'':v>=7?'ok':'low')+'">'+relF(v)+'</b></div>').join('')+'</div></div>'+
+    '<div class="rel-card"><div class="rel-h"><b>Para fechar o ano</b></div><div class="rel-tx">'+fechar+'</div></div>'+
+    '<div class="rel-card"><div class="rel-h"><b>Pendências</b></div><div class="rel-tx">'+pend+'</div></div>'+
+    '<div class="rel-card rel-noprint-obs"><div class="rel-h"><b>Observações</b><span>só você vê</span></div>'+obs+'</div>'+
+    '</div><button class="rel-pdf" data-print="aluno">Exportar ficha em PDF</button><div class="hint">No celular, escolha "Salvar como PDF" na tela de impressão. As observações saem no PDF.</div>';
+}
+function relConselho(A,turma){
+  const ano=REL.cons==='ano',F=relFreq(turma),temF=F&&F.ok;
+  const L=A.map(a=>{const [s,c]=ano?relSitAno(a):relSit(a);const p4=a.fin!=null?a.fin:a.per[3];
+    const m=ano?(a.per.slice(0,3).every(v=>v!=null)&&p4!=null?(a.per[0]+a.per[1]+a.per[2]+p4)/4:null):a.fin;return {a,s,c,m}});
+  const cont=c=>L.filter(x=>x.c===c).length;
+  const kp=(v,l,c)=>'<div class="rel-kpi"><b class="'+c+'">'+v+'</b><span>'+l+'</span></div>';
+  return '<div class="seg rel-seg2"><button data-cons="p4" class="'+(!ano?'on':'')+'">'+S.cfg.periodo+'º período</button><button data-cons="ano" class="'+(ano?'on':'')+'">Ano (4 períodos)</button></div>'+
+    relAviso(A)+'<div id="relPrint" class="rel-print"><div class="rel-ph">Conselho de classe · Geografia · Turma '+esc(turma)+' · '+(ano?'resultado do ano de '+S.cfg.ano:S.cfg.periodo+'º período de '+S.cfg.ano)+'</div>'+
+    '<div class="rel-card"><div class="rel-kpis">'+kp(cont('ok'),'aprovados','ok')+kp(cont('low'),ano?'recuperação final':'em recuperação','low')+kp(cont('dif'),'aval. diferenciada','blue')+(cont('mid')?kp(cont('mid'),'incompletos','mid'):'')+'</div>'+
+    '<div class="tablewrap rel-ata"><table><thead><tr><th>Nº</th><th class="nm">Aluno</th><th>Média</th>'+(temF?'<th>Freq.</th>':'')+'<th>Situação</th></tr></thead><tbody>'+
+    L.map(x=>'<tr><td>'+esc(nn(x.a.n))+'</td><td class="nm">'+esc(x.a.nome)+'</td><td><b class="'+(x.m==null?'':x.m>=7?'ok':'low')+'">'+relF(x.m)+'</b></td>'+(temF?'<td>'+(x.a.freq==null?'—':x.a.freq+'%')+'</td>':'')+'<td><span class="rel-tag '+x.c+'">'+x.s+'</span></td></tr>').join('')+
+    '</tbody></table></div>'+(temF?'':'<div class="hint">Frequência fora da ata: a Chamada do GeoNotas está incompleta ('+(F?F.feitos+' de '+F.passados+' dias':'sem dados')+'). A frequência oficial está no GEDUC.</div>')+
+    '<div class="hint">'+(ano?'Média anual = média dos 4 períodos (4º período atual, como está na planilha); aprovado com 7 ou mais (soma 28).':'Média do período já com a recuperação paralela no lugar da menor nota; aprovado com 7 ou mais.')+'</div></div></div>'+
+    '<button class="rel-pdf" data-print="ata">Exportar ata em PDF (paisagem)</button><div class="hint">No celular, escolha "Salvar como PDF" na tela de impressão.</div>';
+}
+function relImprimir(tipo){
+  document.body.classList.add('imprimindo',tipo==='ata'?'imp-pais':'imp-ret');
+  const st=document.createElement('style');st.id='pgSize';st.textContent='@page{size:A4 '+(tipo==='ata'?'landscape':'portrait')+';margin:12mm}';document.head.appendChild(st);
+  const fim=()=>{document.body.classList.remove('imprimindo','imp-pais','imp-ret');const x=$('#pgSize');if(x)x.remove();removeEventListener('afterprint',fim)};
+  addEventListener('afterprint',fim);setTimeout(()=>{print();setTimeout(fim,1500)},50);
+}
+function relBind(A,turma){
+  const m=$('#main');
+  m.querySelectorAll('[data-cel]').forEach(b=>b.addEventListener('click',()=>{REL.cel=REL.cel===b.dataset.cel?null:b.dataset.cel;const y=scrollY;renderRel();scrollTo(0,y)}));
+  m.querySelectorAll('[data-ficha]').forEach(b=>b.addEventListener('click',()=>{
+    S.kind='notas';document.querySelectorAll('.tab').forEach(x=>{const on=x.dataset.k==='notas';x.classList.toggle('on',on);x.toggleAttribute('aria-current',on)});
+    render();openSheet(+b.dataset.ficha)}));
+  m.querySelectorAll('[data-cons]').forEach(b=>b.addEventListener('click',()=>{REL.cons=b.dataset.cons;renderRel()}));
+  m.querySelectorAll('[data-print]').forEach(b=>b.addEventListener('click',()=>relImprimir(b.dataset.print)));
+  const sel=$('#relSel');
+  if(sel){sel.addEventListener('change',()=>{REL.aluno=sel.value;renderRel()});
+    const k=turma+'|'+REL.aluno,nome=REL.aluno;
+    if(OBSR[k]===undefined){OBSR[k]=undefined;api('obs',{turma,nome}).then(j=>{OBSR[k]=j.lista||[]},()=>{OBSR[k]=[]}).then(()=>{if(S.kind==='relatorios'&&REL.sub==='aluno'&&REL.aluno===nome)renderRel()})}}
+}
+
 /* ---------- navegação ---------- */
 function drawChips(){
   $('#chips').innerHTML=S.cfg.turmas.map(t=>'<button class="chip'+(t===S.turma?' on':'')+'" role="tab" aria-selected="'+(t===S.turma)+'" style="--yc:var(--y'+t.charAt(0)+')" data-t="'+t+'">'+t+'</button>').join('');
@@ -1646,7 +1862,7 @@ function drawChips(){
 document.querySelectorAll('.tab').forEach(b=>b.addEventListener('click',()=>{
   S.kind=b.dataset.k;document.querySelectorAll('.tab').forEach(x=>{x.classList.toggle('on',x===b);x.toggleAttribute('aria-current',x===b)});window.scrollTo(0,0);ensure();
 }));
-$('#refresh').addEventListener('click',()=>{if(S.data[S.turma])S.data[S.turma]={};load(S.turma,S.kind)});
+$('#refresh').addEventListener('click',()=>{if(S.data[S.turma])S.data[S.turma]={};if(S.kind==='relatorios'){OBSR={};return renderRel()}load(S.turma,S.kind)});
 $('#sClose').addEventListener('click',()=>{if(document.activeElement)document.activeElement.blur();$('#sheet').classList.remove('open');ajustaFicha();S.openRow=null;render()});
 $('#sPrev').addEventListener('click',()=>stepSheet(-1));
 $('#impClose').addEventListener('click',impFechar);
