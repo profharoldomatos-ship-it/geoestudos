@@ -8,6 +8,16 @@ Formato **MAIOR.MENOR.CORREÇÃO** (o mesmo do GeoEstudos):
 
 A versão do app e a do robô aparecem no rodapé do GeoNotas. O robô (Google Apps Script) tem numeração própria (v1, v2…): sempre que ele muda, é preciso colar o código novo e fazer uma nova versão da implantação.
 
+## 1.19.0 · 14/12/2026 · atividade em grupo
+- Gabarito com a opção "Atividade em grupo": a câmera lê um cartão por grupo e mostra a lista da turma; toque nos alunos do grupo e "Salvar … para N alunos e ler o próximo cartão" (o botão fica sempre visível).
+- Quem já tem nota aparece apagado, com a nota e o grupo; tocar nele passa o aluno para o grupo atual. Leitura com alerta abre antes a conferência das bolinhas ("ver leitura" sempre disponível).
+- Relatórios → Questões: cada cartão conta uma vez (um grupo não pesa mais que um aluno sozinho); quem errou aparece como "Grupo 2 (nomes)".
+- Precisa do robô v16.
+
+## Robô v16 · 14/12/2026 · grupos
+- respSalvar aceita uma lista de alunos (mesmo cartão para todos) e guarda o grupo na nova coluna GRUPO da aba RESPOSTAS; gabaritos guardam a opção de grupo.
+- Descrição da implantação: "v16 · atividade em grupo".
+
 ## 1.18.0 · 14/12/2026 · gabaritos das atividades e análise por questão
 - Lançar → Nota 2: "Corrigir atividade pelo gabarito", com a lista de gabaritos do ano escolar (vale para as duas turmas) e "Novo gabarito": nome, 1 a 30 questões (A–D), resposta certa de cada questão, para onde vai a nota (atividade da aula de aprofundamento ou da Nota 2) e se marca presença/entrega.
 - Nota proporcional aos acertos (15 de 20 = 7,5). Até 10 questões: o quadro no canto da página; 11 a 15: cartão de 15; 16 a 20: cartão de 20; 21 a 30: cartão de 30 (em geonotas/cartoes, PDF e imagem).

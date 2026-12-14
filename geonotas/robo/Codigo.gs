@@ -6,7 +6,7 @@
  * o app só grava em células de lançamento (sem fórmula) e lê os resultados.
  */
 
-const VERSAO_ROBO = 'v15'; // numeração própria do robô do GeoNotas (veja geonotas/NOVIDADES.md)
+const VERSAO_ROBO = 'v16'; // numeração própria do robô do GeoNotas (veja geonotas/NOVIDADES.md)
 
 const CONFIG = {
   ANO: 2026,
@@ -676,7 +676,7 @@ function gabSalvar_(g) {
   try {
     const l = gabsLer_().filter(x => x.id !== g.id);
     l.push({ id: String(g.id), nome: String(g.nome).trim().slice(0, 60), ano: String(g.ano), nq: nq, alts: alts, chave: chave,
-      destino: String(g.destino || '').slice(0, 80), entregar: !!g.entregar, criado: g.criado || new Date().toISOString() });
+      destino: String(g.destino || '').slice(0, 80), entregar: !!g.entregar, grupo: !!g.grupo, criado: g.criado || new Date().toISOString() });
     return gabsGravar_(l);
   } finally { lock.releaseLock(); }
 }
@@ -684,7 +684,7 @@ function gabExcluir_(id) {
   const lock = LockService.getScriptLock(); lock.waitLock(15000);
   try { return gabsGravar_(gabsLer_().filter(x => x.id !== id)); } finally { lock.releaseLock(); }
 }
-const RESP_CAB_ = ['DATA', 'GABARITO', 'NOME DO GABARITO', 'ALUNO', 'RESPOSTAS', 'ACERTOS', 'QUESTÕES', 'NOTA'];
+const RESP_CAB_ = ['DATA', 'GABARITO', 'NOME DO GABARITO', 'ALUNO', 'RESPOSTAS', 'ACERTOS', 'QUESTÕES', 'NOTA', 'GRUPO'];
 function abaResp_(turma) {
   const id = CONFIG.TURMAS[turma];
   if (!id) throw new Error('Turma não configurada: ' + turma);
@@ -697,6 +697,7 @@ function abaResp_(turma) {
     sh.getRange('A:A').setNumberFormat('dd/MM/yyyy HH:mm');
     sh.getRange('E:E').setNumberFormat('@');
   }
+  if (sh.getRange(1, 9).getValue() !== 'GRUPO') sh.getRange(1, 9).setValue('GRUPO').setFontWeight('bold');   // abas criadas pela v15
   return sh;
 }
 function respLer_(turma) {
@@ -704,27 +705,37 @@ function respLer_(turma) {
   if (n < 2) return [];
   return sh.getRange(2, 1, n - 1, RESP_CAB_.length).getValues().filter(v => v[1] && v[3]).map(v => ({
     quando: v[0] instanceof Date ? v[0].toISOString() : String(v[0]), gid: String(v[1]), gnome: String(v[2]),
-    aluno: String(v[3]).trim(), resp: String(v[4]), acertos: Number(v[5]) || 0, nq: Number(v[6]) || 0, nota: Number(v[7]) || 0 }));
+    aluno: String(v[3]).trim(), resp: String(v[4]), acertos: Number(v[5]) || 0, nq: Number(v[6]) || 0, nota: Number(v[7]) || 0, grupo: String(v[8] || '') }));
 }
-/* q: turma, nome (aluno), g {id,nome}, resp ("ABD-*..."), acertos, nq, nota, alvo {kind,row,col}, entregue {row,col}? */
+/* q: turma, g {id,nome}, resp ("ABD-*..."), acertos, nq, nota, alvo {kind,col,row?}, entregue {col,row?}?,
+   e um aluno (nome + alvo.row) ou um grupo: alunos [{nome,row}] e grupo ("Grupo 2"). O mesmo cartão vale para todos. */
 function respSalvar_(q) {
-  const nome = String(q.nome || '').trim(), g = q.g || {}, resp = String(q.resp || '');
-  if (!nome || !g.id || !/^[A-E\-\*]{1,30}$/.test(resp)) throw new Error('Leitura inválida.');
+  const g = q.g || {}, resp = String(q.resp || ''), grupo = String(q.grupo || '').slice(0, 30);
+  const alunos = Array.isArray(q.alunos) && q.alunos.length ? q.alunos : [{ nome: q.nome, row: q.alvo && q.alvo.row }];
+  if (!g.id || !/^[A-E\-\*]{1,30}$/.test(resp) || alunos.some(a => !String(a.nome || '').trim() || !(Number(a.row) > 0))) throw new Error('Leitura inválida.');
   const nota = Number(q.nota);
   if (!(nota >= 0 && nota <= 10)) throw new Error('Nota inválida.');
-  let linha = null;
-  if (q.entregue && q.entregue.col) linha = saveCell_(q.turma, q.alvo.kind, q.entregue.row, q.entregue.col, true, nome);
-  if (q.alvo && q.alvo.col) linha = saveCell_(q.turma, q.alvo.kind, q.alvo.row, q.alvo.col, nota, nome);
+  const linhas = [];
+  alunos.forEach(a => {
+    const nome = String(a.nome).trim();
+    let linha = null;
+    if (q.entregue && q.entregue.col) linha = saveCell_(q.turma, q.alvo.kind, a.row, q.entregue.col, true, nome);
+    if (q.alvo && q.alvo.col) linha = saveCell_(q.turma, q.alvo.kind, a.row, q.alvo.col, nota, nome);
+    linhas.push(linha);
+  });
   const lock = LockService.getScriptLock(); lock.waitLock(15000);
   try {
     const sh = abaResp_(q.turma), n = sh.getLastRow();
     const dados = n < 2 ? [] : sh.getRange(2, 2, n - 1, 3).getValues();
-    const i = dados.findIndex(v => String(v[0]) === String(g.id) && String(v[2]).trim() === nome);
-    const lin = [new Date(), String(g.id), String(g.nome || ''), nome, resp, Number(q.acertos) || 0, Number(q.nq) || resp.length, nota];
-    if (i >= 0) sh.getRange(i + 2, 1, 1, lin.length).setValues([lin]);
-    else sh.appendRow(lin);
+    alunos.forEach(a => {
+      const nome = String(a.nome).trim();
+      const i = dados.findIndex(v => String(v[0]) === String(g.id) && String(v[2]).trim() === nome);
+      const lin = [new Date(), String(g.id), String(g.nome || ''), nome, resp, Number(q.acertos) || 0, Number(q.nq) || resp.length, nota, grupo];
+      if (i >= 0) sh.getRange(i + 2, 1, 1, lin.length).setValues([lin]);
+      else { sh.appendRow(lin); dados.push([String(g.id), '', nome]); }
+    });
   } finally { lock.releaseLock(); }
-  return { linha: linha };
+  return { linha: linhas[linhas.length - 1], linhas: linhas };
 }
 
 /* ---------- v14: Desempenho pela rubrica ----------

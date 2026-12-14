@@ -241,6 +241,18 @@ html,body{overflow-x:clip}
 .rub-link{background:none;border:0;color:var(--brand);font:inherit;font-weight:800;cursor:pointer;padding:8px 0}
 .rub-mk{flex:none;width:34px;height:34px;border-radius:50%;border:1px solid var(--line);background:var(--field);color:var(--muted);font-size:15px;cursor:pointer}
 .rub-mk.on{color:var(--brand);border-color:var(--brand)}
+.gres{margin:12px 14px 4px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;display:flex;justify-content:space-between;align-items:center;max-width:452px}
+.gres span{color:var(--muted)}.gres b{font-size:28px}.gres b.g7{color:var(--ok)}.gres b.g0{color:var(--low)}
+.gmini{margin:4px 16px 8px;font-size:13.5px;color:var(--muted)}.gmini .low{color:var(--low)}
+.ggh{margin:8px 16px 6px;display:flex;justify-content:space-between;align-items:baseline;max-width:448px}.ggh b{font-size:16px}.ggh span{font-size:12.5px;color:var(--muted)}
+.glst{margin:0 14px;background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden;max-width:460px}
+.gal{display:flex;align-items:center;gap:10px;width:100%;padding:11px 12px;border:0;border-top:1px solid var(--line);background:none;font:inherit;font-size:14.5px;color:var(--ink);text-align:left;cursor:pointer;min-height:48px}
+.gal:first-child{border-top:0}.gal i{width:22px;height:22px;border-radius:7px;border:1.5px solid var(--line);display:grid;place-items:center;font-style:normal;color:#fff;flex:none;font-size:14px}
+.gal.on{background:var(--ok-bg)}.gal.on i{background:var(--ok);border-color:var(--ok)}
+.gal.done{color:var(--muted)}.gal em{margin-left:auto;font-style:normal;font-size:12px;background:var(--field);border-radius:999px;padding:2px 8px;white-space:nowrap}
+.gsv{display:block;margin:12px 14px 0;width:calc(100% - 28px);max-width:460px;padding:15px;position:sticky;bottom:calc(12px + env(safe-area-inset-bottom,0px));box-shadow:0 6px 18px rgba(0,0,0,.25);z-index:2}.gsv:disabled{opacity:.5}
+@media(min-width:500px){.gres,.ggh,.glst,.gsv{margin-left:auto;margin-right:auto}}
+.ged-ck small{color:var(--muted);font-size:12.5px}
 .omr-cta.as{cursor:default;margin-bottom:0;border-radius:14px 14px 0 0}
 .gabs{background:var(--card);border:1px solid var(--line);border-top:0;border-radius:0 0 14px 14px;padding:4px 12px 6px;margin-bottom:8px}
 .gabs-h{font-weight:800;padding:8px 0 4px}
@@ -977,7 +989,7 @@ function gabsCard(d){
   const meus=GABS.filter(g=>g.ano===ano).sort((a,b)=>String(b.criado).localeCompare(String(a.criado)));
   const P=gProva();
   const item=(g,prova)=>{const col=prova?colProva(d):colDestino(d,g.destino),n=cont(g.id);
-    return '<div class="gi"><button class="gi-t" data-gabed="'+(prova?'':esc(g.id))+'"'+(prova?' disabled':'')+'><b>'+esc(g.nome)+'</b><small>'+g.nq+' questões · '+(g.alts===5?'A–E':'A–D')+' · '+(prova?'nota na Prova (Nota 3)':col?'nota em '+esc(destNome(d,col)):'<span class="low">coluna não encontrada</span>')+(n?' · '+n+' corrigido'+(n>1?'s':''):'')+'</small></button>'+
+    return '<div class="gi"><button class="gi-t" data-gabed="'+(prova?'':esc(g.id))+'"'+(prova?' disabled':'')+'><b>'+esc(g.nome)+'</b><small>'+g.nq+' questões · '+(g.alts===5?'A–E':'A–D')+(g.grupo?' · em grupo':'')+' · '+(prova?'nota na Prova (Nota 3)':col?'nota em '+esc(destNome(d,col)):'<span class="low">coluna não encontrada</span>')+(n?' · '+n+' corrigido'+(n>1?'s':''):'')+'</small></button>'+
       '<button class="gi-u" data-gabuse="'+(prova?'prova':esc(g.id))+'"'+(col?'':' disabled')+'>usar</button></div>'};
   return '<div class="omr-cta as"><span class="omr-ic">📷</span><span>Corrigir atividade pelo gabarito<small>Escolha o gabarito e aponte a câmera para o cartão</small></span></div>'+
     '<div class="gabs" id="gabsBox"><div class="gabs-h">Qual gabarito? · '+ano+'º ano</div>'+meus.map(g=>item(g,false)).join('')+(P.chave.length===NQ?item(P,true):'')+'</div>'+
@@ -994,7 +1006,7 @@ function gabEditor(g0){
   const d=cur(),ano=anoTurma(),grupos=destinos(d),todas=grupos.flatMap(x=>x[1]);
   const vazia=c=>d.rows.every(r=>{const v=r.cells[c.c];return !v||v.v===''||v.v==null});
   const E=OMRUI.ged={id:g0?g0.id:'g'+Date.now().toString(36),nome:g0?g0.nome:'',nq:g0?g0.nq:10,alts:4,chave:g0?[...g0.chave]:[],
-    destino:g0?g0.destino:((todas.find(vazia)||todas[0]||{}).label||''),entregar:g0?g0.entregar:true,criado:g0&&g0.criado,novo:!g0};
+    destino:g0?g0.destino:((todas.find(vazia)||todas[0]||{}).label||''),entregar:g0?g0.entregar:true,grupo:g0?!!g0.grupo:false,criado:g0&&g0.criado,novo:!g0};
   omrEl().classList.add('open');document.body.style.overflow='hidden';
   if(!OMRUI.voltar){history.pushState({geonotasOmr:1},'');OMRUI.voltar=true}
   gabEdDesenha();
@@ -1013,6 +1025,7 @@ function gabEdDesenha(){
     '<div class="ged-lb">Respostas certas (toque na letra)</div><div class="ged-card">'+grade+'</div>'+
     '<label class="ged-lb" for="gedD">A nota vai para</label><select id="gedD">'+grupos.map(([n,cs])=>'<optgroup label="'+esc(n)+'">'+cs.map(c=>'<option value="'+esc(c.label)+'"'+(c.label===E.destino?' selected':'')+'>'+esc(destNome(d,c))+'</option>').join('')+'</optgroup>').join('')+'</select>'+
     (ce?'<label class="ged-ck"><input type="checkbox" id="gedE"'+(E.entregar?' checked':'')+'> '+esc(ceNome)+'</label>':'')+
+    '<label class="ged-ck"><input type="checkbox" id="gedG"'+(E.grupo?' checked':'')+'> <span><b>Atividade em grupo</b><br><small>Uma leitura por cartão; depois você toca nos alunos do grupo</small></span></label>'+
     '<div class="hint">Nota proporcional aos acertos: '+Math.round(E.nq*0.75)+' de '+E.nq+' = '+fmtN(notaDe(Math.round(E.nq*0.75),{nq:E.nq}))+'. Duas marcas na mesma questão anulam a questão.</div>'+
     '<button class="ged-sv" id="gedS"'+(falta||!E.nome.trim()?' disabled':'')+'>'+(falta?'Falta marcar '+falta+' resposta'+(falta>1?'s':''):!E.nome.trim()?'Dê um nome ao gabarito':'Salvar gabarito')+'</button>'+
     (E.novo?'':'<button class="ged-del" id="gedR">Excluir gabarito</button>')+'</div></div>';
@@ -1023,9 +1036,10 @@ function gabEdDesenha(){
   el.querySelectorAll('[data-gq]').forEach(b=>b.addEventListener('click',()=>{E.chave[+b.dataset.gq]=b.dataset.gl;const sc=el.querySelector('.ged'),y=sc.scrollTop;gabEdDesenha();el.querySelector('.ged').scrollTop=y}));
   $('#gedD').addEventListener('change',e=>{E.destino=e.target.value;const y=el.querySelector('.ged').scrollTop;gabEdDesenha();el.querySelector('.ged').scrollTop=y});
   const ck=$('#gedE');if(ck)ck.addEventListener('change',()=>{E.entregar=ck.checked});
+  const gg=$('#gedG');gg.addEventListener('change',()=>{E.grupo=gg.checked});
   $('#gedS').addEventListener('click',async()=>{
     const b=$('#gedS');b.disabled=true;b.textContent='Salvando…';
-    const g={id:E.id,nome:E.nome.trim(),ano:anoTurma(),nq:E.nq,alts:4,chave:E.chave.slice(0,E.nq).join(''),destino:E.destino,entregar:!!ce&&E.entregar,criado:E.criado};
+    const g={id:E.id,nome:E.nome.trim(),ano:anoTurma(),nq:E.nq,alts:4,chave:E.chave.slice(0,E.nq).join(''),destino:E.destino,entregar:!!ce&&E.entregar,grupo:!!E.grupo,criado:E.criado};
     try{GABS=(await api('gabSalvar',{g})).lista;toast('Gabarito salvo.');fecharCorrecao()}
     catch(e){b.disabled=false;b.textContent='Salvar gabarito';toast('Não salvou: '+e.message+(/desconhecida/i.test(e.message)?' (atualize o robô para a v15)':''))}});
   const del=$('#gedR');if(del)del.addEventListener('click',async()=>{
@@ -1052,14 +1066,66 @@ function destravarTela(){
   try{screen.orientation.unlock()}catch(e){}
   if(OMRUI.fs&&document.fullscreenElement)document.exitFullscreen().catch(()=>{});OMRUI.fs=false;
 }
+/* atividade em grupo: um cartão por grupo; depois de ler, o professor toca nos alunos do grupo */
+const rowGrupo=()=>({r:null,n:'',nome:'Grupo '+OMRUI.grupoN,grupo:true});
+function grupoProx(G){const R=RESPS[S.turma]||[];let mx=0;R.filter(x=>x.gid===G.id).forEach(x=>{const m=String(x.grupo||'').match(/(\d+)/);if(m)mx=Math.max(mx,+m[1])});return mx+1}
+function grupoDe(nome){const G=gAtual(),x=(RESPS[S.turma]||[]).find(y=>y.gid===G.id&&y.aluno===nome);return x&&x.grupo||''}
+function desenhaGrupo(){
+  const el=omrEl(),d=cur(),col=OMRUI.col,GA=gAtual(),ac=acertos(),n=notaDe(ac),sel=OMRUI.sel;
+  const alertas=OMRUI.marc.some((m,q)=>m.length>1||(!m.length&&!OMRUI.manual)||OMRUI.duv[q].length);
+  const lst=d.rows.map(r=>{const c=r.cells[col.c],tem=c&&c.v!==''&&c.v!=null,on=sel.has(r.r),gr=grupoDe(r.nome);
+    return '<button class="gal'+(on?' on':'')+(tem&&!on?' done':'')+'" data-gal="'+r.r+'" aria-pressed="'+on+'"><i>'+(on?'✓':'')+'</i><span>'+esc(nn(r.n))+' · '+esc(r.nome)+'</span>'+(tem&&!on?'<em>'+esc(shown(c.v))+(gr?' · '+esc(gr.toLowerCase()):'')+'</em>':'')+'</button>'}).join('');
+  const k=sel.size;
+  el.innerHTML='<div class="omr-conf"><div class="hd"><button class="iconbtn" id="ogX" aria-label="Fechar">✕</button><div class="nome">Grupo '+OMRUI.grupoN+' · Turma '+esc(S.turma)+
+    '<small>'+esc(GA.nome)+(OMRUI.manual?' · marcação à mão':' · cartão lido')+'</small></div></div>'+
+    '<div class="gres"><span>'+ac+' acerto'+(ac===1?'':'s')+' de '+GA.nq+'</span><b class="'+(n>=7?'g7':'g0')+'">'+fmtN(n)+'</b></div>'+
+    '<div class="gmini">'+(alertas?'<span class="low">⚠️ A leitura tem alertas.</span>':'Leitura sem alertas.')+' <button class="lnk" id="ogV">ver leitura</button></div>'+
+    '<div class="ggh"><b>Quem fez este cartão?</b><span>'+k+' marcado'+(k===1?'':'s')+'</span></div><div class="glst">'+lst+'</div>'+
+    '<button class="btn2 p gsv" id="ogS"'+(k?'':' disabled')+'>'+(k?'Salvar '+fmtN(n)+' para '+k+' aluno'+(k>1?'s':'')+' e ler o próximo cartão':'Toque nos alunos do grupo')+'</button>'+
+    '<div class="oleg">Quem já recebeu nota aparece apagado, com a nota e o grupo. Tocar nele passa o aluno para este grupo.</div></div>';
+  $('#ogX').addEventListener('click',fecharCorrecao);
+  $('#ogV').addEventListener('click',desenhaConf);
+  el.querySelectorAll('[data-gal]').forEach(b=>b.addEventListener('click',()=>{const r=+b.dataset.gal;if(sel.has(r))sel.delete(r);else sel.add(r);
+    const y=el.querySelector('.omr-conf').scrollTop;desenhaGrupo();el.querySelector('.omr-conf').scrollTop=y}));
+  $('#ogS').addEventListener('click',salvarGrupo);
+}
+function salvarGrupo(){
+  const d=cur(),col=OMRUI.col,colE=OMRUI.colE,GA=gAtual(),ac=acertos(),n=nota(),turma=S.turma,kind=S.kind,grupo='Grupo '+OMRUI.grupoN;
+  const rows=d.rows.filter(r=>OMRUI.sel.has(r.r));if(!rows.length)return;
+  const L=letras(),resp=OMRUI.marc.map(m=>m.length===1?L[m[0]]:m.length?'*':'-').join('');
+  const antes=rows.map(r=>[r,r.cells[col.c].v,colE?r.cells[colE.c].v:null]);
+  rows.forEach(r=>{r.cells[col.c].v=fmtN(n);if(colE)r.cells[colE.c].v=true});
+  if(RESPS[turma]){const nomes=rows.map(r=>r.nome);RESPS[turma]=RESPS[turma].filter(x=>!(x.gid===GA.id&&nomes.includes(x.aluno))).concat(rows.map(r=>({gid:GA.id,gnome:GA.nome,aluno:r.nome,resp,acertos:ac,nq:GA.nq,nota:n,grupo,quando:new Date().toISOString()})))}
+  OMRUI.fila=(OMRUI.fila||0)+1;S.pending++;setSync('salvando '+OMRUI.fila+'…','busy');
+  const base={turma,g:{id:GA.id,nome:GA.nome},resp,acertos:ac,nq:GA.nq,nota:n,grupo,alvo:{kind,col:col.c},entregue:colE?{col:colE.c}:null};
+  const v16=parseInt(String(S.cfg.robo||'').replace(/\D/g,''))>=16;
+  const envio=v16?api('respSalvar',Object.assign({alunos:rows.map(r=>({nome:r.nome,row:r.r}))},base))
+    :rows.reduce((p,r)=>p.then(()=>api('respSalvar',Object.assign({},base,{nome:r.nome,alvo:{kind,row:r.r,col:col.c},entregue:colE?{row:r.r,col:colE.c}:null}))),Promise.resolve());
+  envio.then(res=>{
+    (res&&res.linhas||[]).forEach(fr=>{if(!fr)return;const i=d.rows.findIndex(x=>x.r===fr.r);if(i>=0)Object.keys(d.rows[i].cells).forEach(k=>{if(fr.cells[k])d.rows[i].cells[k]=fr.cells[k]})});
+    if(S.data[turma])delete S.data[turma].final;
+  }).catch(e=>{
+    antes.forEach(([r,v,ve])=>{r.cells[col.c].v=v;if(colE)r.cells[colE.c].v=ve});OMRUI.erros=(OMRUI.erros||[]).concat(grupo);
+    toast('⚠️ O '+grupo.toLowerCase()+' NÃO foi salvo ('+(e.message||e)+'). Leia o cartão de novo.');
+    if(!omrEl().classList.contains('open'))render();
+  }).finally(()=>{
+    OMRUI.fila--;S.pending--;
+    setSync(OMRUI.fila?'salvando '+OMRUI.fila+'…':(OMRUI.erros&&OMRUI.erros.length?'erro':'salvo ✓'),OMRUI.fila?'busy':(OMRUI.erros&&OMRUI.erros.length?'err':''));
+    if(!OMRUI.fila)OMRUI.erros=[];
+  });
+  toast(grupo+': '+fmtN(n)+' para '+rows.length+' aluno'+(rows.length>1?'s':''));
+  OMRUI.grupoN++;OMRUI.sel=new Set();
+  camera(rowGrupo(),true);
+}
 async function abrirCorrecao(rowR,G){
   const d=cur();G=G||gProva();
   const col=G.prova?colProva(d):colDestino(d,G.destino);
   if(!col){toast(G.prova?'Não encontrei a coluna PROVA na Nota 3.':'Não encontrei nesta turma a coluna "'+rotulo(String(G.destino).split(' › ').pop())+'". Edite o gabarito.');return}
   if(G.chave.length!==G.nq){toast('Defina o gabarito antes.');return}
   OMRUI.G=G.prova?null:G;OMRUI.T=OMR.tplDe(G);OMRUI.colE=!G.prova&&G.entregar?colEntrega(d,col):null;
-  OMRUI.seq=rowR==null;OMRUI.col=col;
-  const row=rowR==null?proximoSemNota(d,col,null):d.rows.find(r=>r.r===rowR);
+  OMRUI.seq=rowR==null;OMRUI.col=col;OMRUI.grupo=!!G.grupo;
+  if(OMRUI.grupo){OMRUI.grupoN=grupoProx(G);OMRUI.sel=new Set()}
+  const row=OMRUI.grupo?rowGrupo():rowR==null?proximoSemNota(d,col,null):d.rows.find(r=>r.r===rowR);
   if(!row){toast(G.prova?'Todos os alunos já têm nota de prova.':'Todos os alunos já têm nota em '+destNome(d,col)+'.');return}
   omrEl().classList.add('open');document.body.style.overflow='hidden';
   // botão Voltar do celular: fecha a correção e volta à lista (em vez de sair do GeoNotas)
@@ -1081,10 +1147,10 @@ async function camera(row,trocar){
   OMRUI.row=row;OMRUI.hist=[];OMRUI.armado=!trocar;
   const el=omrEl();
   el.innerHTML='<div class="omr-cam"><video id="omrV" playsinline muted autoplay></video><canvas id="omrO"></canvas>'+
-    '<div class="omr-top"><button class="omr-x" id="omrX" aria-label="Fechar">✕</button><span class="omr-nm">'+esc(nn(row.n))+' · '+esc(row.nome)+'</span><button class="omr-x" id="omrL" aria-label="Lanterna" hidden>💡</button><button class="omr-ori'+(oriH()?' on':'')+'" id="omrR" aria-pressed="'+oriH()+'">'+ORI_IC+'<span>'+(oriH()?'Horizontal':'Girar')+'</span></button></div>'+
-    (OMRUI.seq?'<button class="omr-pula" id="omrP">Pular aluno ›</button>':'')+
+    '<div class="omr-top"><button class="omr-x" id="omrX" aria-label="Fechar">✕</button><span class="omr-nm">'+(row.grupo?esc(row.nome)+' · '+esc(gAtual().nome):esc(nn(row.n))+' · '+esc(row.nome))+'</span><button class="omr-x" id="omrL" aria-label="Lanterna" hidden>💡</button><button class="omr-ori'+(oriH()?' on':'')+'" id="omrR" aria-pressed="'+oriH()+'">'+ORI_IC+'<span>'+(oriH()?'Horizontal':'Girar')+'</span></button></div>'+
+    (OMRUI.seq&&!row.grupo?'<button class="omr-pula" id="omrP">Pular aluno ›</button>':'')+
     '<div class="omr-frame" id="omrF"></div>'+
-    '<div class="omr-hint" id="omrH">'+(trocar?'<b>Troque a prova</b> e enquadre o gabarito de '+esc(row.nome.split(' ')[0])+'.':'Enquadre o '+(gAtual().nq>10?'<b>cartão-resposta</b>':'gabarito')+' com os <b>4 quadrados pretos</b> dentro da moldura. <br>A leitura acontece sozinha.')+'</div>'+
+    '<div class="omr-hint" id="omrH">'+(trocar?(row.grupo?'<b>Próximo cartão</b> ('+esc(row.nome.toLowerCase())+'): enquadre o cartão-resposta.':'<b>Troque a prova</b> e enquadre o gabarito de '+esc(row.nome.split(' ')[0])+'.'):'Enquadre o '+(gAtual().nq>10?'<b>cartão-resposta</b>':'gabarito')+' com os <b>4 quadrados pretos</b> dentro da moldura. <br>A leitura acontece sozinha.')+'</div>'+
     '<button class="omr-shot" id="omrS" aria-label="Ler agora"></button><button class="omr-man" id="omrM">Sem câmera: marcar à mão</button></div>';
   $('#omrX').addEventListener('click',fecharCorrecao);
   $('#omrR').addEventListener('click',async()=>{
@@ -1152,6 +1218,7 @@ function conferir(row,r){
   if(OMRUI.fs)try{screen.orientation.lock('portrait').catch(()=>{})}catch(e){}   // a conferência é em pé
   const nq=gAtual().nq;OMRUI.row=row;OMRUI.marc=[...Array(nq)].map((_,q)=>r?r.resp[q].marc.slice():[]);
   OMRUI.duv=[...Array(nq)].map((_,q)=>r?r.resp[q].duv.slice():[]);OMRUI.manual=!r;
+  if(OMRUI.grupo&&r&&!OMRUI.marc.some((m,q)=>m.length!==1||OMRUI.duv[q].length)){desenhaGrupo();return}
   desenhaConf();
 }
 function acertos(){const g=gAtual().chave,L=letras();return OMRUI.marc.reduce((s,m,q)=>s+(m.length===1&&L[m[0]]===g[q]?1:0),0)}
@@ -1170,18 +1237,18 @@ function desenhaConf(){
     return '<div class="og"><span class="oq">'+(q+1)+'</span>'+bol+'<span class="or">'+(dup?'⚠️':acertou?'✅':vazio?'·':'❌')+'</span></div>'});
   const ac=acertos(),n=notaDe(ac);
   el.innerHTML='<div class="omr-conf"><div class="hd"><button class="iconbtn" id="ocX" aria-label="Fechar">✕</button><div class="nome">'+esc(row.nome)+
-    '<small>Turma '+esc(S.turma)+' · nº '+esc(nn(row.n))+' · '+esc(GA.nome)+(OMRUI.manual?' · marcação à mão':'')+'</small></div></div>'+
+    '<small>Turma '+esc(S.turma)+(row.grupo?'':' · nº '+esc(nn(row.n)))+' · '+esc(GA.nome)+(OMRUI.manual?' · marcação à mão':'')+'</small></div></div>'+
     '<div class="omr-body" style="--nc:'+L.length+'"><div class="og h"><span></span>'+[...L].map(l=>'<span>'+l+'</span>').join('')+'<span></span></div>'+linhas.join('')+'</div>'+
     '<div class="ogab"><span class="ogab-t">Gabarito'+(GA.prova?' do '+anoTurma()+'º ano':' · '+esc(GA.nome))+'</span><div class="ogab-l">'+[...g].map((l,q)=>'<span><small>'+(q+1)+'</small>'+l+'</span>').join('')+'</div></div>'+
     (alertas.length?'<div class="oal">⚠️ '+alertas.join('<br>⚠️ ')+'<br><small>Toque numa bolinha para corrigir a leitura.</small></div>':'<div class="oal ok">Toque numa bolinha se precisar corrigir a leitura.</div>')+
     '<div class="onota"><span>'+ac+' acerto'+(ac===1?'':'s')+' de '+GA.nq+'</span><b class="'+(n>=7?'g7':'g0')+'">'+fmtN(n)+'</b></div>'+
-    '<div class="obt"><button class="btn2" id="ocR">'+(OMRUI.manual?'Usar câmera':'Refazer leitura')+'</button><button class="btn2 p" id="ocS">Salvar '+fmtN(n)+(OMRUI.seq?' e próximo ›':'')+'</button></div>'+
+    '<div class="obt"><button class="btn2" id="ocR">'+(OMRUI.manual?'Usar câmera':'Refazer leitura')+'</button><button class="btn2 p" id="ocS">'+(OMRUI.grupo?'Escolher os alunos do grupo ›':'Salvar '+fmtN(n)+(OMRUI.seq?' e próximo ›':''))+'</button></div>'+
     '<div class="oleg">Verde: marcou a certa · vermelho: marcou errada (o contorno tracejado mostra a certa) · amarelo: duas marcações, anulada. A imagem da câmera não é salva.</div>'+'</div>';
   el.querySelectorAll('.ob').forEach(b=>b.addEventListener('click',()=>{const q=+b.dataset.q,o=+b.dataset.o,m=OMRUI.marc[q];
     const i=m.indexOf(o);if(i>=0)m.splice(i,1);else m.push(o);m.sort();OMRUI.duv[q]=[];desenhaConf()}));
   $('#ocX').addEventListener('click',fecharCorrecao);
   $('#ocR').addEventListener('click',()=>camera(row));
-  $('#ocS').addEventListener('click',salvarProva);
+  $('#ocS').addEventListener('click',()=>OMRUI.grupo?desenhaGrupo():salvarProva());
 }
 /* Salvar não espera o robô: a nota aparece na hora, a gravação segue por trás e o próximo aluno já abre.
    Cada prova é uma célula própria (linha do aluno × coluna PROVA), então uma gravação nunca apaga outra. */
@@ -1459,7 +1526,7 @@ function setPriv(on){
 /* ===== Importação das notas dos Google Formulários =====
    Vale só o PRIMEIRO envio de cada aluno; nota = pontos ÷ total × 10. */
 const IMP={};
-const APP_VERSAO='1.18.0',APP_DATA='2026-12-13';
+const APP_VERSAO='1.19.0',APP_DATA='2026-12-13';
 function impFechar(){$('#imp').classList.remove('open')}
 async function abrirImport(){
   $('#imp').classList.add('open');$('#impTit').textContent='Importar dos formulários';$('#impSub').textContent='Turma '+S.turma+' · escolha a atividade';
@@ -1992,10 +2059,13 @@ function relQuestoes(A,turma){
   ids.sort((a,b)=>ult(b).localeCompare(ult(a)));
   if(!ids.includes(REL.gq))REL.gq=ids[0],REL.q=null;
   const nomeDe=id=>{const g=gDe(id);return g?g.nome:(R.find(x=>x.gid===id)||{}).gnome||id};
-  const sel='<select id="relGq" aria-label="Gabarito">'+ids.map(id=>'<option value="'+esc(id)+'"'+(id===REL.gq?' selected':'')+'>'+esc(nomeDe(id))+' ('+new Set(R.filter(x=>x.gid===id).map(x=>x.aluno)).size+' cartões)</option>').join('')+'</select>';
+  const sel='<select id="relGq" aria-label="Gabarito">'+ids.map(id=>'<option value="'+esc(id)+'"'+(id===REL.gq?' selected':'')+'>'+esc(nomeDe(id))+' ('+new Set(R.filter(x=>x.gid===id).map(x=>x.grupo?'g:'+x.grupo:'a:'+x.aluno)).size+' cartões)</option>').join('')+'</select>';
   const G=gDe(REL.gq);
   if(!G||!G.chave)return sel+'<div class="empty">O gabarito "'+esc(nomeDe(REL.gq))+'" foi excluído ou não está neste aparelho, então não dá para conferir as questões.</div>';
-  const L=R.filter(x=>x.gid===REL.gq),nq=G.nq,n=L.length;
+  // cada cartão conta uma vez (num grupo, todos os alunos têm o mesmo cartão)
+  const cart={},chv=x=>x.grupo?'g:'+x.grupo:'a:'+x.aluno;
+  R.filter(x=>x.gid===REL.gq).forEach(x=>{const k=chv(x);if(!cart[k]||x.quando>cart[k].quando)cart[k]=Object.assign({},x,{alunos:(cart[k]||{}).alunos||[]});cart[k].alunos.push(x.aluno)});
+  const L=Object.values(cart),nq=G.nq,n=L.length;
   const Q=[...Array(nq)].map((_,q)=>{const certa=G.chave[q],cont={};let ok=0;
     L.forEach(x=>{const m=x.resp[q]||'-';if(m===certa)ok++;else cont[m]=(cont[m]||0)+1});
     const errada=Object.entries(cont).filter(([m])=>/[A-E]/.test(m)).sort((a,b)=>b[1]-a[1])[0];
@@ -2003,8 +2073,8 @@ function relQuestoes(A,turma){
   const media=n?L.reduce((s,x)=>s+x.acertos,0)/n:0,fracas=Q.filter(x=>x.pct<50).map(x=>String(x.q+1).padStart(2,'0'));
   const cls=p=>p>=70?'ok':p>=50?'mid':'low';
   let quem='';
-  if(REL.q!=null&&REL.q<nq){const q=REL.q,cer=G.chave[q],err=L.filter(x=>(x.resp[q]||'-')!==cer).sort((a,b)=>a.aluno.localeCompare(b.aluno));
-    quem='<div class="rel-quem"><b>Questão '+(q+1)+' · certa: '+cer+' · '+err.length+' não acertaram</b>'+(err.length?err.map(x=>{const m=x.resp[q]||'-';return esc(x.aluno)+' — '+(m==='-'?'em branco':m==='*'?'duas marcas':'marcou '+m)}).join('<br>'):'Todos acertaram.')+'</div>'}
+  if(REL.q!=null&&REL.q<nq){const q=REL.q,cer=G.chave[q],err=L.filter(x=>(x.resp[q]||'-')!==cer).sort((a,b)=>(a.grupo||a.aluno).localeCompare(b.grupo||b.aluno,'pt',{numeric:true}));
+    quem='<div class="rel-quem"><b>Questão '+(q+1)+' · certa: '+cer+' · '+err.length+' cartão(ões) não acertaram</b>'+(err.length?err.map(x=>{const m=x.resp[q]||'-';return (x.grupo?esc(x.grupo)+' ('+esc(x.alunos.map(a=>a.split(' ')[0]).join(', '))+')':esc(x.aluno))+' — '+(m==='-'?'em branco':m==='*'?'duas marcas':'marcou '+m)}).join('<br>'):'Todos acertaram.')+'</div>'}
   return sel+'<div class="rel-card"><div class="rel-h"><b>Acertos por questão · '+esc(turma)+'</b><span>'+n+' cartões lidos</span></div>'+
     '<div class="rel-tx" style="margin-bottom:8px">Média: '+fmtN(media)+' de '+nq+' ('+fmtN(media/nq*10)+').'+(fracas.length?' Questões com menos de 50%: <b class="low">'+fracas.join(', ')+'</b>.':'')+'</div>'+
     Q.map(x=>'<button class="rel-aq'+(REL.q===x.q?' sel':'')+'" data-aq="'+x.q+'"><span class="n">'+String(x.q+1).padStart(2,'0')+'</span><span class="rel-bt"><i class="'+cls(x.pct)+'" style="width:'+Math.max(2,x.pct)+'%"></i></span><b>'+x.pct+'%</b>'+
