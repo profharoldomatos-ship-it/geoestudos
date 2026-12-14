@@ -6,7 +6,7 @@
  * o app só grava em células de lançamento (sem fórmula) e lê os resultados.
  */
 
-const VERSAO_ROBO = 'v14'; // numeração própria do robô do GeoNotas (veja geonotas/NOVIDADES.md)
+const VERSAO_ROBO = 'v15'; // numeração própria do robô do GeoNotas (veja geonotas/NOVIDADES.md)
 
 const CONFIG = {
   ANO: 2026,
@@ -126,6 +126,21 @@ function doPost(e) {
       case 'chamadaSalvar':
         sessaoValida_(q.token);
         return json_({ ok: true, chamada: chamadaSalvar_(q.turma, q.data, q.itens, q.na, q.aulas) });
+      case 'gabs':
+        sessaoValida_(q.token);
+        return json_({ ok: true, lista: gabsLer_() });
+      case 'gabSalvar':
+        sessaoValida_(q.token);
+        return json_({ ok: true, lista: gabSalvar_(q.g) });
+      case 'gabExcluir':
+        sessaoValida_(q.token);
+        return json_({ ok: true, lista: gabExcluir_(q.id) });
+      case 'respostas':
+        sessaoValida_(q.token);
+        return json_({ ok: true, lista: respLer_(q.turma) });
+      case 'respSalvar':
+        sessaoValida_(q.token);
+        return json_(Object.assign({ ok: true }, respSalvar_(q)));
       case 'desemp':
         sessaoValida_(q.token);
         return json_({ ok: true, lista: desempLer_(q.turma) });
@@ -634,6 +649,83 @@ function chamadaSalvar_(turma, data, itens, na, aulas) {
 }
 function chave_(d) { const m = String(d).split('/'); return m.length === 3 ? m[2] + m[1] + m[0] : String(d); }
 
+
+
+/* ---------- v15: gabaritos das atividades e respostas lidas pela câmera ----------
+   Gabaritos: guardados pelo robô (valem para as duas turmas do mesmo ano escolar), por ano letivo.
+   Respostas: aba RESPOSTAS de cada turma, uma linha por aluno × gabarito (a última leitura vale). */
+function gabsChave_() { return 'gabs_' + CONFIG.ANO; }
+function gabsLer_() {
+  const s = PropertiesService.getScriptProperties().getProperty(gabsChave_());
+  try { return s ? JSON.parse(s) : []; } catch (e) { return []; }
+}
+function gabsGravar_(l) {
+  const txt = JSON.stringify(l);
+  if (txt.length > 8500) throw new Error('Gabaritos demais guardados neste ano: exclua alguns antigos.');
+  PropertiesService.getScriptProperties().setProperty(gabsChave_(), txt);
+  return l;
+}
+function gabSalvar_(g) {
+  g = g || {};
+  const nq = Number(g.nq), alts = Number(g.alts) || 4, chave = String(g.chave || '').toUpperCase();
+  if (!g.id || !String(g.nome || '').trim()) throw new Error('Gabarito sem nome.');
+  if (!(nq >= 1 && nq <= 30)) throw new Error('O gabarito vai de 1 a 30 questões.');
+  if (!new RegExp('^[' + 'ABCDE'.slice(0, alts) + ']{' + nq + '}$').test(chave)) throw new Error('Marque a resposta certa de todas as questões.');
+  if (!/^[789]$/.test(String(g.ano))) throw new Error('Ano escolar inválido.');
+  const lock = LockService.getScriptLock(); lock.waitLock(15000);
+  try {
+    const l = gabsLer_().filter(x => x.id !== g.id);
+    l.push({ id: String(g.id), nome: String(g.nome).trim().slice(0, 60), ano: String(g.ano), nq: nq, alts: alts, chave: chave,
+      destino: String(g.destino || '').slice(0, 80), entregar: !!g.entregar, criado: g.criado || new Date().toISOString() });
+    return gabsGravar_(l);
+  } finally { lock.releaseLock(); }
+}
+function gabExcluir_(id) {
+  const lock = LockService.getScriptLock(); lock.waitLock(15000);
+  try { return gabsGravar_(gabsLer_().filter(x => x.id !== id)); } finally { lock.releaseLock(); }
+}
+const RESP_CAB_ = ['DATA', 'GABARITO', 'NOME DO GABARITO', 'ALUNO', 'RESPOSTAS', 'ACERTOS', 'QUESTÕES', 'NOTA'];
+function abaResp_(turma) {
+  const id = CONFIG.TURMAS[turma];
+  if (!id) throw new Error('Turma não configurada: ' + turma);
+  const ss = SpreadsheetApp.openById(id);
+  let sh = ss.getSheetByName('RESPOSTAS');
+  if (!sh) {
+    sh = ss.insertSheet('RESPOSTAS');
+    sh.getRange(1, 1, 1, RESP_CAB_.length).setValues([RESP_CAB_]).setFontWeight('bold');
+    sh.setFrozenRows(1); sh.setColumnWidth(3, 220); sh.setColumnWidth(4, 300);
+    sh.getRange('A:A').setNumberFormat('dd/MM/yyyy HH:mm');
+    sh.getRange('E:E').setNumberFormat('@');
+  }
+  return sh;
+}
+function respLer_(turma) {
+  const sh = abaResp_(turma), n = sh.getLastRow();
+  if (n < 2) return [];
+  return sh.getRange(2, 1, n - 1, RESP_CAB_.length).getValues().filter(v => v[1] && v[3]).map(v => ({
+    quando: v[0] instanceof Date ? v[0].toISOString() : String(v[0]), gid: String(v[1]), gnome: String(v[2]),
+    aluno: String(v[3]).trim(), resp: String(v[4]), acertos: Number(v[5]) || 0, nq: Number(v[6]) || 0, nota: Number(v[7]) || 0 }));
+}
+/* q: turma, nome (aluno), g {id,nome}, resp ("ABD-*..."), acertos, nq, nota, alvo {kind,row,col}, entregue {row,col}? */
+function respSalvar_(q) {
+  const nome = String(q.nome || '').trim(), g = q.g || {}, resp = String(q.resp || '');
+  if (!nome || !g.id || !/^[A-E\-\*]{1,30}$/.test(resp)) throw new Error('Leitura inválida.');
+  const nota = Number(q.nota);
+  if (!(nota >= 0 && nota <= 10)) throw new Error('Nota inválida.');
+  let linha = null;
+  if (q.entregue && q.entregue.col) linha = saveCell_(q.turma, q.alvo.kind, q.entregue.row, q.entregue.col, true, nome);
+  if (q.alvo && q.alvo.col) linha = saveCell_(q.turma, q.alvo.kind, q.alvo.row, q.alvo.col, nota, nome);
+  const lock = LockService.getScriptLock(); lock.waitLock(15000);
+  try {
+    const sh = abaResp_(q.turma), n = sh.getLastRow();
+    const dados = n < 2 ? [] : sh.getRange(2, 2, n - 1, 3).getValues();
+    const i = dados.findIndex(v => String(v[0]) === String(g.id) && String(v[2]).trim() === nome);
+    const lin = [new Date(), String(g.id), String(g.nome || ''), nome, resp, Number(q.acertos) || 0, Number(q.nq) || resp.length, nota];
+    if (i >= 0) sh.getRange(i + 2, 1, 1, lin.length).setValues([lin]);
+    else sh.appendRow(lin);
+  } finally { lock.releaseLock(); }
+  return { linha: linha };
+}
 
 /* ---------- v14: Desempenho pela rubrica ----------
    Aba "DESEMPENHO nP" (uma linha por aluno): os níveis de cada critério ficam guardados

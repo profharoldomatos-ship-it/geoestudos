@@ -8,6 +8,18 @@ Formato **MAIOR.MENOR.CORREÇÃO** (o mesmo do GeoEstudos):
 
 A versão do app e a do robô aparecem no rodapé do GeoNotas. O robô (Google Apps Script) tem numeração própria (v1, v2…): sempre que ele muda, é preciso colar o código novo e fazer uma nova versão da implantação.
 
+## 1.18.0 · 14/12/2026 · gabaritos das atividades e análise por questão
+- Lançar → Nota 2: "Corrigir atividade pelo gabarito", com a lista de gabaritos do ano escolar (vale para as duas turmas) e "Novo gabarito": nome, 1 a 30 questões (A–D), resposta certa de cada questão, para onde vai a nota (atividade da aula de aprofundamento ou da Nota 2) e se marca presença/entrega.
+- Nota proporcional aos acertos (15 de 20 = 7,5). Até 10 questões: o quadro no canto da página; 11 a 15: cartão de 15; 16 a 20: cartão de 20; 21 a 30: cartão de 30 (em geonotas/cartoes, PDF e imagem).
+- Cada correção pela câmera (provas e atividades) guarda as respostas do aluno na aba RESPOSTAS.
+- Relatórios → Questões: porcentagem de acerto de cada questão, alternativa errada mais marcada e, ao tocar, quem não acertou e o que marcou.
+- Leitor: modelos para os cartões grandes; testado em 110 fotos simuladas (ângulos, distância, folha de cabeça para baixo, marcação dupla) sem erro.
+- Precisa do robô v15.
+
+## Robô v15 · 14/12/2026 · gabaritos e respostas
+- Ações gabs, gabSalvar, gabExcluir (gabaritos guardados pelo robô, por ano letivo) e respostas, respSalvar (aba RESPOSTAS de cada turma; grava também a nota e a caixinha de presença/entrega).
+- Descrição da implantação: "v15 · gabaritos das atividades e respostas".
+
 ## 1.17.0 · 13/12/2026 · aba Relatórios
 - Nova aba Relatórios na barra de baixo, só de leitura (a planilha não muda), com três partes:
   - Turma: panorama do período (média regular, quantos abaixo de 7, frequência), média de cada nota, lista de atenção (toque abre a ficha) e entregas por capítulo (toque numa porcentagem mostra quem não entregou).

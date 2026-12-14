@@ -241,6 +241,31 @@ html,body{overflow-x:clip}
 .rub-link{background:none;border:0;color:var(--brand);font:inherit;font-weight:800;cursor:pointer;padding:8px 0}
 .rub-mk{flex:none;width:34px;height:34px;border-radius:50%;border:1px solid var(--line);background:var(--field);color:var(--muted);font-size:15px;cursor:pointer}
 .rub-mk.on{color:var(--brand);border-color:var(--brand)}
+.omr-cta.as{cursor:default;margin-bottom:0;border-radius:14px 14px 0 0}
+.gabs{background:var(--card);border:1px solid var(--line);border-top:0;border-radius:0 0 14px 14px;padding:4px 12px 6px;margin-bottom:8px}
+.gabs-h{font-weight:800;padding:8px 0 4px}
+.gi{display:flex;align-items:center;gap:10px;border-top:1px solid var(--line);padding:8px 0}
+.gi-t{flex:1;text-align:left;background:none;border:0;font:inherit;color:var(--ink);padding:2px 0;cursor:pointer}.gi-t:disabled{cursor:default;color:var(--ink)}
+.gi-t b{display:block;font-size:15.5px}.gi-t small{color:var(--muted);font-size:12.5px;line-height:1.35}
+.gi-u{flex:none;min-width:58px;min-height:40px;border-radius:999px;border:0;background:var(--brand);color:var(--brand-ink);font:inherit;font-weight:800;cursor:pointer}.gi-u:disabled{opacity:.35}
+.gab-novo{width:100%;border:1.5px dashed var(--line);background:none;border-radius:12px;padding:12px;font:inherit;font-weight:800;color:var(--brand);cursor:pointer;margin-bottom:4px}
+.ged-b{padding:4px 16px 30px;max-width:480px;margin:0 auto}
+.ged-lb{display:block;font-size:12.5px;color:var(--muted);font-weight:800;margin:14px 2px 6px;text-transform:uppercase;letter-spacing:.02em}
+.ged-in{width:100%;box-sizing:border-box;border:1px solid var(--line);border-radius:12px;padding:12px;background:var(--field);font:inherit;font-size:16px;color:var(--ink)}
+.ged-st{display:flex;align-items:center;gap:8px}.ged-st button{width:48px;height:48px;border-radius:12px;border:1px solid var(--line);background:var(--card);font-size:22px;font-weight:800;color:var(--ink);cursor:pointer}.ged-st span{flex:1;text-align:center;font-size:22px;font-weight:800}
+.ged-card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px}
+.ged-g{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:6px 14px}
+.ged-q{display:flex;align-items:center;gap:4px}.ged-q span{width:24px;font-weight:800;font-size:13px;color:var(--muted)}
+.ged-q button{width:34px;height:34px;border-radius:50%;border:1px solid var(--line);background:var(--card);font:inherit;font-size:13px;font-weight:700;color:var(--ink);cursor:pointer;padding:0}
+.ged-q button.on{background:var(--ink);color:var(--card);border-color:var(--ink)}
+.ged-ck{display:flex;gap:10px;align-items:center;margin:10px 2px 0;font-size:14.5px}.ged-ck input{width:22px;height:22px;accent-color:var(--brand)}
+.ged-sv{width:100%;border:0;border-radius:12px;padding:15px;background:var(--brand);color:var(--brand-ink);font:inherit;font-weight:800;margin-top:14px;cursor:pointer}.ged-sv:disabled{opacity:.5}
+.ged-del{width:100%;border:0;background:none;color:var(--low);font:inherit;font-weight:700;padding:14px;margin-top:6px;cursor:pointer}
+.ged #gedD{margin-bottom:0}
+.rel-aq{display:grid;grid-template-columns:26px 1fr 42px;align-items:center;gap:8px;width:100%;font:inherit;font-size:13px;color:var(--ink);background:none;border:0;border-radius:8px;padding:5px 2px;cursor:pointer;text-align:left}
+.rel-aq.sel{background:var(--field)}.rel-aq .n{font-weight:800;color:var(--muted)}.rel-aq>b{text-align:right}.rel-aq small{grid-column:2/4;color:var(--low);font-size:12px;margin-top:-3px}.rel-aq small b{color:var(--low)}
+.rel-bt i.mid{background:var(--mid)}
+.rel-seg button{font-size:14px}
 .rel-seg button{padding:9px 4px}
 .rel-card{background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow);padding:12px;margin-bottom:12px}
 .rel-h{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:8px}.rel-h b{font-size:16px}.rel-h>span{font-size:12.5px;color:var(--muted)}
@@ -770,6 +795,14 @@ const OMR={
   }
 };
 OMR.tplDoAno=ano=>OMR.TPL[ano==='7'?4:5];
+/* modelo de leitura: quadro de 10 no canto (prova/atividade curta) ou cartão do fim da atividade (15, 20, 30).
+   Cartões: colunas de 150 pt, linhas de 19,5 pt, bolinhas A–D a cada 24 pt; marcas nos cantos da área de leitura. */
+OMR.T10=alts=>{const t=OMR.TPL[alts===5?5:4];return {nome:'quadro de 10',marcas:OMR.MARCAS,marca:OMR.MARCA,icone:OMR.ICONE,r:t.r,alts:t.cols,pos:(q,j)=>OMR.pos(t,q,j)}};
+OMR.TG=nq=>{const lin=nq<=15?5:10,cols=Math.ceil(nq/lin),aw=cols*150,ah=lin*19.5+22;
+  return {nome:'cartão de '+(nq<=15?15:nq<=20?20:30),marcas:[[0,0],[aw,0],[aw,ah],[0,ah]],marca:9,icone:[16,ah+16],r:6.4,alts:4,
+    pos:(q,j)=>[Math.floor(q/lin)*150+50+j*24,30+(q%lin)*19.5]}};
+OMR.tplDe=G=>G.nq<=10?OMR.T10(G.alts):OMR.TG(G.nq);
+OMR.cartaoDe=nq=>nq<=10?null:nq<=15?15:nq<=20?20:30;
 OMR.pos=(tpl,q,j)=>{const h=q<5?0:1;return [tpl.xs[h*tpl.cols+j],OMR.YS[q%5]]};
 
 /* cinza a partir de RGBA */
@@ -788,7 +821,8 @@ OMR.homog=(src,dst)=>{
 };
 
 /* procura as 4 marcas pretas num quadro reduzido (g = cinza w×h). Devolve os 4 centros em ordem de giro ou null */
-OMR.detectar=(g,w,h)=>{
+OMR.detectar=(g,w,h,T)=>{
+  T=T||OMR.T10(5);
   // limiar adaptativo com imagem integral
   const W1=w+1,I=new Float64Array(W1*(h+1));
   for(let y=0;y<h;y++){let s=0;for(let x=0;x<w;x++){s+=g[y*w+x];I[(y+1)*W1+x+1]=I[y*W1+x+1]+s}}
@@ -811,8 +845,8 @@ OMR.detectar=(g,w,h)=>{
     if(asp<0.45||asp>2.2||fill<0.55)continue;
     comps.push({x:sx/a,y:sy/a,a,fill})}
   if(comps.length<4)return null;
-  comps.sort((p,q)=>q.fill-p.fill);const C=comps.slice(0,28);
-  const RAZ=(OMR.MARCAS[1][0]-OMR.MARCAS[0][0])/(OMR.MARCAS[3][1]-OMR.MARCAS[0][1]);
+  comps.sort((p,q)=>q.fill-p.fill);const C=comps.slice(0,T.marcas===OMR.MARCAS?28:40);   // cartões grandes têm muitas bolinhas pintadas
+  const RAZ=(T.marcas[1][0]-T.marcas[0][0])/(T.marcas[3][1]-T.marcas[0][1]);
   const d=(p,q)=>Math.hypot(p.x-q.x,p.y-q.y);
   const top=[];
   for(let a=0;a<C.length;a++)for(let b=a+1;b<C.length;b++)for(let c=b+1;c<C.length;c++)for(let e=c+1;e<C.length;e++){
@@ -826,7 +860,7 @@ OMR.detectar=(g,w,h)=>{
     const lg=(e0+e2)>(e1+e3),L1=lg?e0:e1,L2=lg?e2:e3,S1=lg?e1:e0,S2=lg?e3:e2;
     if(L1/L2>1.35||L2/L1>1.35||S1/S2>1.35||S2/S1>1.35)continue;
     const raz=(L1+L2)/(S1+S2);if(raz<RAZ*0.72||raz>RAZ*1.3)continue;
-    const lado=Math.sqrt((amax+amin)/2),esp=(L1+L2)/2*OMR.MARCA/(OMR.MARCAS[1][0]-OMR.MARCAS[0][0]);
+    const lado=Math.sqrt((amax+amin)/2),esp=(L1+L2)/2*T.marca/(T.marcas[1][0]-T.marcas[0][0]);
     if(lado<esp*0.5||lado>esp*1.9)continue;
     const sc=Math.abs(Math.log(raz/RAZ))*2+Math.abs(Math.log(L1/L2))+Math.abs(Math.log(S1/S2))+Math.abs(Math.log(lado/esp))+(amax/amin-1)*0.3+(4-P.reduce((s,p)=>s+p.fill,0))*0.8;
     const ord=lg?[0,1,2,3]:[1,2,3,0];top.push({sc,q:ord.map(i=>[P[i].x,P[i].y])})}
@@ -836,16 +870,17 @@ OMR.detectar=(g,w,h)=>{
 };
 
 /* lê as bolinhas num quadro em resolução cheia. quad = 4 centros (em px do quadro) */
-OMR.ler=(g,w,h,quads,tpl,nq)=>{
+OMR.ler=(g,w,h,quads,T,nq)=>{
+  if(T.xs)T=OMR.T10(T.cols);   // compatível com o modelo antigo
   if(typeof quads[0][0]==='number')quads=[quads];
   const px=(x,y)=>{x=Math.round(x);y=Math.round(y);return (x<0||y<0||x>=w||y>=h)?255:g[y*w+x]};
   const tenta=(quad,rot)=>{
     const dst=[0,1,2,3].map(i=>quad[(i+rot)%4]);
-    const H=OMR.homog(OMR.MARCAS,dst);if(!H)return null;
-    const r=tpl.r,dentro=[],aneis=[];
+    const H=OMR.homog(T.marcas,dst);if(!H)return null;
+    const r=T.r,dentro=[],aneis=[];
     const pts=[];for(let i=-4;i<=4;i++)for(let j=-4;j<=4;j++){const u=i/4*0.55,v=j/4*0.55;if(u*u+v*v<=0.55*0.55)pts.push([u,v])}
     for(let q=0;q<nq;q++){const L=[],A=[];
-      for(let o=0;o<tpl.cols;o++){const[cx,cy]=OMR.pos(tpl,q,o);
+      for(let o=0;o<T.alts;o++){const[cx,cy]=T.pos(q,o);
         // branco do papel ao redor desta bolinha (luz pode variar ao longo da folha)
         const vz=[];for(let k=0;k<8;k++){const an=Math.PI/8+k*Math.PI/4;vz.push(px(...H(cx+Math.cos(an)*r*1.45,cy+Math.sin(an)*r*1.45)))}
         vz.sort((x,y)=>x-y);const pl=vz[5];
@@ -861,9 +896,9 @@ OMR.ler=(g,w,h,quads,tpl,nq)=>{
     return {nitidez:anel,fr,fr2};
   };
   // sentido da folha: o círculo preto do "!" fica fora da grade, à esquerda e abaixo
-  const icone=(quad,rot)=>{const H=OMR.homog(OMR.MARCAS,[0,1,2,3].map(i=>quad[(i+rot)%4]));if(!H)return 0;
-    let s=0,n=0;for(let k=0;k<12;k++){const an=k*Math.PI/6;for(const rr of [5.5,7]){s+=px(...H(OMR.ICONE[0]+Math.cos(an)*rr,OMR.ICONE[1]+Math.sin(an)*rr));n++}}
-    const ref=[];for(let k=0;k<8;k++){const an=k*Math.PI/4;ref.push(px(...H(OMR.ICONE[0]+Math.cos(an)*14,OMR.ICONE[1]+Math.sin(an)*14)))}
+  const icone=(quad,rot)=>{const H=OMR.homog(T.marcas,[0,1,2,3].map(i=>quad[(i+rot)%4]));if(!H)return 0;
+    let s=0,n=0;for(let k=0;k<12;k++){const an=k*Math.PI/6;for(const rr of [5.5,7]){s+=px(...H(T.icone[0]+Math.cos(an)*rr,T.icone[1]+Math.sin(an)*rr));n++}}
+    const ref=[];for(let k=0;k<8;k++){const an=k*Math.PI/4;ref.push(px(...H(T.icone[0]+Math.cos(an)*14,T.icone[1]+Math.sin(an)*14)))}
     ref.sort((a,b)=>a-b);return 1-(s/n)/Math.max(1,ref[5])};
   let R=null;
   for(const qd of quads){const t0=tenta(qd,0);if(!t0)continue;
@@ -882,7 +917,11 @@ const GAB_PADRAO={'7':'DAAADCBABB','8':'CAEBDACEBD','9':'ADCEACAEBD'};   // prov
 const NQ=10;
 function anoTurma(){return String(S.turma).charAt(0)}
 function gabarito(){const a=anoTurma(),g=store.get('gab.'+S.cfg.ano+'.'+S.cfg.periodo+'.'+a);return (g&&g.length===NQ)?g:GAB_PADRAO[a]||''}
-function letras(){return 'ABCDE'.slice(0,OMR.tplDoAno(anoTurma()).cols)}
+function gProva(){return {id:'prova-'+S.cfg.ano+'-'+S.cfg.periodo+'-'+anoTurma(),nome:'Prova do '+S.cfg.periodo+'º período',ano:anoTurma(),nq:NQ,alts:OMR.tplDoAno(anoTurma()).cols,chave:gabarito(),prova:true}}
+function gAtual(){return OMRUI.G||gProva()}
+function letras(){return 'ABCDE'.slice(0,gAtual().alts)}
+const fmtN=n=>String(Math.round(n*10)/10).replace('.',',');
+function notaDe(ac,G){G=G||gAtual();return G.prova?ac:Math.round(ac/G.nq*100)/10}
 function colProva(d){const b=blocos(d).find(x=>x.id==='n3');if(!b)return null;const ins=b.cols.filter(c=>!c.calc&&!c.check);return ins.find(c=>/PROVA/i.test(c.leaf))||ins[0]||null}
 function gabCard(){
   const g=gabarito(),L=letras();
@@ -899,6 +938,99 @@ function bindGab(){
     store.set('gab.'+S.cfg.ano+'.'+S.cfg.periodo+'.'+anoTurma(),g);OMRUI.editGab=false;toast('Gabarito do '+anoTurma()+'º ano salvo neste aparelho.');render()});
   const st=$('#omrStart');if(st)st.addEventListener('click',()=>abrirCorrecao(null));
   document.querySelectorAll('[data-omr]').forEach(b=>b.addEventListener('click',()=>abrirCorrecao(+b.dataset.omr)));
+}
+
+
+/* ===== Gabaritos das atividades (Lançar → Nota 2) =====
+   Guardados pelo robô (v15), valem para as duas turmas do mesmo ano escolar. Até 10 questões: quadro no canto
+   da página; 11 a 30: cartão-resposta no fim da atividade (15, 20 ou 30). A nota é proporcional aos acertos. */
+let GABS=null,GABS_P=null;const RESPS={},RESPS_P={};
+function gabsLoad(forca){
+  if(GABS&&!forca)return Promise.resolve(GABS);
+  if(GABS_P)return GABS_P;
+  return GABS_P=api('gabs',{}).then(j=>GABS=j.lista||[]).finally(()=>{GABS_P=null});
+}
+function respsLoad(turma,forca){
+  if(RESPS[turma]&&!forca)return Promise.resolve(RESPS[turma]);
+  if(RESPS_P[turma])return RESPS_P[turma];
+  return RESPS_P[turma]=api('respostas',{turma}).then(j=>RESPS[turma]=j.lista||[]).finally(()=>{delete RESPS_P[turma]});
+}
+function colDestino(d,lab){return d.columns.find(c=>c.label===lab&&!c.calc&&!c.check)||null}
+function colEntrega(d,col){const p=d.columns.find(c=>c.c===col.c-1);return p&&p.check?p:null}
+function destNome(d,col){
+  if(!col)return '—';
+  if(col.parts.length>2)return rotulo(col.parts[col.parts.length-2])+' · '+rotulo(col.leaf).toLowerCase();
+  const p=colEntrega(d,col);return p?rotulo(p.leaf)+' · nota':rotulo(col.leaf);
+}
+/* colunas que podem receber a nota: atividades da Nota 2 e da recuperação paralela (aulas de aprofundamento) */
+function destinos(d){
+  const bl=blocos(d),ok=id=>{const b=bl.find(x=>x.id===id);return b?b.cols.filter(c=>!c.calc&&!c.check):[]};
+  return [['Aulas de aprofundamento (recuperação paralela)',ok('rp')],['Atividades (Nota 2)',ok('n2')]].filter(x=>x[1].length);
+}
+const cartaoTxt=nq=>nq<=10?'Quadro de 10 no canto da página':'Cartão de '+OMR.cartaoDe(nq)+' no fim da atividade';
+function gabsCard(d){
+  const ano=anoTurma();
+  if(!GABS){gabsLoad().then(()=>{if(S.kind==='notas'&&S.mode==='lancar')render()},e=>{const b=$('#gabsBox');if(b)b.innerHTML='<div class="hint">Não consegui ler os gabaritos: '+esc(e.message)+(/desconhecida/i.test(e.message)?' (o robô precisa estar na v15).':'')+'</div>'});
+    return '<div class="omr-cta as"><span class="omr-ic">📷</span><span>Corrigir atividade pelo gabarito<small>Escolha o gabarito e aponte a câmera para o cartão</small></span></div><div class="gabs" id="gabsBox"><div class="hint">Carregando gabaritos…</div></div>'}
+  if(!RESPS[S.turma]){const t=S.turma;respsLoad(t).then(()=>{if(S.turma===t&&S.kind==='notas'&&S.mode==='lancar')render()},()=>{})}
+  const R=RESPS[S.turma]||[],cont=id=>new Set(R.filter(x=>x.gid===id).map(x=>x.aluno)).size;
+  const meus=GABS.filter(g=>g.ano===ano).sort((a,b)=>String(b.criado).localeCompare(String(a.criado)));
+  const P=gProva();
+  const item=(g,prova)=>{const col=prova?colProva(d):colDestino(d,g.destino),n=cont(g.id);
+    return '<div class="gi"><button class="gi-t" data-gabed="'+(prova?'':esc(g.id))+'"'+(prova?' disabled':'')+'><b>'+esc(g.nome)+'</b><small>'+g.nq+' questões · '+(g.alts===5?'A–E':'A–D')+' · '+(prova?'nota na Prova (Nota 3)':col?'nota em '+esc(destNome(d,col)):'<span class="low">coluna não encontrada</span>')+(n?' · '+n+' corrigido'+(n>1?'s':''):'')+'</small></button>'+
+      '<button class="gi-u" data-gabuse="'+(prova?'prova':esc(g.id))+'"'+(col?'':' disabled')+'>usar</button></div>'};
+  return '<div class="omr-cta as"><span class="omr-ic">📷</span><span>Corrigir atividade pelo gabarito<small>Escolha o gabarito e aponte a câmera para o cartão</small></span></div>'+
+    '<div class="gabs" id="gabsBox"><div class="gabs-h">Qual gabarito? · '+ano+'º ano</div>'+meus.map(g=>item(g,false)).join('')+(P.chave.length===NQ?item(P,true):'')+'</div>'+
+    '<button class="gab-novo" id="gabNovo">＋ Novo gabarito</button><div class="hint">O gabarito vale para as duas turmas do '+ano+'º ano. Toque no nome para editar.</div>';
+}
+function bindGabs(){
+  const n=$('#gabNovo');if(n)n.addEventListener('click',()=>gabEditor(null));
+  document.querySelectorAll('[data-gabed]').forEach(b=>b.addEventListener('click',()=>{const g=(GABS||[]).find(x=>x.id===b.dataset.gabed);if(g)gabEditor(g)}));
+  document.querySelectorAll('[data-gabuse]').forEach(b=>b.addEventListener('click',()=>{
+    const id=b.dataset.gabuse,g=id==='prova'?gProva():(GABS||[]).find(x=>x.id===id);if(g)abrirCorrecao(null,g)}));
+}
+/* editor de gabarito (tela cheia, a mesma camada da câmera) */
+function gabEditor(g0){
+  const d=cur(),ano=anoTurma(),grupos=destinos(d),todas=grupos.flatMap(x=>x[1]);
+  const vazia=c=>d.rows.every(r=>{const v=r.cells[c.c];return !v||v.v===''||v.v==null});
+  const E=OMRUI.ged={id:g0?g0.id:'g'+Date.now().toString(36),nome:g0?g0.nome:'',nq:g0?g0.nq:10,alts:4,chave:g0?[...g0.chave]:[],
+    destino:g0?g0.destino:((todas.find(vazia)||todas[0]||{}).label||''),entregar:g0?g0.entregar:true,criado:g0&&g0.criado,novo:!g0};
+  omrEl().classList.add('open');document.body.style.overflow='hidden';
+  if(!OMRUI.voltar){history.pushState({geonotasOmr:1},'');OMRUI.voltar=true}
+  gabEdDesenha();
+}
+function gabEdDesenha(){
+  const E=OMRUI.ged,d=cur(),el=omrEl(),grupos=destinos(d),col=colDestino(d,E.destino),ce=col&&colEntrega(d,col);
+  E.chave.length=Math.min(E.chave.length,E.nq);
+  const falta=[...Array(E.nq)].filter((_,i)=>!E.chave[i]).length,lin=E.nq<=10?Math.ceil(E.nq/2):E.nq<=15?5:10;
+  const grade='<div class="ged-g" style="grid-template-rows:repeat('+lin+',auto)">'+[...Array(E.nq)].map((_,i)=>'<div class="ged-q"><span>'+String(i+1).padStart(2,'0')+'</span>'+
+    [...'ABCD'].map(L=>'<button class="'+(E.chave[i]===L?'on':'')+'" data-gq="'+i+'" data-gl="'+L+'" aria-label="Questão '+(i+1)+' '+L+'">'+L+'</button>').join('')+'</div>').join('')+'</div>';
+  const ceNome=ce?(/AULA/i.test(ce.leaf)?'Marcar presença na '+rotulo(ce.parts[ce.parts.length-2]||ce.leaf).toLowerCase():'Marcar '+rotulo(ce.leaf).toLowerCase()+' como entregue'):'';
+  el.innerHTML='<div class="omr-conf ged"><div class="hd"><button class="iconbtn" id="gedX" aria-label="Fechar">✕</button><div class="nome">'+(E.novo?'Novo gabarito':'Editar gabarito')+' · '+anoTurma()+'º ano<small>Vale para as duas turmas do '+anoTurma()+'º ano</small></div></div><div class="ged-b">'+
+    '<label class="ged-lb" for="gedN">Nome</label><input class="ged-in" id="gedN" maxlength="60" placeholder="Ex.: Aprofundamento · Cap. 17" value="'+esc(E.nome)+'">'+
+    '<div class="ged-lb">Questões</div><div class="ged-st"><button id="gedM" aria-label="Menos uma questão">−</button><span>'+E.nq+'</span><button id="gedP" aria-label="Mais uma questão">+</button></div>'+
+    '<div class="hint">'+cartaoTxt(E.nq)+(E.nq>10?' · <a href="cartoes/cartao-'+OMR.cartaoDe(E.nq)+'.pdf" target="_blank" rel="noopener">baixar o cartão</a>':'')+'. Respostas de A a D.</div>'+
+    '<div class="ged-lb">Respostas certas (toque na letra)</div><div class="ged-card">'+grade+'</div>'+
+    '<label class="ged-lb" for="gedD">A nota vai para</label><select id="gedD">'+grupos.map(([n,cs])=>'<optgroup label="'+esc(n)+'">'+cs.map(c=>'<option value="'+esc(c.label)+'"'+(c.label===E.destino?' selected':'')+'>'+esc(destNome(d,c))+'</option>').join('')+'</optgroup>').join('')+'</select>'+
+    (ce?'<label class="ged-ck"><input type="checkbox" id="gedE"'+(E.entregar?' checked':'')+'> '+esc(ceNome)+'</label>':'')+
+    '<div class="hint">Nota proporcional aos acertos: '+Math.round(E.nq*0.75)+' de '+E.nq+' = '+fmtN(notaDe(Math.round(E.nq*0.75),{nq:E.nq}))+'. Duas marcas na mesma questão anulam a questão.</div>'+
+    '<button class="ged-sv" id="gedS"'+(falta||!E.nome.trim()?' disabled':'')+'>'+(falta?'Falta marcar '+falta+' resposta'+(falta>1?'s':''):!E.nome.trim()?'Dê um nome ao gabarito':'Salvar gabarito')+'</button>'+
+    (E.novo?'':'<button class="ged-del" id="gedR">Excluir gabarito</button>')+'</div></div>';
+  $('#gedX').addEventListener('click',()=>fecharCorrecao());
+  $('#gedN').addEventListener('input',e=>{E.nome=e.target.value;const b=$('#gedS'),f=[...Array(E.nq)].filter((_,i)=>!E.chave[i]).length;b.disabled=!!f||!E.nome.trim();b.textContent=f?'Falta marcar '+f+' resposta'+(f>1?'s':''):!E.nome.trim()?'Dê um nome ao gabarito':'Salvar gabarito'});
+  $('#gedM').addEventListener('click',()=>{if(E.nq>1){E.nq--;gabEdDesenha()}});
+  $('#gedP').addEventListener('click',()=>{if(E.nq<30){E.nq++;gabEdDesenha()}});
+  el.querySelectorAll('[data-gq]').forEach(b=>b.addEventListener('click',()=>{E.chave[+b.dataset.gq]=b.dataset.gl;const sc=el.querySelector('.ged'),y=sc.scrollTop;gabEdDesenha();el.querySelector('.ged').scrollTop=y}));
+  $('#gedD').addEventListener('change',e=>{E.destino=e.target.value;const y=el.querySelector('.ged').scrollTop;gabEdDesenha();el.querySelector('.ged').scrollTop=y});
+  const ck=$('#gedE');if(ck)ck.addEventListener('change',()=>{E.entregar=ck.checked});
+  $('#gedS').addEventListener('click',async()=>{
+    const b=$('#gedS');b.disabled=true;b.textContent='Salvando…';
+    const g={id:E.id,nome:E.nome.trim(),ano:anoTurma(),nq:E.nq,alts:4,chave:E.chave.slice(0,E.nq).join(''),destino:E.destino,entregar:!!ce&&E.entregar,criado:E.criado};
+    try{GABS=(await api('gabSalvar',{g})).lista;toast('Gabarito salvo.');fecharCorrecao()}
+    catch(e){b.disabled=false;b.textContent='Salvar gabarito';toast('Não salvou: '+e.message+(/desconhecida/i.test(e.message)?' (atualize o robô para a v15)':''))}});
+  const del=$('#gedR');if(del)del.addEventListener('click',async()=>{
+    if(del.dataset.ok!=='1'){del.dataset.ok='1';del.textContent='Toque de novo para excluir (as notas já lançadas ficam)';return}
+    try{GABS=(await api('gabExcluir',{id:E.id})).lista;toast('Gabarito excluído.');fecharCorrecao()}catch(e){toast('Não excluiu: '+e.message)}});
 }
 
 const OMRUI={editGab:false,stream:null,loop:null,fila:0,erros:[],row:null,marc:null,duv:null,hist:[],torch:false};
@@ -920,13 +1052,15 @@ function destravarTela(){
   try{screen.orientation.unlock()}catch(e){}
   if(OMRUI.fs&&document.fullscreenElement)document.exitFullscreen().catch(()=>{});OMRUI.fs=false;
 }
-async function abrirCorrecao(rowR){
-  const d=cur(),col=colProva(d);
-  if(!col){toast('Não encontrei a coluna PROVA na Nota 3.');return}
-  if(gabarito().length!==NQ){toast('Defina o gabarito antes.');return}
+async function abrirCorrecao(rowR,G){
+  const d=cur();G=G||gProva();
+  const col=G.prova?colProva(d):colDestino(d,G.destino);
+  if(!col){toast(G.prova?'Não encontrei a coluna PROVA na Nota 3.':'Não encontrei nesta turma a coluna "'+rotulo(String(G.destino).split(' › ').pop())+'". Edite o gabarito.');return}
+  if(G.chave.length!==G.nq){toast('Defina o gabarito antes.');return}
+  OMRUI.G=G.prova?null:G;OMRUI.T=OMR.tplDe(G);OMRUI.colE=!G.prova&&G.entregar?colEntrega(d,col):null;
   OMRUI.seq=rowR==null;OMRUI.col=col;
   const row=rowR==null?proximoSemNota(d,col,null):d.rows.find(r=>r.r===rowR);
-  if(!row){toast('Todos os alunos já têm nota de prova.');return}
+  if(!row){toast(G.prova?'Todos os alunos já têm nota de prova.':'Todos os alunos já têm nota em '+destNome(d,col)+'.');return}
   omrEl().classList.add('open');document.body.style.overflow='hidden';
   // botão Voltar do celular: fecha a correção e volta à lista (em vez de sair do GeoNotas)
   if(!OMRUI.voltar){history.pushState({geonotasOmr:1},'');OMRUI.voltar=true}
@@ -950,7 +1084,7 @@ async function camera(row,trocar){
     '<div class="omr-top"><button class="omr-x" id="omrX" aria-label="Fechar">✕</button><span class="omr-nm">'+esc(nn(row.n))+' · '+esc(row.nome)+'</span><button class="omr-x" id="omrL" aria-label="Lanterna" hidden>💡</button><button class="omr-ori'+(oriH()?' on':'')+'" id="omrR" aria-pressed="'+oriH()+'">'+ORI_IC+'<span>'+(oriH()?'Horizontal':'Girar')+'</span></button></div>'+
     (OMRUI.seq?'<button class="omr-pula" id="omrP">Pular aluno ›</button>':'')+
     '<div class="omr-frame" id="omrF"></div>'+
-    '<div class="omr-hint" id="omrH">'+(trocar?'<b>Troque a prova</b> e enquadre o gabarito de '+esc(row.nome.split(' ')[0])+'.':'Enquadre o gabarito com os <b>4 quadrados pretos</b> dentro da moldura. <br>A leitura acontece sozinha.')+'</div>'+
+    '<div class="omr-hint" id="omrH">'+(trocar?'<b>Troque a prova</b> e enquadre o gabarito de '+esc(row.nome.split(' ')[0])+'.':'Enquadre o '+(gAtual().nq>10?'<b>cartão-resposta</b>':'gabarito')+' com os <b>4 quadrados pretos</b> dentro da moldura. <br>A leitura acontece sozinha.')+'</div>'+
     '<button class="omr-shot" id="omrS" aria-label="Ler agora"></button><button class="omr-man" id="omrM">Sem câmera: marcar à mão</button></div>';
   $('#omrX').addEventListener('click',fecharCorrecao);
   $('#omrR').addEventListener('click',async()=>{
@@ -981,7 +1115,7 @@ function quadro(agora){
   const cv=OMRUI.cvP||(OMRUI.cvP=document.createElement('canvas'));cv.width=w;cv.height=h;
   const cx=cv.getContext('2d',{willReadFrequently:true});cx.drawImage(v,0,0,w,h);
   const g=OMR.gray(cx.getImageData(0,0,w,h).data,w,h);
-  const qs=OMR.detectar(g,w,h);
+  const qs=OMR.detectar(g,w,h,OMRUI.T);
   desenhaCantos(qs&&qs[0],w,h);
   if(qs&&!OMRUI.armado&&!agora){
     // ainda é a prova anterior? espera ela sair da câmera (ou mudar bem de lugar)
@@ -997,8 +1131,8 @@ function quadro(agora){
       const cF=OMRUI.cvF||(OMRUI.cvF=document.createElement('canvas'));cF.width=vw;cF.height=vh;
       const fx=cF.getContext('2d',{willReadFrequently:true});fx.drawImage(v,0,0);
       const G=OMR.gray(fx.getImageData(0,0,vw,vh).data,vw,vh);
-      const r=OMR.ler(G,vw,vh,qs.map(Q=>Q.map(([x,y])=>[x/k,y/k])),OMR.tplDoAno(anoTurma()),NQ);
-      if(r&&r.nitidez>=0.12){if(navigator.vibrate)navigator.vibrate(60);OMRUI.ultimo=q;conferir(OMRUI.row,r);return}
+      const r=OMR.ler(G,vw,vh,qs.map(Q=>Q.map(([x,y])=>[x/k,y/k])),OMRUI.T,gAtual().nq);
+      if(r&&r.nitidez>=(OMRUI.T&&OMRUI.T.marcas!==OMR.MARCAS?0.3:0.12)){if(navigator.vibrate)navigator.vibrate(60);OMRUI.ultimo=q;conferir(OMRUI.row,r);return}
       $('#omrH').innerHTML='Achei os quadrados, mas as bolinhas não ficaram nítidas.<br>Aproxime um pouco e segure firme.';OMRUI.hist=[];
     }
   }else{OMRUI.hist=[];if(agora)toast('Não encontrei os 4 quadrados pretos.')}
@@ -1016,13 +1150,14 @@ function desenhaCantos(q,w,h){
 function conferir(row,r){
   clearTimeout(OMRUI.loop);
   if(OMRUI.fs)try{screen.orientation.lock('portrait').catch(()=>{})}catch(e){}   // a conferência é em pé
-  OMRUI.row=row;OMRUI.marc=[...Array(NQ)].map((_,q)=>r?r.resp[q].marc.slice():[]);
-  OMRUI.duv=[...Array(NQ)].map((_,q)=>r?r.resp[q].duv.slice():[]);OMRUI.manual=!r;
+  const nq=gAtual().nq;OMRUI.row=row;OMRUI.marc=[...Array(nq)].map((_,q)=>r?r.resp[q].marc.slice():[]);
+  OMRUI.duv=[...Array(nq)].map((_,q)=>r?r.resp[q].duv.slice():[]);OMRUI.manual=!r;
   desenhaConf();
 }
-function nota(){const g=gabarito(),L=letras();return OMRUI.marc.reduce((s,m,q)=>s+(m.length===1&&L[m[0]]===g[q]?1:0),0)}
+function acertos(){const g=gAtual().chave,L=letras();return OMRUI.marc.reduce((s,m,q)=>s+(m.length===1&&L[m[0]]===g[q]?1:0),0)}
+function nota(){return notaDe(acertos())}
 function desenhaConf(){
-  const row=OMRUI.row,g=gabarito(),L=letras(),el=omrEl();
+  const row=OMRUI.row,GA=gAtual(),g=GA.chave,L=letras(),el=omrEl();
   const alertas=[];
   const linhas=OMRUI.marc.map((m,q)=>{
     const certa=L.indexOf(g[q]),dup=m.length>1,vazio=!m.length,acertou=m.length===1&&m[0]===certa;
@@ -1033,14 +1168,14 @@ function desenhaConf(){
       const cls=on?(dup?'dup':o===certa?'ok':'err'):(o===certa&&!acertou?'cert':'')+(OMRUI.duv[q].includes(o)?' duv':'');
       return '<button class="ob '+cls+'" data-q="'+q+'" data-o="'+o+'" aria-label="Questão '+(q+1)+' '+l+'">'+(on?(dup?'!':o===certa?'✓':'✕'):'')+'</button>'}).join('');
     return '<div class="og"><span class="oq">'+(q+1)+'</span>'+bol+'<span class="or">'+(dup?'⚠️':acertou?'✅':vazio?'·':'❌')+'</span></div>'});
-  const n=nota();
+  const ac=acertos(),n=notaDe(ac);
   el.innerHTML='<div class="omr-conf"><div class="hd"><button class="iconbtn" id="ocX" aria-label="Fechar">✕</button><div class="nome">'+esc(row.nome)+
-    '<small>Turma '+esc(S.turma)+' · nº '+esc(nn(row.n))+' · Prova do '+S.cfg.periodo+'º período'+(OMRUI.manual?' · marcação à mão':'')+'</small></div></div>'+
+    '<small>Turma '+esc(S.turma)+' · nº '+esc(nn(row.n))+' · '+esc(GA.nome)+(OMRUI.manual?' · marcação à mão':'')+'</small></div></div>'+
     '<div class="omr-body" style="--nc:'+L.length+'"><div class="og h"><span></span>'+[...L].map(l=>'<span>'+l+'</span>').join('')+'<span></span></div>'+linhas.join('')+'</div>'+
-    '<div class="ogab"><span class="ogab-t">Gabarito do '+anoTurma()+'º ano</span><div class="ogab-l">'+[...g].map((l,q)=>'<span><small>'+(q+1)+'</small>'+l+'</span>').join('')+'</div></div>'+
+    '<div class="ogab"><span class="ogab-t">Gabarito'+(GA.prova?' do '+anoTurma()+'º ano':' · '+esc(GA.nome))+'</span><div class="ogab-l">'+[...g].map((l,q)=>'<span><small>'+(q+1)+'</small>'+l+'</span>').join('')+'</div></div>'+
     (alertas.length?'<div class="oal">⚠️ '+alertas.join('<br>⚠️ ')+'<br><small>Toque numa bolinha para corrigir a leitura.</small></div>':'<div class="oal ok">Toque numa bolinha se precisar corrigir a leitura.</div>')+
-    '<div class="onota"><span>'+n+' acerto'+(n===1?'':'s')+' de '+NQ+'</span><b class="'+(n>=7?'g7':'g0')+'">'+String(n.toFixed(1)).replace('.',',')+'</b></div>'+
-    '<div class="obt"><button class="btn2" id="ocR">'+(OMRUI.manual?'Usar câmera':'Refazer leitura')+'</button><button class="btn2 p" id="ocS">Salvar '+String(n.toFixed(1)).replace('.',',')+(OMRUI.seq?' e próximo ›':'')+'</button></div>'+
+    '<div class="onota"><span>'+ac+' acerto'+(ac===1?'':'s')+' de '+GA.nq+'</span><b class="'+(n>=7?'g7':'g0')+'">'+fmtN(n)+'</b></div>'+
+    '<div class="obt"><button class="btn2" id="ocR">'+(OMRUI.manual?'Usar câmera':'Refazer leitura')+'</button><button class="btn2 p" id="ocS">Salvar '+fmtN(n)+(OMRUI.seq?' e próximo ›':'')+'</button></div>'+
     '<div class="oleg">Verde: marcou a certa · vermelho: marcou errada (o contorno tracejado mostra a certa) · amarelo: duas marcações, anulada. A imagem da câmera não é salva.</div>'+'</div>';
   el.querySelectorAll('.ob').forEach(b=>b.addEventListener('click',()=>{const q=+b.dataset.q,o=+b.dataset.o,m=OMRUI.marc[q];
     const i=m.indexOf(o);if(i>=0)m.splice(i,1);else m.push(o);m.sort();OMRUI.duv[q]=[];desenhaConf()}));
@@ -1051,28 +1186,35 @@ function desenhaConf(){
 /* Salvar não espera o robô: a nota aparece na hora, a gravação segue por trás e o próximo aluno já abre.
    Cada prova é uma célula própria (linha do aluno × coluna PROVA), então uma gravação nunca apaga outra. */
 function salvarProva(){
-  const row=OMRUI.row,col=OMRUI.col,n=nota(),turma=S.turma,kind=S.kind;
-  const dd=S.data[turma][kind],cel=row.cells[col.c],antes=cel.v;
-  cel.v=String(n);                                     // mostra já (otimista)
+  const row=OMRUI.row,col=OMRUI.col,colE=OMRUI.colE,GA=gAtual(),ac=acertos(),n=nota(),turma=S.turma,kind=S.kind;
+  const dd=S.data[turma][kind],cel=row.cells[col.c],antes=cel.v,celE=colE?row.cells[colE.c]:null,antesE=celE&&celE.v;
+  cel.v=fmtN(n);if(celE)celE.v=true;                   // mostra já (otimista)
+  const L=letras(),resp=OMRUI.marc.map(m=>m.length===1?L[m[0]]:m.length?'*':'-').join('');
   OMRUI.fila=(OMRUI.fila||0)+1;S.pending++;setSync('salvando '+OMRUI.fila+'…','busy');
-  api('salvar',{turma,kind,row:row.r,col:col.c,value:n,nome:row.nome}).then(res=>{
-    const fresh=res.linha,i=dd.rows.findIndex(x=>x.r===row.r);
-    if(i>=0)Object.keys(dd.rows[i].cells).forEach(k=>{if(fresh.cells[k])dd.rows[i].cells[k]=fresh.cells[k]});
+  const pedido={turma,nome:row.nome,g:{id:GA.id,nome:GA.nome},resp,acertos:ac,nq:GA.nq,nota:n,alvo:{kind,row:row.r,col:col.c},entregue:colE?{row:row.r,col:colE.c}:null};
+  api('respSalvar',pedido).catch(e=>{
+    // robô anterior à v15: grava só a nota (sem guardar as respostas)
+    if(!/desconhecida/i.test(e.message||''))throw e;
+    return (colE?api('salvar',{turma,kind,row:row.r,col:colE.c,value:true,nome:row.nome}):Promise.resolve()).then(()=>api('salvar',{turma,kind,row:row.r,col:col.c,value:n,nome:row.nome}));
+  }).then(res=>{
+    if(RESPS[turma]){RESPS[turma]=RESPS[turma].filter(x=>!(x.gid===GA.id&&x.aluno===row.nome)).concat([{gid:GA.id,gnome:GA.nome,aluno:row.nome,resp,acertos:ac,nq:GA.nq,nota:n,quando:new Date().toISOString()}])}
+    const fresh=res&&res.linha,i=dd.rows.findIndex(x=>x.r===row.r);
+    if(i>=0&&fresh)Object.keys(dd.rows[i].cells).forEach(k=>{if(fresh.cells[k])dd.rows[i].cells[k]=fresh.cells[k]});
     if(S.data[turma])delete S.data[turma].final;
     if(!omrEl().classList.contains('open'))patchRow(dd.rows[i]);
   }).catch(e=>{
-    cel.v=antes;OMRUI.erros=(OMRUI.erros||[]).concat(row.nome);
-    toast('⚠️ A prova de '+row.nome.split(' ')[0]+' NÃO foi salva ('+(e.message||e)+'). Corrija de novo pelo 📷 dele.');
+    cel.v=antes;if(celE)celE.v=antesE;OMRUI.erros=(OMRUI.erros||[]).concat(row.nome);
+    toast('⚠️ '+(GA.prova?'A prova':'A atividade')+' de '+row.nome.split(' ')[0]+' NÃO foi salva ('+(e.message||e)+'). Corrija de novo pelo 📷 dele.');
     if(!omrEl().classList.contains('open'))render();
   }).finally(()=>{
     OMRUI.fila--;S.pending--;
     setSync(OMRUI.fila?'salvando '+OMRUI.fila+'…':(OMRUI.erros&&OMRUI.erros.length?'erro':'salvo ✓'),OMRUI.fila?'busy':(OMRUI.erros&&OMRUI.erros.length?'err':''));
     if(!OMRUI.fila)OMRUI.erros=[];
   });
-  toast(row.nome.split(' ')[0]+': '+String(n.toFixed(1)).replace('.',',')+' na prova');
+  toast(row.nome.split(' ')[0]+': '+fmtN(n)+(GA.prova?' na prova':' em '+destNome(dd,col)));
   if(!OMRUI.seq){fecharCorrecao();return}
   const prox=proximoSemNota(dd,col,row.r);
-  if(!prox){toast('Pronto: todos os alunos da '+turma+' têm nota de prova.');fecharCorrecao();return}
+  if(!prox){toast('Pronto: todos os alunos da '+turma+' têm nota '+(GA.prova?'de prova.':'em '+destNome(dd,col)+'.'));fecharCorrecao();return}
   camera(prox,true);
 }
 
@@ -1197,6 +1339,7 @@ function renderNotas(d){
     const us=unidades(b),ku=S.turma+'un'+b.id;let ui=Math.min(S.colSel[ku]||0,us.length-1);S.colSel[ku]=ui;const u=us[ui];
     main.innerHTML=seg+
       '<div class="chips2" style="grid-template-columns:repeat('+comIns.length+',1fr)">'+comIns.map(x=>'<button class="chip'+(x===b?' on':'')+'" data-b="'+x.id+'">'+esc(x.nome.replace('Recuperação paralela','Recup.'))+'</button>').join('')+'</div>'+
+      (b.id==='n2'?gabsCard(d):'')+
       (b.id==='n2'?'<button class="impbtn" id="impOpen">⤓ Importar dos formulários do '+S.cfg.periodo+'º período</button>':'')+
       (b.id==='n3'&&colProva(d)?'<button class="omr-cta" id="omrStart"><span class="omr-ic">📷</span><span>Corrigir provas pelo gabarito<small>Aponte a câmera para o gabarito de cada aluno</small></span></button>'+gabCard():'')+
       (us.length>1?'<select id="unSel" aria-label="Atividade">'+us.map((x,i)=>'<option value="'+i+'"'+(i===ui?' selected':'')+'>'+esc(rotulo(x.nome))+'</option>').join('')+'</select>':'<div class="hint">'+esc(rotulo(u.nome))+'</div>')+
@@ -1213,6 +1356,7 @@ function renderNotas(d){
     main.querySelectorAll('[data-rubopen]').forEach(x=>x.addEventListener('click',()=>openSheet(+x.dataset.rubopen)));
     if(u.cols.some(ehDesemp)&&!DES[S.turma]){const t=S.turma;desLoad(t).then(()=>{if(S.turma===t&&S.kind==='notas'&&S.mode==='lancar'&&!document.activeElement.classList.contains('inp'))render()},()=>{})}
     if(b.id==='n3')bindGab();
+    if(b.id==='n2')bindGabs();
   }else{
     main.innerHTML=seg+'<div class="hint">Toque num aluno para ver e lançar tudo do '+S.cfg.periodo+'º período. Para importar formulários: Lançar → Nota 2.</div><div class="list">'+
       d.rows.map(r=>{const k=keyVal(d,r);return '<div class="row tap" data-open="'+r.r+'"><span class="num">'+esc(nn(r.n))+'</span><span class="name">'+esc(r.nome)+'</span><span class="calc '+(k?grade(k.v):'g-none')+'" data-r="'+r.r+'" data-c="key">'+(k?esc(shown(k.v)):'—')+'</span></div>'}).join('')+'</div>';
@@ -1315,7 +1459,7 @@ function setPriv(on){
 /* ===== Importação das notas dos Google Formulários =====
    Vale só o PRIMEIRO envio de cada aluno; nota = pontos ÷ total × 10. */
 const IMP={};
-const APP_VERSAO='1.17.0',APP_DATA='2026-12-13';
+const APP_VERSAO='1.18.0',APP_DATA='2026-12-13';
 function impFechar(){$('#imp').classList.remove('open')}
 async function abrirImport(){
   $('#imp').classList.add('open');$('#impTit').textContent='Importar dos formulários';$('#impSub').textContent='Turma '+S.turma+' · escolha a atividade';
@@ -1735,8 +1879,8 @@ function renderRel(){
     return;
   }
   let A;try{A=relAlunos(turma)}catch(e){main.innerHTML='<div class="empty">Erro ao montar os relatórios: '+esc(e.message)+'</div>';return}
-  const seg='<div class="seg rel-seg">'+[['turma','Turma'],['aluno','Aluno'],['conselho','Conselho']].map(([k,n])=>'<button data-rs="'+k+'" class="'+(REL.sub===k?'on':'')+'">'+n+'</button>').join('')+'</div>';
-  const body=REL.sub==='aluno'?relAluno(A,turma):REL.sub==='conselho'?relConselho(A,turma):relTurma(A,turma);
+  const seg='<div class="seg rel-seg">'+[['turma','Turma'],['aluno','Aluno'],['conselho','Conselho'],['questoes','Questões']].map(([k,n])=>'<button data-rs="'+k+'" class="'+(REL.sub===k?'on':'')+'">'+n+'</button>').join('')+'</div>';
+  const body=REL.sub==='questoes'?relQuestoes(A,turma):REL.sub==='aluno'?relAluno(A,turma):REL.sub==='conselho'?relConselho(A,turma):relTurma(A,turma);
   main.innerHTML=seg+body+foot();bindFoot();
   main.querySelectorAll('[data-rs]').forEach(b=>b.addEventListener('click',()=>{REL.sub=b.dataset.rs;store.set('relSub',REL.sub);REL.cel=null;renderRel();scrollTo(0,0)}));
   relBind(A,turma);
@@ -1833,6 +1977,40 @@ function relConselho(A,turma){
     '<div class="hint">'+(ano?'Média anual = média dos 4 períodos (4º período atual, como está na planilha); aprovado com 7 ou mais (soma 28).':'Média do período já com a recuperação paralela no lugar da menor nota; aprovado com 7 ou mais.')+'</div></div></div>'+
     '<button class="rel-pdf" data-print="ata">Exportar ata em PDF (paisagem)</button><div class="hint">No celular, escolha "Salvar como PDF" na tela de impressão.</div>';
 }
+
+/* Questões: acertos por questão a partir das respostas lidas pela câmera (robô v15) */
+function relQuestoes(A,turma){
+  if(!GABS||!RESPS[turma]){
+    Promise.all([gabsLoad(),respsLoad(turma)]).then(()=>{if(S.kind==='relatorios'&&REL.sub==='questoes'&&S.turma===turma)renderRel()},e=>{
+      const b=$('#relQ');if(b)b.innerHTML='Não consegui ler as respostas: '+esc(e.message)+(/desconhecida/i.test(e.message)?' (o robô precisa estar na v15).':'')});
+    return '<div class="hint" id="relQ">Lendo as respostas guardadas…</div>';
+  }
+  const R=RESPS[turma],ids=[...new Set(R.map(x=>x.gid))];
+  if(!ids.length)return '<div class="empty">Ainda não há respostas guardadas nesta turma.<br><small>Elas passam a ser guardadas nas correções pela câmera feitas a partir de agora (provas e atividades).</small></div>';
+  const P=gProva(),gDe=id=>id===P.id?P:(GABS.find(g=>g.id===id)||null);
+  const ult=id=>R.filter(x=>x.gid===id).reduce((m,x)=>x.quando>m?x.quando:m,'');
+  ids.sort((a,b)=>ult(b).localeCompare(ult(a)));
+  if(!ids.includes(REL.gq))REL.gq=ids[0],REL.q=null;
+  const nomeDe=id=>{const g=gDe(id);return g?g.nome:(R.find(x=>x.gid===id)||{}).gnome||id};
+  const sel='<select id="relGq" aria-label="Gabarito">'+ids.map(id=>'<option value="'+esc(id)+'"'+(id===REL.gq?' selected':'')+'>'+esc(nomeDe(id))+' ('+new Set(R.filter(x=>x.gid===id).map(x=>x.aluno)).size+' cartões)</option>').join('')+'</select>';
+  const G=gDe(REL.gq);
+  if(!G||!G.chave)return sel+'<div class="empty">O gabarito "'+esc(nomeDe(REL.gq))+'" foi excluído ou não está neste aparelho, então não dá para conferir as questões.</div>';
+  const L=R.filter(x=>x.gid===REL.gq),nq=G.nq,n=L.length;
+  const Q=[...Array(nq)].map((_,q)=>{const certa=G.chave[q],cont={};let ok=0;
+    L.forEach(x=>{const m=x.resp[q]||'-';if(m===certa)ok++;else cont[m]=(cont[m]||0)+1});
+    const errada=Object.entries(cont).filter(([m])=>/[A-E]/.test(m)).sort((a,b)=>b[1]-a[1])[0];
+    return {q,certa,pct:n?Math.round(ok/n*100):0,errada:errada&&errada[1]>=2?errada[0]:null,brancos:(cont['-']||0)+(cont['*']||0)}});
+  const media=n?L.reduce((s,x)=>s+x.acertos,0)/n:0,fracas=Q.filter(x=>x.pct<50).map(x=>String(x.q+1).padStart(2,'0'));
+  const cls=p=>p>=70?'ok':p>=50?'mid':'low';
+  let quem='';
+  if(REL.q!=null&&REL.q<nq){const q=REL.q,cer=G.chave[q],err=L.filter(x=>(x.resp[q]||'-')!==cer).sort((a,b)=>a.aluno.localeCompare(b.aluno));
+    quem='<div class="rel-quem"><b>Questão '+(q+1)+' · certa: '+cer+' · '+err.length+' não acertaram</b>'+(err.length?err.map(x=>{const m=x.resp[q]||'-';return esc(x.aluno)+' — '+(m==='-'?'em branco':m==='*'?'duas marcas':'marcou '+m)}).join('<br>'):'Todos acertaram.')+'</div>'}
+  return sel+'<div class="rel-card"><div class="rel-h"><b>Acertos por questão · '+esc(turma)+'</b><span>'+n+' cartões lidos</span></div>'+
+    '<div class="rel-tx" style="margin-bottom:8px">Média: '+fmtN(media)+' de '+nq+' ('+fmtN(media/nq*10)+').'+(fracas.length?' Questões com menos de 50%: <b class="low">'+fracas.join(', ')+'</b>.':'')+'</div>'+
+    Q.map(x=>'<button class="rel-aq'+(REL.q===x.q?' sel':'')+'" data-aq="'+x.q+'"><span class="n">'+String(x.q+1).padStart(2,'0')+'</span><span class="rel-bt"><i class="'+cls(x.pct)+'" style="width:'+Math.max(2,x.pct)+'%"></i></span><b>'+x.pct+'%</b>'+
+      (x.pct<60&&x.errada?'<small>mais marcada errada: <b>'+x.errada+'</b> (certa: '+x.certa+')</small>':'')+'</button>').join('')+quem+
+    '<div class="hint">Verde: 70% ou mais · amarelo: 50–69% · vermelho: abaixo de 50%. Toque numa questão para ver quem não acertou e o que marcou.</div></div>';
+}
 function relImprimir(tipo){
   document.body.classList.add('imprimindo',tipo==='ata'?'imp-pais':'imp-ret');
   const st=document.createElement('style');st.id='pgSize';st.textContent='@page{size:A4 '+(tipo==='ata'?'landscape':'portrait')+';margin:12mm}';document.head.appendChild(st);
@@ -1845,6 +2023,8 @@ function relBind(A,turma){
   m.querySelectorAll('[data-ficha]').forEach(b=>b.addEventListener('click',()=>{
     S.kind='notas';document.querySelectorAll('.tab').forEach(x=>{const on=x.dataset.k==='notas';x.classList.toggle('on',on);x.toggleAttribute('aria-current',on)});
     render();openSheet(+b.dataset.ficha)}));
+  m.querySelectorAll('[data-aq]').forEach(b=>b.addEventListener('click',()=>{const q=+b.dataset.aq;REL.q=REL.q===q?null:q;const y=scrollY;renderRel();scrollTo(0,y)}));
+  const gq=$('#relGq');if(gq)gq.addEventListener('change',()=>{REL.gq=gq.value;REL.q=null;renderRel()});
   m.querySelectorAll('[data-cons]').forEach(b=>b.addEventListener('click',()=>{REL.cons=b.dataset.cons;renderRel()}));
   m.querySelectorAll('[data-print]').forEach(b=>b.addEventListener('click',()=>relImprimir(b.dataset.print)));
   const sel=$('#relSel');
