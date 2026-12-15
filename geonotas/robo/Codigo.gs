@@ -6,7 +6,7 @@
  * o app só grava em células de lançamento (sem fórmula) e lê os resultados.
  */
 
-const VERSAO_ROBO = 'v16'; // numeração própria do robô do GeoNotas (veja geonotas/NOVIDADES.md)
+const VERSAO_ROBO = 'v17'; // numeração própria do robô do GeoNotas (veja geonotas/NOVIDADES.md)
 
 const CONFIG = {
   ANO: 2026,
@@ -650,6 +650,44 @@ function chamadaSalvar_(turma, data, itens, na, aulas) {
 function chave_(d) { const m = String(d).split('/'); return m.length === 3 ? m[2] + m[1] + m[0] : String(d); }
 
 
+
+
+/* =====================================================================
+   v17: NOTAS COM 1 CASA DECIMAL NAS PLANILHAS (rodar no editor do Apps Script)
+   arredondarNotas() envolve em ROUND(…;1) as fórmulas da Nota 1, da Média da Nota 2
+   e da Média da recuperação paralela na aba NOTAS do período atual, nas 6 turmas.
+   A FINAL, a Média regular e os Resultados NÃO são arredondados: são calculados a
+   partir dessas notas já arredondadas (a FINAL fica igual à média das 3 notas lançadas
+   no GEDUC) e arredondá-los poderia fazer 6,97 virar 7,0 e mudar a aprovação.
+   desfazerArredondamento() volta as fórmulas ao que eram.
+   prepararAno() e novoPeriodo() copiam as fórmulas já arredondadas para as abas novas.
+   ===================================================================== */
+const ALVOS_ARRED_ = [
+  l => /^NOTA 1( › (NOTA|MÉDIA))?$/.test(l),
+  l => /^MÉDIA NOTA 2/.test(l),
+  l => /^MÉDIA RECUP/.test(l)
+];
+function arredondarNotas() { mexerArred_(true); }
+function desfazerArredondamento() { mexerArred_(false); }
+function mexerArred_(liga) {
+  const log = [];
+  Object.keys(CONFIG.TURMAS).forEach(turma => {
+    const sh = sheetFor_(turma, 'notas'), d = readSheet_(sh, 'notas');
+    const cols = d.columns.filter(c => c.calc && ALVOS_ARRED_.some(t => t(String(c.label).replace(/\s+/g, ' ').trim())));
+    let n = 0;
+    cols.forEach(c => {
+      d.rows.forEach(r => {
+        const cel = sh.getRange(r.r, c.c), f = cel.getFormula();
+        if (!f) return;                                   // nota digitada (aluno de avaliação diferenciada, transferido): não mexe
+        const m = f.match(/^=ROUND\((.*),\s*1\)$/i);
+        if (liga && !m) { cel.setFormula('=ROUND(' + f.slice(1) + ',1)'); n++; }
+        if (!liga && m) { cel.setFormula('=' + m[1]); n++; }
+      });
+    });
+    log.push(turma + ': ' + n + ' fórmulas ' + (liga ? 'arredondadas' : 'restauradas') + ' (' + cols.map(c => c.label.replace(/\s+/g, ' ')).join(' · ') + ')');
+  });
+  Logger.log(log.join('\n'));
+}
 
 /* ---------- v15: gabaritos das atividades e respostas lidas pela câmera ----------
    Gabaritos: guardados pelo robô (valem para as duas turmas do mesmo ano escolar), por ano letivo.

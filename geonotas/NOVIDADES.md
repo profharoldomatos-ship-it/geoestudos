@@ -8,6 +8,12 @@ Formato **MAIOR.MENOR.CORREÇÃO** (o mesmo do GeoEstudos):
 
 A versão do app e a do robô aparecem no rodapé do GeoNotas. O robô (Google Apps Script) tem numeração própria (v1, v2…): sempre que ele muda, é preciso colar o código novo e fazer uma nova versão da implantação.
 
+## Robô v17 · 14/12/2026 · planilhas com 1 casa decimal
+- Nova função arredondarNotas() (rodar uma vez no editor): envolve em ROUND(…;1) as fórmulas da Nota 1, da Média da Nota 2 e da Média da recuperação paralela na aba NOTAS do período, nas 6 turmas. A FINAL passa a ser a média exata das 3 notas lançadas no GEDUC.
+- FINAL, Média regular e Resultados não são arredondados (evita 6,97 virar 7,0). Notas digitadas (avaliação diferenciada, transferidos) não são tocadas.
+- desfazerArredondamento() volta as fórmulas ao original. prepararAno() e novoPeriodo() levam as fórmulas arredondadas para as abas novas.
+- Simulado com as planilhas de 14/12, 21h30: nenhum dos 171 alunos muda de situação.
+
 ## 1.20.0 · 14/12/2026 · notas com 1 casa decimal
 - Todas as notas e médias aparecem com no máximo 1 casa decimal (arredondamento meio para cima): Notas, Lançar, ficha, Resultados, Relatórios e correção pela câmera. Inteiros aparecem sem casa (8, 10).
 - Nota digitada no app é gravada na planilha já com 1 casa (6,25 vira 6,3).
