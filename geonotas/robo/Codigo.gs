@@ -6,7 +6,7 @@
  * o app só grava em células de lançamento (sem fórmula) e lê os resultados.
  */
 
-const VERSAO_ROBO = 'v17'; // numeração própria do robô do GeoNotas (veja geonotas/NOVIDADES.md)
+const VERSAO_ROBO = 'v18'; // numeração própria do robô do GeoNotas (veja geonotas/NOVIDADES.md)
 
 const CONFIG = {
   ANO: 2026,
@@ -653,42 +653,63 @@ function chave_(d) { const m = String(d).split('/'); return m.length === 3 ? m[2
 
 
 /* =====================================================================
-   v17: NOTAS COM 1 CASA DECIMAL NAS PLANILHAS (rodar no editor do Apps Script)
-   arredondarNotas() envolve em ROUND(…;1) as fórmulas da Nota 1, da Média da Nota 2
-   e da Média da recuperação paralela na aba NOTAS do período atual, nas 6 turmas.
-   A FINAL, a Média regular e os Resultados NÃO são arredondados: são calculados a
-   partir dessas notas já arredondadas (a FINAL fica igual à média das 3 notas lançadas
-   no GEDUC) e arredondá-los poderia fazer 6,97 virar 7,0 e mudar a aprovação.
-   desfazerArredondamento() volta as fórmulas ao que eram.
-   prepararAno() e novoPeriodo() copiam as fórmulas já arredondadas para as abas novas.
+   v18: NOTAS COM 1 CASA DECIMAL NAS PLANILHAS (rodar no editor do Apps Script)
+   A v17 escrevia ROUND(…,1) com vírgula; nas planilhas em português a vírgula é a casa
+   decimal, e isso quebrou as fórmulas (Nota 1 com #ERROR!, Média da Nota 2 e da recuperação
+   divididas por 5,1 / 4,1). A v18 usa ROUND((…)*10)/10, que não depende de vírgula nem de
+   ponto-e-vírgula.
+   consertarArredondamento(): conserta as fórmulas que a v17 estragou e deixa as três colunas
+     (Nota 1, Média da Nota 2, Média da recuperação paralela) com 1 casa. Pode rodar mais de
+     uma vez sem estragar nada.
+   desfazerArredondamento(): volta essas fórmulas ao original, sem arredondar.
+   A FINAL, a Média regular e os Resultados não são arredondados.
    ===================================================================== */
 const ALVOS_ARRED_ = [
   l => /^NOTA 1( › (NOTA|MÉDIA))?$/.test(l),
   l => /^MÉDIA NOTA 2/.test(l),
   l => /^MÉDIA RECUP/.test(l)
 ];
-function arredondarNotas() { mexerArred_(true); }
+/* fórmula original a partir de qualquer versão arredondada (v17 estragada ou v18) */
+function formulaOriginal_(f) {
+  let m = f.match(/^=ROUND\(\((.*)\)\*10\)\/10$/i);                 // v18
+  if (m) return '=' + m[1];
+  m = f.match(/^=ROUND\((.*)\)$/i);                                  // v17: ROUND(orig,1) mal lido
+  if (m) {
+    const inner = m[1].replace(/[;,]\s*0$/, '');                      // ROUND(x;0) que a planilha completou
+    if (/[.,]1$/.test(inner)) return '=' + inner.slice(0, -2);        // tira o ",1" que a v17 colou
+  }
+  return f;                                                          // nunca foi arredondada
+}
+function arredondarNotas() { consertarArredondamento(); }
+function consertarArredondamento() { mexerArred_(true); }
 function desfazerArredondamento() { mexerArred_(false); }
 function mexerArred_(liga) {
   const log = [];
   Object.keys(CONFIG.TURMAS).forEach(turma => {
     const sh = sheetFor_(turma, 'notas'), d = readSheet_(sh, 'notas');
     const cols = d.columns.filter(c => c.calc && ALVOS_ARRED_.some(t => t(String(c.label).replace(/\s+/g, ' ').trim())));
-    let n = 0;
+    let n = 0; const esperado = [];
     cols.forEach(c => {
       d.rows.forEach(r => {
         const cel = sh.getRange(r.r, c.c), f = cel.getFormula();
-        if (!f) return;                                   // nota digitada (aluno de avaliação diferenciada, transferido): não mexe
-        const m = f.match(/^=ROUND\((.*),\s*1\)$/i);
-        if (liga && !m) { cel.setFormula('=ROUND(' + f.slice(1) + ',1)'); n++; }
-        if (!liga && m) { cel.setFormula('=' + m[1]); n++; }
+        if (!f) return;                                   // nota digitada (avaliação diferenciada, transferido): não mexe
+        const orig = formulaOriginal_(f);
+        const nova = liga ? '=ROUND((' + orig.slice(1) + ')*10)/10' : orig;
+        if (nova !== f) { cel.setFormula(nova); n++; esperado.push([cel, nova]); }
       });
     });
-    log.push(turma + ': ' + n + ' fórmulas ' + (liga ? 'arredondadas' : 'restauradas') + ' (' + cols.map(c => c.label.replace(/\s+/g, ' ')).join(' · ') + ')');
+    SpreadsheetApp.flush();
+    // conferência 1: a planilha guardou exatamente a fórmula que mandamos?
+    const difer = esperado.filter(([cel, nova]) => cel.getFormula().replace(/\s/g, '') !== nova.replace(/\s/g, ''));
+    // conferência: nenhuma célula dessas colunas pode ficar com erro
+    const erros = [];
+    cols.forEach(c => d.rows.forEach(r => { const v = sh.getRange(r.r, c.c).getDisplayValue(); if (/^#/.test(v)) erros.push(sh.getRange(r.r, c.c).getA1Notation() + ' ' + v); }));
+    log.push(turma + ': ' + n + ' fórmulas ' + (liga ? 'arredondadas' : 'restauradas') + (erros.length ? ' — ERRO em ' + erros.slice(0, 5).join(', ') : ' — sem erros') +
+      (difer.length ? ' — ATENÇÃO: ' + difer.length + ' fórmulas ficaram diferentes, ex.: ' + difer[0][0].getA1Notation() + ' ' + difer[0][0].getFormula() : '') +
+      ' (' + cols.map(c => c.label.replace(/\s+/g, ' ')).join(' · ') + ')');
   });
   Logger.log(log.join('\n'));
 }
-
 /* ---------- v15: gabaritos das atividades e respostas lidas pela câmera ----------
    Gabaritos: guardados pelo robô (valem para as duas turmas do mesmo ano escolar), por ano letivo.
    Respostas: aba RESPOSTAS de cada turma, uma linha por aluno × gabarito (a última leitura vale). */
