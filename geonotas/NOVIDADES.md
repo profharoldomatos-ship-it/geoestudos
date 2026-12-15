@@ -8,6 +8,12 @@ Formato **MAIOR.MENOR.CORREÇÃO** (o mesmo do GeoEstudos):
 
 A versão do app e a do robô aparecem no rodapé do GeoNotas. O robô (Google Apps Script) tem numeração própria (v1, v2…): sempre que ele muda, é preciso colar o código novo e fazer uma nova versão da implantação.
 
+## 1.20.0 · 14/12/2026 · notas com 1 casa decimal
+- Todas as notas e médias aparecem com no máximo 1 casa decimal (arredondamento meio para cima): Notas, Lançar, ficha, Resultados, Relatórios e correção pela câmera. Inteiros aparecem sem casa (8, 10).
+- Nota digitada no app é gravada na planilha já com 1 casa (6,25 vira 6,3).
+- Exceção de segurança: médias entre 6,95 e 6,99 aparecem como 6,9 (e não 7,0), para ninguém parecer aprovado estando abaixo de 7 na planilha.
+- As fórmulas da planilha continuam calculando com todas as casas; o app só arredonda o que mostra e o que grava. Robô não muda.
+
 ## 1.19.0 · 14/12/2026 · atividade em grupo
 - Gabarito com a opção "Atividade em grupo": a câmera lê um cartão por grupo e mostra a lista da turma; toque nos alunos do grupo e "Salvar … para N alunos e ler o próximo cartão" (o botão fica sempre visível).
 - Quem já tem nota aparece apagado, com a nota e o grupo; tocar nele passa o aluno para o grupo atual. Leitura com alerta abre antes a conferência das bolinhas ("ver leitura" sempre disponível).

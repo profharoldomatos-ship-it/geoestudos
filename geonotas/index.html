@@ -486,13 +486,23 @@ function num(v){
   const n=Number(s.includes(',')?s.replace(/\./g,'').replace(',','.'):s);
   return isNaN(n)?null:n;
 }
-function shown(v){if(typeof v==='boolean')return v?'✓':'—';const s=String(v||'');return !s||s.startsWith('#')?'—':s}
+/* notas com no máximo 1 casa decimal (arredondamento meio para cima). Entre 6,95 e 6,99 mostra 6,9:
+   arredondar para 7,0 faria parecer aprovado quem, pela planilha, está abaixo de 7. Inteiros ficam sem casa. */
+function fmt1(n){
+  if(n==null||isNaN(n))return '—';
+  let r=(n>=6.95&&n<7)?Math.floor(n*10)/10:Math.round(n*10+(n>=0?1e-9:-1e-9))/10;
+  return Number.isInteger(r)?String(r):r.toFixed(1).replace('.',',');
+}
+function shown(v){if(typeof v==='boolean')return v?'✓':'—';const s=String(v==null?'':v);if(!s||s.startsWith('#'))return '—';
+  if(/^-?[\d.,]+$/.test(s.trim())&&!/\d\/\d/.test(s)){const n=num(s);if(n!=null)return fmt1(n)}
+  return s}
 function grade(v){const n=num(v);if(n==null)return 'g-none';return n>=7?'g-ok':'g-low'}
 function parseInput(s){
   s=String(s).trim();
   if(s==='')return {ok:true,v:''};
-  const n=Number(s.replace(',','.'));
+  let n=Number(s.replace(',','.'));
   if(isNaN(n)||n<0)return {ok:false};
+  n=Math.round(n*10+1e-9)/10;                          // grava com no máximo 1 casa decimal
   return {ok:true,v:n};
 }
 
@@ -581,7 +591,7 @@ function control(row,col){
   if(!cell.ed){const neu=false;
     return '<span class="calc '+(num(cell.v)==null?'g-none':neu?'neutro':grade(cell.v))+'" '+attrs+(neu?' data-neutro="1"':'')+'>'+esc(shown(cell.v))+'</span>'}
   if(col.check)return '<button class="tog'+(cell.v===true?' on':'')+'" '+attrs+'>'+(cell.v===true?'✓':'—')+'</button>';
-  const val=shown(cell.v)==='—'?'':cell.v;
+  const val=shown(cell.v)==='—'?'':(num(cell.v)!=null?shown(cell.v):cell.v);   // mostra com 1 casa decimal
   if(digitada(col,cell))return '<input class="inp dig" inputmode="decimal" enterkeyhint="next" autocomplete="off" value="'+esc(val)+'" '+attrs+DIG_T+'>';
   return '<input class="inp'+(num(val)==null?'':num(val)>=7?' v-ok':' v-low')+'" inputmode="decimal" enterkeyhint="next" autocomplete="off" value="'+esc(val)+'" '+attrs+'>';
 }
@@ -932,7 +942,7 @@ function gabarito(){const a=anoTurma(),g=store.get('gab.'+S.cfg.ano+'.'+S.cfg.pe
 function gProva(){return {id:'prova-'+S.cfg.ano+'-'+S.cfg.periodo+'-'+anoTurma(),nome:'Prova do '+S.cfg.periodo+'º período',ano:anoTurma(),nq:NQ,alts:OMR.tplDoAno(anoTurma()).cols,chave:gabarito(),prova:true}}
 function gAtual(){return OMRUI.G||gProva()}
 function letras(){return 'ABCDE'.slice(0,gAtual().alts)}
-const fmtN=n=>String(Math.round(n*10)/10).replace('.',',');
+const fmtN=n=>fmt1(n);
 function notaDe(ac,G){G=G||gAtual();return G.prova?ac:Math.round(ac/G.nq*100)/10}
 function colProva(d){const b=blocos(d).find(x=>x.id==='n3');if(!b)return null;const ins=b.cols.filter(c=>!c.calc&&!c.check);return ins.find(c=>/PROVA/i.test(c.leaf))||ins[0]||null}
 function gabCard(){
@@ -1526,7 +1536,7 @@ function setPriv(on){
 /* ===== Importação das notas dos Google Formulários =====
    Vale só o PRIMEIRO envio de cada aluno; nota = pontos ÷ total × 10. */
 const IMP={};
-const APP_VERSAO='1.19.0',APP_DATA='2026-12-13';
+const APP_VERSAO='1.20.0',APP_DATA='2026-12-14';
 function impFechar(){$('#imp').classList.remove('open')}
 async function abrirImport(){
   $('#imp').classList.add('open');$('#impTit').textContent='Importar dos formulários';$('#impSub').textContent='Turma '+S.turma+' · escolha a atividade';
@@ -1801,7 +1811,7 @@ function stepSheet(dir){
 function coresOn(){return store.get('cores')!=='0'}
 /* Resultados: 4º período ligado (parcial entra na conta) ou desligado (mostra o que falta no 4º) */
 function p4On(){return store.get('p4')!=='0'}
-const fmt1=n=>n==null?'':(Math.round(n*10)/10).toFixed(1).replace('.',',');
+
 function finalVista(d){
   const per=k=>d.columns.find(c=>new RegExp('^\\s*'+k+'\\s*º?\\s*PER','i').test(c.leaf));
   const P=[1,2,3,4].map(per),soma=d.columns.find(c=>/^SOMA/i.test(c.leaf)),p28=d.columns.find(c=>/PARA\s*28/i.test(c.label)),
@@ -1899,7 +1909,7 @@ function relCarregar(turma){
   return Promise.all(pend);
 }
 const relN=v=>num(v);
-const relF=v=>v==null?'—':(v>=6.95&&v<7?(Math.floor(v*100)/100).toFixed(2):(Math.round(v*10)/10).toFixed(1)).replace('.',',');   // 6,96 não vira 7,0
+const relF=v=>v==null?'—':fmt1(v);   // 1 casa; 6,96 aparece 6,9 (não vira 7,0)
 const relMed=a=>{a=a.filter(v=>v!=null);return a.length?a.reduce((x,y)=>x+y,0)/a.length:null};
 function relFreq(turma){
   const ch=(S.data[turma]||{}).chamada;if(!ch||!S.cfg.chamada)return null;
