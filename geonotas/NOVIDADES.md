@@ -8,6 +8,11 @@ Formato **MAIOR.MENOR.CORREÇÃO** (o mesmo do GeoEstudos):
 
 A versão do app e a do robô aparecem no rodapé do GeoNotas. O robô (Google Apps Script) tem numeração própria (v1, v2…): sempre que ele muda, é preciso colar o código novo e fazer uma nova versão da implantação.
 
+## 1.22.0 — 17/12/2026
+- **Lançar → RF:** no fim do ano aparece o bloco da recuperação final, só com os alunos que estão nela (média anual, nota mínima, campo da nota e resultado na hora). A nota vai para a coluna RECUP. FINAL da planilha.
+- **Ficha do aluno e Um por vez:** seção Recuperação final (quando o aluno está nela) e botão “Registrar saída” no rodapé.
+- **Blocos:** colunas novas sem bloco próprio (ex.: um projeto do período) aparecem com o nome do cabeçalho da planilha, em vez de “Outros”.
+
 ## 1.21.0 · Robô v21 — 16/12/2026
 - **Resultados:** as médias do 1º ao 3º período e a nota da recuperação final podem ser digitadas no app (alunos que chegam de outra escola com notas atrasadas). Situação de cada aluno (aprovado, recuperação final, aprovado na RF, reprovado) e “Precisa” = nota mínima na RF.
 - **Saída de alunos:** toque no nome do aluno em Resultados para registrar a saída (com data). Ele some da chamada, das notas, das correções e dos relatórios; fica riscado no fim da aba Resultados, com botão para desfazer. Na planilha, coluna SAÍDA na RESULT. FINAIS e SITUAÇÃO = SAIU.
