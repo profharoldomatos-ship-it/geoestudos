@@ -6,7 +6,7 @@
  * o app só grava em células de lançamento (sem fórmula) e lê os resultados.
  */
 
-const VERSAO_ROBO = 'v18'; // numeração própria do robô do GeoNotas (veja geonotas/NOVIDADES.md)
+const VERSAO_ROBO = 'v19'; // numeração própria do robô do GeoNotas (veja geonotas/NOVIDADES.md)
 
 const CONFIG = {
   ANO: 2026,
@@ -710,6 +710,110 @@ function mexerArred_(liga) {
   });
   Logger.log(log.join('\n'));
 }
+/* =====================================================================
+   v19: PROJETO PATRIMÔNIO + RECUPERAÇÃO FINAL (rodar no editor: montarPatrimonioERF)
+   NOTAS 4P, logo depois da FINAL:
+     PROJ. PATRIM. (nota digitada) · FINAL 4P = MAX(FINAL; (FINAL + PATRIM)/2), 1 casa.
+     O Patrimônio só entra se aumentar a nota; sem nota no projeto, fica a FINAL.
+   RESULT. FINAIS: o 4º período passa a vir da FINAL 4P; e ganha
+     RECUP. FINAL (nota digitada) · MÉDIA APÓS RF = (média final + RF)/2 · SITUAÇÃO.
+   Pode rodar de novo sem estragar nada. No fim, o registro mostra o que fez em cada turma.
+   ===================================================================== */
+function montarPatrimonioERF() {
+  const log = [];
+  Object.keys(CONFIG.TURMAS).forEach(t => {
+    try { log.push(t + ': ' + montarPatrimTurma_(t)); }
+    catch (e) { log.push(t + ': ERRO — ' + e.message); }
+  });
+  Logger.log(log.join('\n'));
+}
+/* escreve fórmulas conferindo o resultado: se a planilha ler a vírgula como casa decimal, usa ";" */
+function escreverFormulas_(rng, fs) {
+  const semAspas = f => { let o = '', a = false; for (const ch of f) { if (ch === '"') a = !a; o += (!a && ch === ',') ? ';' : ch; } return o; };
+  const limpa = f => String(f).replace(/\s/g, '').replace(/;/g, ',').toUpperCase();
+  const tenta = conv => {
+    rng.setFormulas(fs.map(l => l.map(f => f ? conv(f) : '')));
+    SpreadsheetApp.flush();
+    const lidas = rng.getFormulas(), disp = rng.getDisplayValues();
+    return fs.every((l, i) => l.every((f, j) => !f || (limpa(lidas[i][j]) === limpa(f) && !/^#/.test(disp[i][j]))));
+  };
+  if (tenta(f => f)) return;
+  if (tenta(semAspas)) return;
+  throw new Error('a planilha não aceitou as fórmulas em ' + rng.getA1Notation() + ' (ex.: ' + rng.getFormulas()[0].find(Boolean) + ' → ' + rng.getDisplayValues()[0].find(Boolean) + ')');
+}
+function colLetra_(c) { let s = ''; for (; c > 0; c = Math.floor((c - 1) / 26)) s = String.fromCharCode(65 + (c - 1) % 26) + s; return s; }
+function cabecalho_(sh, linhaCab, col, texto, modelo) {
+  const ult = sh.getMaxRows();
+  if (modelo) sh.getRange(1, modelo, ult, 1).copyFormatToRange(sh, col, col, 1, ult);
+  sh.getRange(linhaCab, col).setValue(texto);
+}
+function montarPatrimTurma_(turma) {
+  const nB = sheetFor_(turma, 'notas'), ss = nB.getParent();
+  const ini = primeiraLinha_(nB), lc = nB.getLastColumn();
+  const cab = nB.getRange(1, 1, ini - 1, lc).getDisplayValues();
+  let cF = 0, lF = 0;
+  cab.forEach((r, i) => r.forEach((t, c) => { if (!cF && /^FINAL(\s*1)?$/i.test(String(t).trim())) { cF = c + 1; lF = i + 1; } }));
+  if (!cF) throw new Error('não achei a coluna FINAL na aba ' + nB.getName());
+  if (nB.getRange(lF, cF).getDisplayValue().trim() !== 'FINAL') nB.getRange(lF, cF).setValue('FINAL');
+  const cP = cF + 1, cM = cF + 2, LF = colLetra_(cF), LP = colLetra_(cP), LM = colLetra_(cM);
+  // alunos
+  const nomes = nB.getRange(ini, 2, LINHAS_ALUNOS_, 1).getDisplayValues().map(r => r[0].trim());
+  let n = nomes.findIndex(x => !x); if (n < 0) n = nomes.length;
+  if (!n) throw new Error('sem alunos na aba ' + nB.getName());
+  const fFin = nB.getRange(ini, cF, n, 1).getFormulas().map(r => r[0]);
+  // coluna do Patrimônio: na 81 ela era uma fórmula =(FINAL+8)/2; vira a nota 8 digitada
+  const pR = nB.getRange(ini, cP, n, 1), pF = pR.getFormulas(), pV = pR.getValues();
+  let conv = 0;
+  const pNovo = pV.map((v, i) => {
+    const f = pF[i][0];
+    if (!f) return [v[0]];
+    const m = f.replace(/\s/g, '').match(/^=\(?[A-Z]+\d+\+([\d.]+)\)\/2$/i);
+    if (!m) throw new Error('a coluna ' + LP + ' tem uma fórmula que não reconheço (' + f + '); conserte à mão e rode de novo');
+    conv++; return [Number(m[1])];
+  });
+  if (conv) pR.setValues(pNovo);
+  const tinhaP = String(nB.getRange(lF, cP).getDisplayValue()).trim(), tinhaM = String(nB.getRange(lF, cM).getDisplayValue()).trim();
+  cabecalho_(nB, lF, cP, 'PROJ. PATRIM.', tinhaP ? 0 : cF);
+  cabecalho_(nB, lF, cM, 'FINAL 4P', tinhaM ? 0 : cF);
+  escreverFormulas_(nB.getRange(ini, cM, n, 1), fFin.map((f, i) => {
+    const r = ini + i;
+    return [f ? '=IF(' + LF + r + '="","",ROUND(MAX(' + LF + r + ',(' + LF + r + '+N(' + LP + r + '))/2),1))' : ''];
+  }));
+  const comPat = pNovo.filter(v => v[0] !== '' && v[0] !== null).length;
+  // ---------- RESULT. FINAIS ----------
+  const rs = sheetFor_(turma, 'final'), iR = primeiraLinha_(rs), lcR = rs.getLastColumn();
+  const cabR = rs.getRange(iR - 1, 1, 1, lcR).getDisplayValues()[0].map(t => String(t).trim());
+  const achaR = re => cabR.findIndex(t => re.test(t)) + 1;
+  const c4 = achaR(/^4\s*º?\s*PER/i), cMF = achaR(/^M[ÉE]DIA FINAL$/i);
+  if (!c4 || !cMF) throw new Error('não achei as colunas 4 PERÍODO e MÉDIA FINAL em ' + rs.getName());
+  const cRF = achaR(/^RECUP/i) || cMF + 1, cAp = cRF + 1, cSit = cRF + 2;
+  [[cRF, 'RECUP. FINAL'], [cAp, 'MÉDIA APÓS RF'], [cSit, 'SITUAÇÃO']].forEach(([c, t]) => cabecalho_(rs, iR - 1, c, t, cabR[c - 1] ? 0 : cMF));
+  const nomesR = rs.getRange(iR, 2, LINHAS_ALUNOS_, 1).getDisplayValues().map(r => r[0].trim());
+  let nR = nomesR.findIndex(x => !x); if (nR < 0) nR = nomesR.length;
+  const f4 = rs.getRange(iR, c4, nR, 1).getFormulas().map(r => r[0]);
+  const LMF = colLetra_(cMF), LRF = colLetra_(cRF), LAp = colLetra_(cAp);
+  const aba = "'" + nB.getName() + "'";
+  let lig = 0; const semPar = [];
+  const novos4 = nomesR.slice(0, nR).map((nm, i) => {
+    const k = nomes.slice(0, n).findIndex(x => norm_(x) === norm_(nm));
+    if (k < 0 || !fFin[k]) { if (k < 0) semPar.push(nm); return [f4[i] || null]; }
+    lig++; return ['=' + aba + '!' + LM + (ini + k)];
+  });
+  // só reescreve as linhas que têm par na aba de notas; as demais (notas digitadas) ficam como estão
+  novos4.forEach((v, i) => { if (v[0] && v[0] !== f4[i] && /^='/.test(v[0])) rs.getRange(iR + i, c4).setFormula(v[0]); });
+  SpreadsheetApp.flush();
+  escreverFormulas_(rs.getRange(iR, cAp, nR, 2), nomesR.slice(0, nR).map((_, i) => {
+    const r = iR + i, I = LMF + r, J = LRF + r, K = LAp + r;
+    return ['=IF(' + J + '="","",(' + I + '+' + J + ')/2)',
+      '=IF(' + I + '="","",IF(ROUND(' + I + ',2)>=7,"APROVADO",IF(' + J + '="","RECUPERAÇÃO FINAL",IF(ROUND(' + K + ',2)>=7,"APROVADO NA RF","REPROVADO"))))'];
+  }));
+  const sit = rs.getRange(iR, cSit, nR, 1).getDisplayValues().map(r => r[0]);
+  const conta = t => sit.filter(x => x === t).length;
+  return n + ' alunos; Patrimônio lançado para ' + comPat + (conv ? ' (' + conv + ' fórmulas da coluna ' + LP + ' viraram nota digitada)' : '') +
+    '; FINAL 4P na coluna ' + LM + '; resultado ligado em ' + lig + ' linhas' + (semPar.length ? ' (sem par na aba de notas: ' + semPar.join(', ') + ')' : '') +
+    '. Situação: ' + conta('APROVADO') + ' aprovados, ' + conta('RECUPERAÇÃO FINAL') + ' em recuperação final.';
+}
+
 /* ---------- v15: gabaritos das atividades e respostas lidas pela câmera ----------
    Gabaritos: guardados pelo robô (valem para as duas turmas do mesmo ano escolar), por ano letivo.
    Respostas: aba RESPOSTAS de cada turma, uma linha por aluno × gabarito (a última leitura vale). */
