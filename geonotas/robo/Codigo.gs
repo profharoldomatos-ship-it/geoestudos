@@ -6,7 +6,7 @@
  * o app só grava em células de lançamento (sem fórmula) e lê os resultados.
  */
 
-const VERSAO_ROBO = 'v19'; // numeração própria do robô do GeoNotas (veja geonotas/NOVIDADES.md)
+const VERSAO_ROBO = 'v20'; // numeração própria do robô do GeoNotas (veja geonotas/NOVIDADES.md)
 
 const CONFIG = {
   ANO: 2026,
@@ -812,6 +812,49 @@ function montarPatrimTurma_(turma) {
   return n + ' alunos; Patrimônio lançado para ' + comPat + (conv ? ' (' + conv + ' fórmulas da coluna ' + LP + ' viraram nota digitada)' : '') +
     '; RESULTADO 4P na coluna ' + LM + '; resultado ligado em ' + lig + ' linhas' + (semPar.length ? ' (sem par na aba de notas: ' + semPar.join(', ') + ')' : '') +
     '. Situação: ' + conta('APROVADO') + ' aprovados, ' + conta('RECUPERAÇÃO FINAL') + ' em recuperação final.';
+}
+
+/* =====================================================================
+   v20: NOTAS DO 1º AO 3º PERÍODO CONFORME O GEDUC (rodar no editor: gravarPeriodosGEDUC)
+   Médias finais de cada bimestre lidas no Fechamento Bimestral do GEDUC em 16/12/2026.
+   Só grava onde a planilha estava diferente; o resto já batia.
+   ===================================================================== */
+const GEDUC_PERIODOS_ = [
+  ['71', 'ANA CRYSTINA MARTINS DOS SANTOS', 1, 7], ['71', 'ANA CRYSTINA MARTINS DOS SANTOS', 2, 4],
+  ['71', 'ISABELLE VITORIA SILVA DOS SANTOS', 2, 8],
+  ['71', 'JESSIANY VITORIA MARINHO DOS SANTOS', 1, 7], ['71', 'JESSIANY VITORIA MARINHO DOS SANTOS', 2, 7],
+  ['71', 'JUAN MIGUEL DA SILVA SANTOS', 1, 8.6],
+  ['81', 'HELAYNE AUGUSTA DA SILVA DE SOUSA', 3, 7.3],
+  ['91', 'ARTUR RIAN MARTINS DOS SANTOS', 1, 6], ['91', 'ARTUR RIAN MARTINS DOS SANTOS', 2, 6],
+  ['92', 'MYKAELLY BEATRIZ DA CONCEICAO DE SOUSA AGUIAR', 1, 7]
+];
+function gravarPeriodosGEDUC() {
+  const log = [];
+  Object.keys(CONFIG.TURMAS).forEach(turma => {
+    const L = GEDUC_PERIODOS_.filter(x => x[0] === turma);
+    const rs = sheetFor_(turma, 'final'), ini = primeiraLinha_(rs);
+    const cab = rs.getRange(ini - 1, 1, 1, rs.getLastColumn()).getDisplayValues()[0].map(t => String(t).trim());
+    const cP = [1, 2, 3].map(k => cab.findIndex(t => new RegExp('^' + k + '\\s*º?\\s*PER', 'i').test(t)) + 1);
+    const c4 = cab.findIndex(t => /^4\s*º?\s*PER/i.test(t)) + 1, cMF = cab.findIndex(t => /^M[ÉE]DIA FINAL$/i.test(t)) + 1;
+    const nomes = rs.getRange(ini, 2, LINHAS_ALUNOS_, 1).getDisplayValues().map(r => norm_(r[0]));
+    const feitos = [], faltou = [];
+    L.forEach(([, nome, p, v]) => {
+      const i = nomes.indexOf(norm_(nome));
+      if (i < 0 || !cP[p - 1]) { faltou.push(nome); return; }
+      const cel = rs.getRange(ini + i, cP[p - 1]), antes = cel.getDisplayValue();
+      cel.setValue(v); feitos.push(nome.split(' ')[0] + ' ' + p + 'º: ' + (antes || 'vazio') + ' → ' + v);
+    });
+    // média final: volta a ser calculada onde estava digitada
+    let medias = 0;
+    if (cMF && c4) nomes.forEach((n, i) => {
+      if (!n) return;
+      const cel = rs.getRange(ini + i, cMF);
+      if (!cel.getFormula()) { cel.setFormula('=AVERAGE(' + colLetra_(cP[0]) + (ini + i) + ':' + colLetra_(c4) + (ini + i) + ')'); medias++; }
+    });
+    SpreadsheetApp.flush();
+    log.push(turma + ': ' + (feitos.length ? feitos.join('; ') : 'nada a mudar') + (medias ? '; média final recalculada em ' + medias + ' aluno(s)' : '') + (faltou.length ? '; NÃO ACHEI: ' + faltou.join(', ') : ''));
+  });
+  Logger.log(log.join('\n'));
 }
 
 /* ---------- v15: gabaritos das atividades e respostas lidas pela câmera ----------
