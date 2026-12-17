@@ -713,9 +713,9 @@ function mexerArred_(liga) {
 /* =====================================================================
    v19: PROJETO PATRIMÔNIO + RECUPERAÇÃO FINAL (rodar no editor: montarPatrimonioERF)
    NOTAS 4P, logo depois da FINAL:
-     PROJ. PATRIM. (nota digitada) · FINAL 4P = MAX(FINAL; (FINAL + PATRIM)/2), 1 casa.
+     PROJ. PATRIM. (nota digitada) · RESULTADO 4P = MAX(FINAL; (FINAL + PATRIM)/2), 1 casa.
      O Patrimônio só entra se aumentar a nota; sem nota no projeto, fica a FINAL.
-   RESULT. FINAIS: o 4º período passa a vir da FINAL 4P; e ganha
+   RESULT. FINAIS: o 4º período passa a vir do RESULTADO 4P; e ganha
      RECUP. FINAL (nota digitada) · MÉDIA APÓS RF = (média final + RF)/2 · SITUAÇÃO.
    Pode rodar de novo sem estragar nada. No fim, o registro mostra o que fez em cada turma.
    ===================================================================== */
@@ -752,9 +752,9 @@ function montarPatrimTurma_(turma) {
   const ini = primeiraLinha_(nB), lc = nB.getLastColumn();
   const cab = nB.getRange(1, 1, ini - 1, lc).getDisplayValues();
   let cF = 0, lF = 0;
-  cab.forEach((r, i) => r.forEach((t, c) => { if (!cF && /^FINAL(\s*1)?$/i.test(String(t).trim())) { cF = c + 1; lF = i + 1; } }));
+  cab.forEach((r, i) => r.forEach((t, c) => { if (!cF && /^FINAL\b/i.test(String(t).trim())) { cF = c + 1; lF = i + 1; } }));
   if (!cF) throw new Error('não achei a coluna FINAL na aba ' + nB.getName());
-  if (nB.getRange(lF, cF).getDisplayValue().trim() !== 'FINAL') nB.getRange(lF, cF).setValue('FINAL');
+  if (/^FINAL\s*1$/i.test(nB.getRange(lF, cF).getDisplayValue().trim())) nB.getRange(lF, cF).setValue('FINAL');
   const cP = cF + 1, cM = cF + 2, LF = colLetra_(cF), LP = colLetra_(cP), LM = colLetra_(cM);
   // alunos
   const nomes = nB.getRange(ini, 2, LINHAS_ALUNOS_, 1).getDisplayValues().map(r => r[0].trim());
@@ -774,7 +774,7 @@ function montarPatrimTurma_(turma) {
   if (conv) pR.setValues(pNovo);
   const tinhaP = String(nB.getRange(lF, cP).getDisplayValue()).trim(), tinhaM = String(nB.getRange(lF, cM).getDisplayValue()).trim();
   cabecalho_(nB, lF, cP, 'PROJ. PATRIM.', tinhaP ? 0 : cF);
-  cabecalho_(nB, lF, cM, 'FINAL 4P', tinhaM ? 0 : cF);
+  cabecalho_(nB, lF, cM, 'RESULTADO 4P', tinhaM ? 0 : cF);
   escreverFormulas_(nB.getRange(ini, cM, n, 1), fFin.map((f, i) => {
     const r = ini + i;
     return [f ? '=IF(' + LF + r + '="","",ROUND(MAX(' + LF + r + ',(' + LF + r + '+N(' + LP + r + '))/2),1))' : ''];
@@ -810,7 +810,7 @@ function montarPatrimTurma_(turma) {
   const sit = rs.getRange(iR, cSit, nR, 1).getDisplayValues().map(r => r[0]);
   const conta = t => sit.filter(x => x === t).length;
   return n + ' alunos; Patrimônio lançado para ' + comPat + (conv ? ' (' + conv + ' fórmulas da coluna ' + LP + ' viraram nota digitada)' : '') +
-    '; FINAL 4P na coluna ' + LM + '; resultado ligado em ' + lig + ' linhas' + (semPar.length ? ' (sem par na aba de notas: ' + semPar.join(', ') + ')' : '') +
+    '; RESULTADO 4P na coluna ' + LM + '; resultado ligado em ' + lig + ' linhas' + (semPar.length ? ' (sem par na aba de notas: ' + semPar.join(', ') + ')' : '') +
     '. Situação: ' + conta('APROVADO') + ' aprovados, ' + conta('RECUPERAÇÃO FINAL') + ' em recuperação final.';
 }
 
