@@ -8,6 +8,12 @@ Formato **MAIOR.MENOR.CORREÇÃO** (o mesmo do GeoEstudos):
 
 A versão do app e a do robô aparecem no rodapé do GeoNotas. O robô (Google Apps Script) tem numeração própria (v1, v2…): sempre que ele muda, é preciso colar o código novo e fazer uma nova versão da implantação.
 
+## 1.21.0 · Robô v21 — 16/12/2026
+- **Resultados:** as médias do 1º ao 3º período e a nota da recuperação final podem ser digitadas no app (alunos que chegam de outra escola com notas atrasadas). Situação de cada aluno (aprovado, recuperação final, aprovado na RF, reprovado) e “Precisa” = nota mínima na RF.
+- **Saída de alunos:** toque no nome do aluno em Resultados para registrar a saída (com data). Ele some da chamada, das notas, das correções e dos relatórios; fica riscado no fim da aba Resultados, com botão para desfazer. Na planilha, coluna SAÍDA na RESULT. FINAIS e SITUAÇÃO = SAIU.
+- **Notas:** coluna do Projeto Patrimônio num bloco próprio; o resultado do 4º período passa a ser o RESULTADO 4P.
+- Robô v19–v21: Patrimônio e recuperação final (montarPatrimonioERF), períodos conforme o GEDUC (gravarPeriodosGEDUC), saídas (montarSaidas e ação `saida`).
+
 ## Robô v17 · 14/12/2026 · planilhas com 1 casa decimal
 - Nova função arredondarNotas() (rodar uma vez no editor): envolve em ROUND(…;1) as fórmulas da Nota 1, da Média da Nota 2 e da Média da recuperação paralela na aba NOTAS do período, nas 6 turmas. A FINAL passa a ser a média exata das 3 notas lançadas no GEDUC.
 - FINAL, Média regular e Resultados não são arredondados (evita 6,97 virar 7,0). Notas digitadas (avaliação diferenciada, transferidos) não são tocadas.

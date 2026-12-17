@@ -335,6 +335,16 @@ b.ok,.rel-kpi b.ok{color:var(--ok)} b.low,.rel-kpi b.low,span.low,.rel-tx .low{c
 .gab-bt,.obt{display:grid;grid-template-columns:1fr 1.5fr;gap:10px}
 .btn2{min-height:48px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-weight:700;cursor:pointer}
 .btn2.p{background:var(--brand);border-color:var(--brand);color:#fff}.btn2:disabled{opacity:.6}
+.sd-ov{position:fixed;inset:0;z-index:40;background:#0008;display:flex;align-items:flex-end;justify-content:center}
+.sd-box{background:var(--card);width:100%;max-width:480px;border-radius:16px 16px 0 0;padding:18px 16px calc(16px + env(safe-area-inset-bottom,0px));display:grid;gap:12px}
+.sd-box h3{margin:0;font-size:17px}.sd-box label{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.sd-box input[type=date]{font:inherit;min-height:44px;border:1px solid var(--line);border-radius:10px;padding:6px 10px;background:var(--field);color:var(--ink)}
+.fin-nm{cursor:pointer;text-decoration:underline dotted;text-underline-offset:3px}
+.fin-sai td{color:var(--muted)}.fin-sai .nm{text-decoration:line-through}
+.fin-sec td{padding-top:14px;font-weight:700;color:var(--muted);text-align:left}
+.sd-undo{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:10px;min-height:36px;padding:0 10px;font:inherit;cursor:pointer}
+.tag.sit-ok{background:var(--ok-bg);color:var(--ok)}.tag.sit-rf{background:var(--mid-bg);color:var(--mid)}.tag.sit-rp{background:var(--low-bg);color:var(--low)}
+.fin-tab .inp{width:58px;min-height:40px}
 .omr-row{flex:none;width:44px;height:44px;margin-left:6px;border-radius:10px;border:1px solid var(--line);background:var(--bg);font-size:18px;cursor:pointer}
 .omr{position:fixed;inset:0;z-index:45;display:none;background:#111}.omr.open{display:block}
 .omr-cam{position:absolute;inset:0;overflow:hidden}
@@ -506,13 +516,24 @@ function parseInput(s){
   return {ok:true,v:n};
 }
 
+/* ---------- saídas de alunos (coluna SAÍDA da RESULT. FINAIS) ---------- */
+const SAI={};
+function saiu(turma,nome){const o=SAI[turma];if(!o)return null;const k=Object.keys(o).find(n=>nrm(n)===nrm(nome));return k?o[k]:null}
+function comSaidas(turma,kind,d,j){
+  if(j&&j.saidas)SAI[turma]=j.saidas;
+  if(!d||!SAI[turma])return d;
+  if(kind==='chamada'){d.alunos=d.alunos.filter(n=>!saiu(turma,n));return d}
+  if(kind==='final')return d;
+  if(d.rows){d.saidos=d.rows.filter(r=>saiu(turma,r.nome));d.rows=d.rows.filter(r=>!saiu(turma,r.nome))}
+  return d;
+}
 /* ---------- dados ---------- */
 function cur(){return (S.data[S.turma]||{})[S.kind]}
 async function load(turma,kind,quiet){
   if(!quiet){$('#main').innerHTML='<div class="loading">Lendo a planilha da '+esc(turma)+'…</div>'}
   setSync('lendo…','busy');
   try{
-    const d=kind==='chamada'?Object.assign((await api('chamada',{turma})).chamada,{fetchedAt:new Date().toISOString()}):(await api('dados',{turma,kind})).dados;
+    let d;if(kind==='chamada'){const j=await api('chamada',{turma});d=comSaidas(turma,kind,Object.assign(j.chamada,{fetchedAt:new Date().toISOString()}),j)}else{const j=await api('dados',{turma,kind});d=comSaidas(turma,kind,j.dados,j)}
     (S.data[turma]=S.data[turma]||{})[kind]=d;
     setSync('atualizado '+new Date().toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'}));
     if(turma===S.turma&&kind===S.kind)render();
@@ -556,6 +577,7 @@ async function save(row,col,value,el){
     if(kind==='cadernos'&&S.data[turma])delete S.data[turma].notas;
     if(kind==='notas'&&S.data[turma])delete S.data[turma].final;
     patchRow(dd.rows[i]);
+    if(kind==='final')setTimeout(()=>{const a=document.activeElement;if(S.kind==='final'&&S.turma===turma&&!(a&&a.classList&&a.classList.contains('inp')))render()},60);
     setSync('salvo ✓');
   }catch(e){
     setSync('erro','err');toast(e.message||String(e));
@@ -1298,9 +1320,11 @@ function salvarProva(){
 /* ===== Blocos de notas (aba Notas) =====
    Nota 1 (desempenho + caderno) · Nota 2 (atividades) · Nota 3 (prova) → Média regular;
    Recuperação paralela (aulas de aprofundamento) → Final. Reconhecidos pelos cabeçalhos da planilha. */
-const BLOCOS=[['n1','Nota 1','N1'],['n2','Nota 2','N2'],['n3','Nota 3','N3'],['mr','Média regular','MR'],['rp','Recuperação paralela','RP'],['fin','Final','FINAL'],['out','Outros','']];
+const BLOCOS=[['n1','Nota 1','N1'],['n2','Nota 2','N2'],['n3','Nota 3','N3'],['mr','Média regular','MR'],['rp','Recuperação paralela','RP'],['pat','Projeto Patrimônio','PAT'],['fin','Final','FINAL'],['out','Outros','']];
 function blocoDe(c){
   const L=c.label.toUpperCase().replace(/\s+/g,' '),top=(c.parts[0]||'').toUpperCase().trim();
+  if(/PATRIM/.test(L))return 'pat';
+  if(/RESULTADO 4P|M[ÉE]DIA RECUP\.? 4P/.test(L))return 'fin';
   if(/RECUP/.test(L))return 'rp';
   if(/FINAL/.test(L))return 'fin';
   if(/M[ÉE]DIA (REGULAR|GERAL)/.test(L))return 'mr';
@@ -1320,7 +1344,8 @@ function blocos(d){
   m.n3.res=m.n3.cols.slice(-1)[0]||null;
   m.mr.res=m.mr.cols.slice(-1)[0]||null;
   m.rp.res=m.rp.cols.find(c=>c.calc&&/M[ÉE]DIA/i.test(c.label))||ultCalc(m.rp);
-  m.fin.res=m.fin.cols[0]||null;
+  m.fin.res=ultCalc(m.fin)||m.fin.cols[0]||null;
+  m.pat.res=m.pat.cols[0]||null;
   return d._bl=BLOCOS.map(([id])=>m[id]).filter(b=>b.cols.length);
 }
 /* unidades de lançamento: caixa de "feito" + nota ao lado formam um par */
@@ -1536,7 +1561,7 @@ function setPriv(on){
 /* ===== Importação das notas dos Google Formulários =====
    Vale só o PRIMEIRO envio de cada aluno; nota = pontos ÷ total × 10. */
 const IMP={};
-const APP_VERSAO='1.20.0',APP_DATA='2026-12-14';
+const APP_VERSAO='1.21.0',APP_DATA='2026-12-16';
 function impFechar(){$('#imp').classList.remove('open')}
 async function abrirImport(){
   $('#imp').classList.add('open');$('#impTit').textContent='Importar dos formulários';$('#impSub').textContent='Turma '+S.turma+' · escolha a atividade';
@@ -1660,7 +1685,7 @@ function chLoad(turma){
   const t=S.data[turma]=S.data[turma]||{};
   if(t.chamada)return Promise.resolve(t.chamada);
   if(t._chP)return t._chP;
-  return t._chP=api('chamada',{turma}).then(j=>{t.chamada=Object.assign(j.chamada,{fetchedAt:new Date().toISOString()});return t.chamada}).finally(()=>{delete t._chP});
+  return t._chP=api('chamada',{turma}).then(j=>{t.chamada=comSaidas(turma,'chamada',Object.assign(j.chamada,{fetchedAt:new Date().toISOString()}),j);return t.chamada}).finally(()=>{delete t._chP});
 }
 /* frequência e retiradas do aluno, a partir da Chamada */
 function rubFreq(nome){
@@ -1875,25 +1900,72 @@ function bindCoresSw(){
   const b=$('#corSw');if(b)b.addEventListener('click',()=>{store.set('cores',coresOn()?'0':'1');render()});
 }
 function renderFinal(d0){
-  const V=finalVista(d0),d=V.d;
+  const V=finalVista(d0),d=V.d,T=S.turma;
   if(V.precisaNotas&&!S._ldN)(S._ldN=1,load(S.turma,'notas',true)).then(()=>{S._ldN=0;if(S.kind==='final')render()});
   const fin=d.columns.find(c=>/M[ÉE]DIA FINAL/i.test(c.label))||keyCols(d).slice(-1)[0];
   const p28=d.columns.find(c=>/PARA\s*28/i.test(c.label));
-  const vals=d.rows.map(r=>fin?num(r.cells[fin.c].v):null).filter(v=>v!=null);
-  const avg=vals.length?(vals.reduce((a,b)=>a+b,0)/vals.length):null;
-  const below=vals.filter(v=>v<7).length;
-  const tone=finalTone(d);
-  $('#main').innerHTML=
-    '<div class="stats"><div class="stat"><b>'+d.rows.length+'</b><span>alunos</span></div>'+
-    '<div class="stat"><b>'+(avg==null?'—':avg.toFixed(1).replace('.',','))+'</b><span>média da turma</span></div>'+
-    '<div class="stat"><b>'+below+'</b><span>abaixo de 7</span></div></div>'+(V.ok?p4Sw():'')+coresSw()+
-    '<div class="tablewrap"><table><thead><tr><th class="nm">Aluno</th>'+d.columns.map(c=>'<th>'+esc(c.leaf.replace(/\s*PER[ÍI]ODO/i,'º P'))+'</th>').join('')+'</tr></thead><tbody>'+
-    d.rows.map(r=>'<tr><td class="nm">'+esc(r.nome)+'</td>'+d.columns.map(c=>{const v=r.cells[c.c].v,t=tone(c,v);if(r.cells[c.c].dig)return '<td><span class="calc dig"'+DIG_T+'>'+esc(shown(v))+'</span></td>';return '<td>'+(t?'<span class="calc '+t+'">'+esc(shown(v))+'</span>':esc(shown(v)))+'</td>'}).join('')+'</tr>').join('')+
+  const cSit=d.columns.find(c=>/^SITUA/i.test(c.leaf)),cRF=d.columns.find(c=>/^RECUP/i.test(c.leaf)),cAp=d.columns.find(c=>/AP[ÓO]S RF/i.test(c.leaf));
+  const P=[1,2,3].map(k=>d.columns.find(c=>new RegExp('^\\s*'+k+'\\s*º?\\s*PER','i').test(c.leaf)));
+  const cols=d.columns.filter(c=>!/^SA[ÍI]DA$/i.test(c.leaf));
+  const ativos=d.rows.filter(r=>!saiu(T,r.nome)),saidos=d.rows.filter(r=>saiu(T,r.nome));
+  const sit=r=>cSit?String(r.cells[cSit.c].v||'').trim().toUpperCase():'';
+  const precisa=r=>{const m=fin?num(r.cells[fin.c].v):null;return m==null?null:Math.ceil((14-m)*10-1e-9)/10};
+  const tone=finalTone(d),hdr=c=>esc(c.leaf.replace(/\s*PER[ÍI]ODO/i,'º P').replace(/^RECUP\.?\s*FINAL$/i,'RF').replace(/^M[ÉE]DIA AP[ÓO]S RF$/i,'Após RF'));
+  let stats;
+  if(cSit){
+    const n=t=>ativos.filter(r=>sit(r)===t).length,ap=n('APROVADO')+n('APROVADO NA RF'),rf=n('RECUPERAÇÃO FINAL'),rp=n('REPROVADO');
+    stats='<div class="stats"><div class="stat"><b style="color:var(--ok)">'+ap+'</b><span>aprovados</span></div><div class="stat"><b style="color:var(--mid)">'+rf+'</b><span>recuperação final</span></div><div class="stat"><b'+(rp?' style="color:var(--low)"':'')+'>'+(rp||ativos.length)+'</b><span>'+(rp?'reprovados':'alunos')+'</span></div></div>';
+  }else{
+    const vals=ativos.map(r=>fin?num(r.cells[fin.c].v):null).filter(v=>v!=null),avg=vals.length?vals.reduce((a,b)=>a+b,0)/vals.length:null;
+    stats='<div class="stats"><div class="stat"><b>'+ativos.length+'</b><span>alunos</span></div><div class="stat"><b>'+(avg==null?'—':fmt1(avg))+'</b><span>média da turma</span></div><div class="stat"><b>'+vals.filter(v=>v<7).length+'</b><span>abaixo de 7</span></div></div>';
+  }
+  const cel=(r,c)=>{
+    const cell=r.cells[c.c]||{},v=cell.v;
+    if(cell.dig)return '<td><span class="calc dig"'+DIG_T+'>'+esc(shown(v))+'</span></td>';
+    if(P.includes(c)&&cell.ed)return '<td>'+control(r,c)+'</td>';
+    if(c===cRF&&cell.ed)return '<td>'+((sit(r)==='RECUPERAÇÃO FINAL'||num(v)!=null||/RF|REPROV/.test(sit(r)))?control(r,c):'—')+'</td>';
+    if(c===cSit){const t=sit(r);if(!t)return '<td>—</td>';const k=/^APROVADO/.test(t)?'sit-ok':t==='REPROVADO'?'sit-rp':'sit-rf';return '<td><span class="tag '+k+'">'+esc(t==='RECUPERAÇÃO FINAL'?'Recup. final':t.charAt(0)+t.slice(1).toLowerCase())+'</span></td>'}
+    const t=tone(c,v);return '<td>'+(t?'<span class="calc '+t+'">'+esc(shown(v))+'</span>':esc(shown(v)))+'</td>';
+  };
+  const precCel=r=>{if(sit(r)!=='RECUPERAÇÃO FINAL')return '<td>—</td>';const p=precisa(r);return '<td>'+(p==null?'—':'<span class="calc '+(p>10?'g-low':'g-mid')+'" title="Nota mínima na recuperação final">'+fmt1(p)+'</span>')+'</td>'};
+  const linha=r=>'<tr><td class="nm"><span class="fin-nm" data-sai="'+esc(r.nome)+'">'+esc(r.nome)+'</span></td>'+cols.map(c=>(c===cRF?precCel(r):'')+cel(r,c)).join('')+'</tr>';
+  const ncol=cols.length+(cRF?2:1);
+  $('#main').innerHTML=stats+(V.ok?p4Sw():'')+coresSw()+
+    '<div class="tablewrap fin-tab"><table><thead><tr><th class="nm">Aluno</th>'+cols.map(c=>(c===cRF?'<th title="Nota mínima na RF">Precisa</th>':'')+'<th>'+hdr(c)+'</th>').join('')+'</tr></thead><tbody>'+
+    ativos.map(linha).join('')+
+    (saidos.length?'<tr class="fin-sec"><td colspan="'+ncol+'">Saíram da turma ('+saidos.length+')</td></tr>'+saidos.map(r=>'<tr class="fin-sai"><td class="nm">'+esc(r.nome)+'</td><td colspan="'+(ncol-2)+'" style="text-align:left">saiu em '+esc(saiu(T,r.nome))+'</td><td><button class="sd-undo" data-volta="'+esc(r.nome)+'" aria-label="Desfazer a saída de '+esc(r.nome)+'">Desfazer</button></td></tr>').join(''):'')+
     '</tbody></table></div>'+
-    (p28?'<div class="hint" style="margin-top:8px">'+(p4On()?'“Para 28”: quanto falta para somar 28 (média 7), já contando o 4º período parcial.':'“Precisa no 4º”: nota que o aluno precisa tirar no 4º período para somar 28 (média 7). 0 = já garantido.')+(coresOn()?' Verde abaixo de 7, amarelo igual a 7, vermelho acima de 7 (acima de 10 não alcança só com o 4º). Soma: verde a partir de 28, azul de 21 a 27,9, vermelho abaixo de 21.':'')+'</div>':'')+
-    (d.rows.some(r=>d.columns.some(c=>r.cells[c.c].dig))?'<div class="hint"><span class="calc dig" style="font-size:12px">7,0</span> Azul ✎ = nota digitada na planilha, sem cálculo (ex.: aluno transferido). Ela não é recalculada pelo app.</div>':'')+
-    '<div class="hint">Somente leitura: os períodos vêm da planilha; soma, “para 28” e média são recalculados aqui conforme o botão do 4º período. A planilha não muda.</div>';
+    (cRF?'<div class="hint" style="margin-top:8px">Recuperação final: média após RF = (média anual + RF) ÷ 2; aprovado com 7. “Precisa” = nota mínima na RF (acima de 10, em vermelho, não alcança).</div>':'')+
+    (p28?'<div class="hint">'+(p4On()?'“Para 28”: quanto falta para somar 28 (média 7), já contando o 4º período.':'“Precisa no 4º”: nota que o aluno precisa tirar no 4º período para somar 28 (média 7).')+'</div>':'')+
+    '<div class="hint">Os quadros do 1º ao 3º período e da RF podem ser digitados (ex.: médias de alunos que chegaram de outra escola). O 4º período vem da aba Notas. Toque no nome do aluno para registrar a saída dele da turma.</div>';
   bindCoresSw();bindP4Sw();
+  const D=cur();bindControls($('#main'),byRow(D),byCol(D));
+  $('#main').querySelectorAll('[data-sai]').forEach(el=>el.addEventListener('click',()=>saidaDialog(el.dataset.sai)));
+  $('#main').querySelectorAll('[data-volta]').forEach(el=>el.addEventListener('click',()=>{if(confirmar('Desfazer a saída de '+el.dataset.volta+'? O aluno volta para a chamada e para as notas.'))saidaGravar(el.dataset.volta,'')}));
+}
+function confirmar(t){try{return window.confirm(t)}catch(e){return true}}
+function saidaDialog(nome){
+  const hoje=new Date(),iso=hoje.getFullYear()+'-'+String(hoje.getMonth()+1).padStart(2,'0')+'-'+String(hoje.getDate()).padStart(2,'0');
+  const ov=document.createElement('div');ov.className='sd-ov';
+  ov.innerHTML='<div class="sd-box" role="dialog" aria-modal="true" aria-label="Saída do aluno"><h3>'+esc(nome)+' · '+esc(S.turma)+'</h3>'+
+    '<label>Data da saída <input type="date" id="sdData" value="'+iso+'" max="'+iso+'"></label>'+
+    '<button class="btn2 p" id="sdOk">Registrar saída do aluno</button><button class="btn2" id="sdX">Cancelar</button>'+
+    '<div class="hint">Ele some da chamada, das notas, das correções e das contagens. As notas ficam guardadas na planilha, e dá para desfazer.</div></div>';
+  document.body.appendChild(ov);
+  const fecha=()=>ov.remove();
+  ov.addEventListener('click',e=>{if(e.target===ov)fecha()});
+  $('#sdX').addEventListener('click',fecha);
+  $('#sdOk').addEventListener('click',()=>{const v=$('#sdData').value;if(!v){toast('Escolha a data da saída.');return}
+    const [a,m,dd]=v.split('-');fecha();saidaGravar(nome,dd+'/'+m+'/'+a)});
+}
+async function saidaGravar(nome,data){
+  const T=S.turma;setSync('salvando…','busy');
+  try{
+    const j=await api('saida',{turma:T,nome,data});SAI[T]=j.saidas||{};
+    const t=S.data[T]||{};['notas','cadernos','chamada'].forEach(k=>delete t[k]);delete DES[T];
+    toast(data?nome.split(' ')[0]+' marcado(a) como saída em '+data:'Saída desfeita: '+nome.split(' ')[0]+' voltou para a turma');
+    await load(T,'final',true);setSync('salvo ✓');
+  }catch(e){setSync('erro','err');toast(e.message||String(e))}
 }
 
 
@@ -1904,7 +1976,7 @@ const REL={sub:store.get('relSub')||'turma',aluno:null,cons:'p4',cel:null};
 function relCarregar(turma){
   const t=S.data[turma]=S.data[turma]||{},pend=[];
   const pega=(k,f)=>{if(!t[k])pend.push(f().then(v=>{t[k]=Object.assign(v,{fetchedAt:new Date().toISOString()})}))};
-  ['notas','cadernos','final'].forEach(k=>pega(k,()=>api('dados',{turma,kind:k}).then(j=>j.dados)));
+  ['notas','cadernos','final'].forEach(k=>pega(k,()=>api('dados',{turma,kind:k}).then(j=>comSaidas(turma,k,j.dados,j))));
   if(!t.chamada)pend.push(chLoad(turma).catch(()=>null));
   return Promise.all(pend);
 }

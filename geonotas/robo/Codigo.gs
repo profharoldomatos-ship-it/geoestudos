@@ -6,7 +6,7 @@
  * o app só grava em células de lançamento (sem fórmula) e lê os resultados.
  */
 
-const VERSAO_ROBO = 'v20'; // numeração própria do robô do GeoNotas (veja geonotas/NOVIDADES.md)
+const VERSAO_ROBO = 'v21'; // numeração própria do robô do GeoNotas (veja geonotas/NOVIDADES.md)
 
 const CONFIG = {
   ANO: 2026,
@@ -101,7 +101,7 @@ function doPost(e) {
           chamada: { inicio: CONFIG.INICIO, fim: CONFIG.FIM, horario: CONFIG.HORARIO, feriados: CONFIG.FERIADOS } });
       case 'dados':
         sessaoValida_(q.token);
-        return json_({ ok: true, dados: readSheet_(sheetFor_(q.turma, q.kind), q.kind) });
+        return json_({ ok: true, dados: readSheet_(sheetFor_(q.turma, q.kind), q.kind), saidas: saidas_(q.turma) });
       case 'formularios':
         sessaoValida_(q.token);
         return json_({ ok: true, lista: listarFormularios_(q.turma), auto: ultimaAutomatica_() });
@@ -122,7 +122,7 @@ function doPost(e) {
         return json_({ ok: true, lista: obsDel_(q.turma, q.nome, q.linha) });
       case 'chamada':
         sessaoValida_(q.token);
-        return json_({ ok: true, chamada: chamadaLer_(q.turma) });
+        return json_({ ok: true, chamada: chamadaLer_(q.turma), saidas: saidas_(q.turma) });
       case 'chamadaSalvar':
         sessaoValida_(q.token);
         return json_({ ok: true, chamada: chamadaSalvar_(q.turma, q.data, q.itens, q.na, q.aulas) });
@@ -147,6 +147,9 @@ function doPost(e) {
       case 'desempSalvar':
         sessaoValida_(q.token);
         return json_(Object.assign({ ok: true }, desempSalvar_(q.turma, q.nome, q.row, q.col, q.niveis)));
+      case 'saida':
+        sessaoValida_(q.token);
+        return json_({ ok: true, saidas: saidaSalvar_(q.turma, q.nome, q.data) });
       case 'salvar':
         sessaoValida_(q.token);
         return json_({ ok: true, linha: saveCell_(q.turma, q.kind, q.row, q.col, q.value, q.nome) });
@@ -855,6 +858,75 @@ function gravarPeriodosGEDUC() {
     log.push(turma + ': ' + (feitos.length ? feitos.join('; ') : 'nada a mudar') + (medias ? '; média final recalculada em ' + medias + ' aluno(s)' : '') + (faltou.length ? '; NÃO ACHEI: ' + faltou.join(', ') : ''));
   });
   Logger.log(log.join('\n'));
+}
+
+/* =====================================================================
+   v21: SAÍDA DE ALUNOS (coluna SAÍDA na RESULT. FINAIS)
+   Quem tem data na SAÍDA some da chamada, das notas e das contagens no app;
+   a SITUAÇÃO mostra "SAIU". Nada é apagado.
+   montarSaidas(): rode uma vez no editor — cria a coluna nas 6 turmas e registra
+   as saídas de dezembro de 2026.
+   ===================================================================== */
+const SAIDAS_INICIAIS_ = [
+  ['71', 'JESSIANY VITORIA MARINHO DOS SANTOS'], ['71', 'JAUDENLUCIO SILVA LEITE'],
+  ['72', 'MYCHELL ENRIQUE DA CONCEICAO DE SOUSA AGUIAR'],
+  ['92', 'HYAGO BRUNO ALVES E ALVES'], ['92', 'IDAILTON SILVA PIMENTA FILHO']
+];
+function montarSaidas() {
+  const hoje = Utilities.formatDate(new Date(), 'America/Fortaleza', 'dd/MM/yyyy'), log = [];
+  Object.keys(CONFIG.TURMAS).forEach(t => {
+    try {
+      garantirSaida_(t);
+      const L = SAIDAS_INICIAIS_.filter(x => x[0] === t).map(x => { saidaSalvar_(t, x[1], hoje); return x[1].split(' ')[0]; });
+      const sit = colunasResultado_(t), v = sit.rs.getRange(sit.ini, sit.cSit, sit.n, 1).getDisplayValues().map(r => r[0]);
+      log.push(t + ': coluna SAÍDA pronta' + (L.length ? '; saída registrada: ' + L.join(', ') : '') + '. Situação: ' +
+        v.filter(x => x === 'APROVADO').length + ' aprovados, ' + v.filter(x => x === 'RECUPERAÇÃO FINAL').length + ' em recuperação final, ' + v.filter(x => x === 'SAIU').length + ' saíram.');
+    } catch (e) { log.push(t + ': ERRO — ' + e.message); }
+  });
+  Logger.log(log.join('\n'));
+}
+function colunasResultado_(turma) {
+  const rs = sheetFor_(turma, 'final'), ini = primeiraLinha_(rs);
+  const cab = rs.getRange(ini - 1, 1, 1, rs.getLastColumn()).getDisplayValues()[0].map(t => String(t).trim());
+  const acha = re => cab.findIndex(t => re.test(t)) + 1;
+  const nomes = rs.getRange(ini, 2, LINHAS_ALUNOS_, 1).getDisplayValues().map(r => r[0].trim());
+  let n = nomes.findIndex(x => !x); if (n < 0) n = nomes.length;
+  return { rs, ini, n, nomes: nomes.slice(0, n), cMF: acha(/^M[ÉE]DIA FINAL$/i), cRF: acha(/^RECUP/i), cAp: acha(/^M[ÉE]DIA AP[ÓO]S/i), cSit: acha(/^SITUA/i), cSai: acha(/^SA[ÍI]DA$/i) };
+}
+function garantirSaida_(turma) {
+  let k = colunasResultado_(turma);
+  if (!k.cSit || !k.cMF || !k.cRF || !k.cAp) throw new Error('rode antes a montarPatrimonioERF (faltam as colunas da recuperação final)');
+  if (!k.cSai) { cabecalho_(k.rs, k.ini - 1, k.cSit + 1, 'SAÍDA', k.cSit); k = colunasResultado_(turma); }
+  k.rs.getRange(k.ini, k.cSai, LINHAS_ALUNOS_, 1).setNumberFormat('@');
+  const L = c => colLetra_(c);
+  escreverFormulas_(k.rs.getRange(k.ini, k.cSit, k.n, 1), k.nomes.map((_, i) => {
+    const r = k.ini + i, I = L(k.cMF) + r, J = L(k.cRF) + r, K = L(k.cAp) + r, S = L(k.cSai) + r;
+    return ['=IF(' + S + '<>"","SAIU",IF(' + I + '="","",IF(ROUND(' + I + ',2)>=7,"APROVADO",IF(' + J + '="","RECUPERAÇÃO FINAL",IF(ROUND(' + K + ',2)>=7,"APROVADO NA RF","REPROVADO")))))'];
+  }));
+  return k;
+}
+function saidas_(turma) {
+  try {
+    const k = colunasResultado_(turma), o = {};
+    if (!k.cSai || !k.n) return o;
+    const v = k.rs.getRange(k.ini, k.cSai, k.n, 1).getDisplayValues();
+    k.nomes.forEach((nm, i) => { const d = String(v[i][0]).trim(); if (d) o[nm] = d; });
+    return o;
+  } catch (e) { return {}; }
+}
+function saidaSalvar_(turma, nome, data) {
+  data = String(data || '').trim();
+  if (data && !/^\d{2}\/\d{2}\/\d{4}$/.test(data)) throw new Error('Data inválida: use dd/mm/aaaa.');
+  const lock = LockService.getScriptLock(); lock.waitLock(15000);
+  try {
+    let k = colunasResultado_(turma); if (!k.cSai) k = garantirSaida_(turma);
+    const i = k.nomes.findIndex(x => norm_(x) === norm_(nome));
+    if (i < 0) throw new Error('Não achei ' + nome + ' na aba ' + k.rs.getName() + '.');
+    const cel = k.rs.getRange(k.ini + i, k.cSai);
+    if (data) cel.setValue(data); else cel.clearContent();
+    SpreadsheetApp.flush();
+    return saidas_(turma);
+  } finally { lock.releaseLock(); }
 }
 
 /* ---------- v15: gabaritos das atividades e respostas lidas pela câmera ----------
